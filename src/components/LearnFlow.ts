@@ -1,17 +1,19 @@
 import HanziWriter from 'hanzi-writer';
 import { CHARACTERS, REGIONS, type CharacterDef } from '../data/gameData';
+import { CHAR_LITERACY_META } from '../data/literacyMeta';
 import { OFFLINE_STROKE_DATA } from '../data/strokeData';
 import { audio } from '../services/audio';
 import { storage } from '../services/storage';
 import { PlayStage } from './PlayStage';
 
-export type LearnStep = 'play' | 'look' | 'find' | 'write';
+export type LearnStep = 'play' | 'look' | 'find' | 'read' | 'write';
 
-const STEPS: Array<{ key: LearnStep; label: string; icon: string }> = [
+const STEPS: Array<{ key: LearnStep; label: string; icon: string; optional?: boolean }> = [
   { key: 'play', label: '动动手', icon: '✋' },
   { key: 'look', label: '看一看', icon: '👀' },
-  { key: 'find', label: '找一找', icon: '🔍' },
-  { key: 'write', label: '描一描', icon: '✏️' },
+  { key: 'find', label: '练一练', icon: '🔍' },
+  { key: 'read', label: '自己读', icon: '🗣️' },
+  { key: 'write', label: '描一描', icon: '✏️', optional: true },
 ];
 
 const LOOK_COMPANION_DINOS: Record<string, string> = {
@@ -51,6 +53,28 @@ function shuffle<T>(arr: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+/**
+ * 构建带跨字关联干扰项的 5 选 1 字牌池：
+ * 优先纳入真实关联/易混字（如 木/林、大/小、上/下、多/少），帮助孩子观察细微字形区别。
+ */
+function buildPracticeChoices(charDef: CharacterDef): string[] {
+  const meta = CHAR_LITERACY_META[charDef.char];
+  const pool: string[] = [charDef.char];
+  if (meta) {
+    for (const rel of meta.relatedChars) {
+      if (pool.length >= 3) break;
+      if (rel !== charDef.char && CHARACTERS[rel] && !pool.includes(rel)) {
+        pool.push(rel);
+      }
+    }
+  }
+  for (const d of charDef.distractors) {
+    if (pool.length >= 5) break;
+    if (!pool.includes(d)) pool.push(d);
+  }
+  return shuffle(pool.slice(0, 5));
 }
 
 export class LearnFlow {
@@ -93,9 +117,9 @@ export class LearnFlow {
           <nav class="step-pills" aria-label="学习步骤">
             ${STEPS.map(
               (s, idx) => `
-              <button class="step-pill" data-step="${s.key}" data-idx="${idx}">
+              <button class="step-pill ${s.optional ? 'is-optional' : ''}" data-step="${s.key}" data-idx="${idx}">
                 <span class="step-pill-icon">${s.icon}</span>
-                <span class="step-pill-label">${s.label}</span>
+                <span class="step-pill-label">${s.label}${s.optional ? '<em>选练</em>' : ''}</span>
               </button>
             `
             ).join('')}
@@ -114,7 +138,7 @@ export class LearnFlow {
       audio.stopVoice();
       audio.sfxPageFlip();
       this.destroy();
-      this.onExit(false);
+      this.onExit(storage.isCharLearned(this.charDef.char));
     });
 
     this.container.querySelectorAll<HTMLButtonElement>('.step-pill').forEach((btn) => {
@@ -136,25 +160,42 @@ export class LearnFlow {
     });
   }
 
-  private setFooterNext(label: string, onClick: () => void, visible = true) {
+  private setFooterActions(
+    buttons: Array<{ id: string; label: string; variant?: 'primary' | 'secondary'; onClick: () => void }>
+  ) {
     const footer = this.container.querySelector('#learn-footer') as HTMLElement;
-    if (!visible) {
+    if (buttons.length === 0) {
       footer.innerHTML = '';
       return;
     }
     footer.innerHTML = `
-      <button class="big-next-btn pop-in" id="learn-next-btn">
-        <span>${label}</span>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 18l6-6-6-6"/>
-        </svg>
-      </button>
+      <div class="learn-footer-actions">
+        ${buttons
+          .map(
+            (b) => `
+          <button class="${b.variant === 'secondary' ? 'secondary-next-btn' : 'big-next-btn'} pop-in" id="${b.id}">
+            <span>${b.label}</span>
+          </button>
+        `
+          )
+          .join('')}
+      </div>
     `;
-    footer.querySelector('#learn-next-btn')?.addEventListener('click', () => {
-      audio.stopVoice();
-      audio.sfxPageFlip();
-      onClick();
+    buttons.forEach((b) => {
+      footer.querySelector(`#${b.id}`)?.addEventListener('click', () => {
+        audio.stopVoice();
+        audio.sfxPageFlip();
+        b.onClick();
+      });
     });
+  }
+
+  private setFooterNext(label: string, onClick: () => void, visible = true) {
+    if (!visible) {
+      this.setFooterActions([]);
+      return;
+    }
+    this.setFooterActions([{ id: 'learn-next-btn', label: `${label} ›`, variant: 'primary', onClick }]);
   }
 
   private goToStep(step: LearnStep) {
@@ -169,15 +210,16 @@ export class LearnFlow {
 
     const body = this.container.querySelector('#learn-body') as HTMLElement;
     body.innerHTML = '';
-    this.setFooterNext('', () => {}, false);
+    this.setFooterActions([]);
 
     if (step === 'play') this.mountPlay(body);
     else if (step === 'look') this.mountLook(body);
-    else if (step === 'find') this.mountFind(body);
-    else if (step === 'write') this.mountWrite(body);
+    else if (step === 'find') this.mountFindAndTransfer(body);
+    else if (step === 'read') this.mountIndependentRead(body);
+    else if (step === 'write') this.mountOptionalWrite(body);
   }
 
-  /** STEP 1: 动动手 */
+  /** STEP 1: 动动手 — 从真实事物/恐龙场景发现汉字 */
   private mountPlay(body: HTMLElement) {
     this.playStage = new PlayStage(body, this.charDef, () => {
       storage.markStepDone(this.charDef.char, 'play');
@@ -185,29 +227,56 @@ export class LearnFlow {
     });
   }
 
-  /** STEP 2: 看一看 (一页一字，大楷体 + 场景图 + 清晰领读，无大段文字) */
+  /** STEP 2: 看一看 — 建立字音、字形、字义、生活联系与合理字际关联 */
   private mountLook(body: HTMLElement) {
     const region = REGIONS.find((r) => r.id === this.charDef.regionId)!;
     const companionDino = getLookCompanionDino(region.id);
+    const meta = CHAR_LITERACY_META[this.charDef.char];
 
     body.innerHTML = `
       <div class="look-stage">
         <div class="look-picture-card" style="background-image: url('${region.bgAsset}')">
           <div class="look-pictograph-badge">${this.charDef.char}</div>
-          <img class="look-dino-buddy" src="${companionDino}" alt="恐龙伙伴" />
+          <img class="look-dino-buddy" src="${companionDino}" alt="中国恐龙伙伴" />
+          ${
+            meta
+              ? `
+            <div class="look-meaning-bubble">
+              <div class="look-meaning-title">🔍 ${meta.shapeTip}</div>
+            </div>
+          `
+              : ''
+          }
         </div>
 
         <div class="look-char-card">
           <div class="look-pinyin">${this.charDef.pinyin}</div>
           <div class="look-hanzi kaiti-font">${this.charDef.char}</div>
-          <div class="look-words">${this.charDef.word}</div>
+          <div class="look-words">${meta ? meta.commonWords.join(' · ') : this.charDef.word}</div>
+          ${
+            meta
+              ? `
+            <div class="look-meta-chips">
+              <div class="look-life-chip">🏠 ${meta.basicMeaning}</div>
+              ${
+                meta.relatedChars.length > 0
+                  ? `<div class="look-relation-chip">🔗 ${meta.relationCategory}：${meta.relatedChars
+                      .slice(0, 3)
+                      .map((c) => `<strong class="kaiti-font">${c}</strong>`)
+                      .join(' ')}</div>`
+                  : ''
+              }
+            </div>
+          `
+              : ''
+          }
           <button class="big-speaker-btn" id="look-speak-btn" aria-label="听读音">
-            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
               <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
               <path d="M19 5.5a9.5 9.5 0 0 1 0 13"/>
             </svg>
-            <span>点我听一听</span>
+            <span>听一听</span>
           </button>
         </div>
       </div>
@@ -225,80 +294,325 @@ export class LearnFlow {
     playLookVoice();
 
     storage.markStepDone(this.charDef.char, 'look');
-    this.setFooterNext('找一找', () => this.goToStep('find'), true);
+    this.setFooterNext('练一练', () => this.goToStep('find'), true);
   }
 
-  /** STEP 3: 找一找 (5 块完全相同样式字牌，选字时背景完全静止，答对推动故事动画) */
-  private mountFind(body: HTMLElement) {
+  /**
+   * STEP 3: 练一练 — 两段互补互动：
+   * Round 1: 恐龙故事听音找字（保留故事推进乐趣，答错给字形温和线索，不惩罚）
+   * Round 2: 换生活场景迁移认字（更换生活图与词组语境，默认不自动放音，区分独立迁移 vs 听提示完成）
+   */
+  private mountFindAndTransfer(body: HTMLElement) {
     const region = REGIONS.find((r) => r.id === this.charDef.regionId)!;
-    const choices = shuffle([this.charDef.char, ...this.charDef.distractors.slice(0, 4)]);
-    let solved = false;
-    let hadMistake = false;
-    let wrongCount = 0;
+    const meta = CHAR_LITERACY_META[this.charDef.char];
+
+    const renderRound1ListenFind = () => {
+      const choices = buildPracticeChoices(this.charDef);
+      let solved = false;
+      let hadMistake = false;
+      let wrongCount = 0;
+
+      body.innerHTML = `
+        <div class="find-stage">
+          <div class="find-story-window" style="background-image: url('${region.bgAsset}')">
+            <div class="round-phase-tag">练习 1/2 · 听音帮恐龙找字</div>
+            ${this.renderFindStoryMarkup()}
+            <button class="find-listen-pill" id="find-replay-btn" aria-label="再听一次">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path d="M19 5.5a9.5 9.5 0 0 1 0 13"/>
+              </svg>
+              <span>听音找字</span>
+            </button>
+            <div class="gentle-clue-toast hidden" id="find-clue-toast" role="status"></div>
+          </div>
+
+          <div class="find-plaque-row" id="find-plaque-row">
+            ${choices
+              .map(
+                (ch) => `
+              <button class="identical-plaque kaiti-font" data-char="${ch}" aria-label="${ch}">
+                ${ch}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      const clueToast = body.querySelector('#find-clue-toast') as HTMLElement;
+      const replayBtn = body.querySelector('#find-replay-btn') as HTMLButtonElement;
+      const playQuestion = () => audio.playVoice(`char_${this.charDef.id}_find_q`);
+      replayBtn.addEventListener('click', playQuestion);
+      playQuestion();
+
+      body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          const picked = btn.dataset.char!;
+          if (picked === this.charDef.char) {
+            solved = true;
+            clueToast.classList.add('hidden');
+            btn.classList.add('plaque-correct');
+            body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((other) => {
+              if (other !== btn) other.classList.add('plaque-dim');
+            });
+            audio.sfxCorrect();
+            this.triggerFindStoryReward(body);
+            storage.markStepDone(this.charDef.char, 'find', hadMistake);
+            audio.playVoice(`char_${this.charDef.id}_find_ok`);
+            this.addTimer(() => {
+              this.setFooterNext('换个生活场景认一认', () => renderRound2ContextTransfer(), true);
+            }, 900);
+          } else {
+            hadMistake = true;
+            wrongCount += 1;
+            btn.classList.remove('plaque-wobble');
+            void btn.offsetWidth;
+            btn.classList.add('plaque-wobble');
+            audio.sfxGentleNudge();
+            // 温和给出字形/生活观察线索，不惩罚，不让孩子盲猜
+            if (meta) {
+              clueToast.textContent = `💡 小提示：${meta.gentleClue}`;
+              clueToast.classList.remove('hidden');
+            }
+            const encourager = wrongCount % 2 === 1 ? 'find_wrong_1' : 'find_wrong_2';
+            audio.playVoiceSequence([encourager, `char_${this.charDef.id}_find_q`], 300);
+          }
+        });
+      });
+    };
+
+    const renderRound2ContextTransfer = () => {
+      this.setFooterActions([]);
+      const transfer = meta.transferContexts[0];
+      const choices = buildPracticeChoices(this.charDef);
+      let solved = false;
+      let usedHint = false;
+      let hadMistake = false;
+
+      body.innerHTML = `
+        <div class="find-stage">
+          <div class="transfer-scene-card" style="background: ${transfer.tint}">
+            <div class="round-phase-tag transfer-tag">练习 2/2 · 换个生活场景认一认</div>
+            <div class="transfer-visual-row">
+              <div class="transfer-emoji-badge" aria-hidden="true">${transfer.emoji}</div>
+              <div class="transfer-prompt-group">
+                <div class="transfer-scene-label">🏠 ${transfer.sceneLabel}</div>
+                <div class="transfer-prompt-text" id="transfer-prompt-text">${transfer.prompt}</div>
+              </div>
+            </div>
+            <button class="transfer-hint-btn" id="transfer-hint-btn" type="button">
+              <span>🔊</span> 需要语音提示
+            </button>
+            <div class="gentle-clue-toast hidden" id="transfer-clue-toast" role="status"></div>
+          </div>
+
+          <div class="find-plaque-row">
+            ${choices
+              .map(
+                (ch) => `
+              <button class="identical-plaque kaiti-font" data-char="${ch}" aria-label="${ch}">
+                ${ch}
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      const hintBtn = body.querySelector('#transfer-hint-btn') as HTMLButtonElement;
+      const clueToast = body.querySelector('#transfer-clue-toast') as HTMLElement;
+      const promptTextEl = body.querySelector('#transfer-prompt-text') as HTMLElement;
+
+      // 默认不自动播放读音，鼓励孩子观察生活语境自己认出；点提示按钮则诚实记录 usedHint
+      hintBtn.addEventListener('click', () => {
+        usedHint = true;
+        audio.sfxPop(0.95);
+        clueToast.textContent = `💡 小线索：${meta.gentleClue}`;
+        clueToast.classList.remove('hidden');
+        audio.playVoice(`char_${this.charDef.id}_single`);
+      });
+
+      body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          const picked = btn.dataset.char!;
+          if (picked === this.charDef.char) {
+            solved = true;
+            btn.classList.add('plaque-correct');
+            body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((other) => {
+              if (other !== btn) other.classList.add('plaque-dim');
+            });
+            promptTextEl.innerHTML = `<span class="transfer-phrase-filled">✨ ${transfer.fullPhrase}</span>`;
+            clueToast.classList.add('hidden');
+            audio.sfxCorrect();
+            audio.playVoice(`char_${this.charDef.id}_single`);
+
+            const cleanIndependent = !usedHint && !hadMistake;
+            storage.recordObservation(this.charDef.char, {
+              taskType: 'context_transfer',
+              independent: cleanIndependent,
+              usedHint: usedHint || hadMistake,
+              note: cleanIndependent
+                ? `在「${transfer.sceneLabel}·${transfer.fullPhrase}」中无提示独立认出`
+                : `在「${transfer.sceneLabel}」语境中借助提示完成`,
+            });
+
+            this.addTimer(() => {
+              this.setFooterNext('自己试着读一读', () => this.goToStep('read'), true);
+            }, 650);
+          } else {
+            hadMistake = true;
+            usedHint = true;
+            btn.classList.remove('plaque-wobble');
+            void btn.offsetWidth;
+            btn.classList.add('plaque-wobble');
+            audio.sfxGentleNudge();
+            clueToast.textContent = `没关系，看一看：${meta.gentleClue}`;
+            clueToast.classList.remove('hidden');
+            audio.playVoice(`char_${this.charDef.id}_single`);
+          }
+        });
+      });
+    };
+
+    renderRound1ListenFind();
+  }
+
+  /**
+   * STEP 4: 自己读 — 真正的无自动语音、无选项提示独立认读观察入口
+   * 明确区分「自己直接读出来」vs「听提示后认出来」vs「需要再看看场景」
+   */
+  private mountIndependentRead(body: HTMLElement) {
+    const meta = CHAR_LITERACY_META[this.charDef.char];
+    let listenedBeforeJudge = false;
+    let recorded = false;
 
     body.innerHTML = `
-      <div class="find-stage">
-        <!-- Calm story scene (no distracting loops while child picks) -->
-        <div class="find-story-window" style="background-image: url('${region.bgAsset}')">
-          ${this.renderFindStoryMarkup()}
-          <button class="find-listen-pill" id="find-replay-btn" aria-label="再听一次">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
-              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-              <path d="M19 5.5a9.5 9.5 0 0 1 0 13"/>
-            </svg>
-            <span>听音找字</span>
-          </button>
-        </div>
+      <div class="independent-read-stage">
+        <div class="independent-card">
+          <div class="independent-badge">🗣️ 无提示独立认读 · 试着自己大声读出来</div>
+          <div class="independent-glyph kaiti-font">${this.charDef.char}</div>
 
-        <!-- 5 Visually Identical Wooden Plaques -->
-        <div class="find-plaque-row" id="find-plaque-row">
-          ${choices
-            .map(
-              (ch) => `
-            <button class="identical-plaque kaiti-font" data-char="${ch}" aria-label="${ch}">
-              ${ch}
+          <div class="independent-reveal-box hidden" id="indep-reveal-box">
+            <span class="indep-pinyin">${this.charDef.pinyin}</span>
+            <span class="indep-words">${meta.commonWords.slice(0, 2).join(' · ')}</span>
+          </div>
+
+          <button type="button" class="indep-check-voice-btn" id="indep-voice-btn">
+            <span>🔊</span> 先试读，再点我听读音核对
+          </button>
+
+          <div class="independent-judge-row" id="indep-judge-row">
+            <button type="button" class="judge-btn judge-direct" id="judge-direct-btn">
+              <span class="judge-emoji">🌟</span>
+              <span>自己直接读出来了</span>
             </button>
-          `
-            )
-            .join('')}
+            <button type="button" class="judge-btn judge-hint" id="judge-hint-btn">
+              <span class="judge-emoji">💡</span>
+              <span>听提示后认出来了</span>
+            </button>
+            <button type="button" class="judge-btn judge-revisit" id="judge-revisit-btn">
+              <span class="judge-emoji">🌱</span>
+              <span>还不太熟，再看一看</span>
+            </button>
+          </div>
+
+          <div class="indep-status-note hidden" id="indep-status-note" role="status"></div>
         </div>
       </div>
     `;
 
-    const replayBtn = body.querySelector('#find-replay-btn') as HTMLButtonElement;
-    const playQuestion = () => audio.playVoice(`char_${this.charDef.id}_find_q`);
-    replayBtn.addEventListener('click', playQuestion);
-    playQuestion();
+    const voiceBtn = body.querySelector('#indep-voice-btn') as HTMLButtonElement;
+    const revealBox = body.querySelector('#indep-reveal-box') as HTMLElement;
+    const statusNote = body.querySelector('#indep-status-note') as HTMLElement;
+    const judgeRow = body.querySelector('#indep-judge-row') as HTMLElement;
 
-    body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (solved) return;
-        const picked = btn.dataset.char!;
-        if (picked === this.charDef.char) {
-          solved = true;
-          btn.classList.add('plaque-correct');
-          body.querySelectorAll<HTMLButtonElement>('.identical-plaque').forEach((other) => {
-            if (other !== btn) other.classList.add('plaque-dim');
-          });
-          audio.sfxCorrect();
-          this.triggerFindStoryReward(body);
-          storage.markStepDone(this.charDef.char, 'find', hadMistake);
-          audio.playVoice(`char_${this.charDef.id}_find_ok`);
-          this.addTimer(() => {
-            this.setFooterNext('描一描', () => this.goToStep('write'), true);
-          }, 900);
-        } else {
-          hadMistake = true;
-          wrongCount += 1;
-          btn.classList.remove('plaque-wobble');
-          void btn.offsetWidth; // trigger reflow
-          btn.classList.add('plaque-wobble');
-          audio.sfxGentleNudge();
-          const encourager = wrongCount % 2 === 1 ? 'find_wrong_1' : 'find_wrong_2';
-          audio.playVoiceSequence([encourager, `char_${this.charDef.id}_find_q`], 320);
-        }
-      });
+    const showCompletionFooter = () => {
+      this.setFooterActions([
+        {
+          id: 'learn-optional-write-btn',
+          label: '✏️ 描一描（可选练笔顺）',
+          variant: 'secondary',
+          onClick: () => this.goToStep('write'),
+        },
+        {
+          id: 'learn-finish-btn',
+          label: '✨ 完成探索，返回岛屿',
+          variant: 'primary',
+          onClick: () => {
+            this.destroy();
+            this.onExit(true);
+          },
+        },
+      ]);
+    };
+
+    voiceBtn.addEventListener('click', () => {
+      if (!recorded) {
+        listenedBeforeJudge = true;
+      }
+      revealBox.classList.remove('hidden');
+      audio.playVoice(`char_${this.charDef.id}_single`);
+    });
+
+    const lockJudgement = (
+      mode: 'direct' | 'hint' | 'revisit',
+      feedbackText: string
+    ) => {
+      if (recorded) return;
+      recorded = true;
+      revealBox.classList.remove('hidden');
+      judgeRow.classList.add('is-settled');
+
+      if (mode === 'direct') {
+        audio.sfxCorrect();
+        audio.playVoice(`char_${this.charDef.id}_single`);
+        storage.recordObservation(this.charDef.char, {
+          taskType: 'independent_read',
+          independent: true,
+          usedHint: false,
+          note: listenedBeforeJudge
+            ? '试读后听音核对确认自己读对'
+            : '无语音、无选项提示下直接独立读出',
+        });
+      } else if (mode === 'hint') {
+        audio.sfxPop(1.05);
+        audio.playVoice(`char_${this.charDef.id}_single`);
+        storage.recordObservation(this.charDef.char, {
+          taskType: 'independent_read',
+          independent: false,
+          usedHint: true,
+          note: '听语音或借助线索后认出，已安排较早复习',
+        });
+      } else {
+        audio.sfxPop(0.92);
+        audio.playVoice(`char_${this.charDef.id}_look`);
+        storage.recordObservation(this.charDef.char, {
+          taskType: 'independent_read',
+          independent: false,
+          usedHint: true,
+          note: '尚不熟悉，已标记回场景观察并优先复习',
+        });
+      }
+
+      statusNote.textContent = feedbackText;
+      statusNote.classList.remove('hidden');
+      showCompletionFooter();
+    };
+
+    body.querySelector('#judge-direct-btn')?.addEventListener('click', () => {
+      lockJudgement('direct', '🌟 太棒啦！不用提示自己就读出来啦！');
+    });
+    body.querySelector('#judge-hint-btn')?.addEventListener('click', () => {
+      lockJudgement('hint', '👍 记住啦！过一两天小恐龙再陪你一起认一认。');
+    });
+    body.querySelector('#judge-revisit-btn')?.addEventListener('click', () => {
+      lockJudgement('revisit', `🌱 没关系呀！${meta.gentleClue} 我们多见几次就熟悉啦。`);
     });
   }
 
@@ -309,9 +623,7 @@ export class LearnFlow {
           <svg viewBox="0 0 600 180" class="story-svg">
             <rect x="30" y="112" width="175" height="24" rx="6" fill="#b7773c" stroke="#663d18" stroke-width="4"/>
             <rect x="395" y="112" width="175" height="24" rx="6" fill="#b7773c" stroke="#663d18" stroke-width="4"/>
-            <!-- Missing gap outline -->
             <rect x="215" y="112" width="170" height="24" rx="6" fill="none" stroke="#fff6cc" stroke-width="4" stroke-dasharray="10 8" id="bridge-gap"/>
-            <!-- Fitting plank (slides down into place on correct answer) -->
             <rect x="215" y="20" width="170" height="26" rx="6" fill="#d9944e" stroke="#663d18" stroke-width="4" opacity="0" id="bridge-plank" style="transition: transform 0.7s cubic-bezier(0.34,1.35,0.64,1), opacity 0.4s"/>
           </svg>
           <img id="story-dino" class="story-dino-img" src="./assets/dinos/dino-huayangosaurus.webp" alt="太白华阳龙"
@@ -324,7 +636,7 @@ export class LearnFlow {
 
     return `
       <div class="story-bridge-wrap" id="find-story-actor">
-        <img id="story-dino" class="story-dino-img" src="${dinoSrc}" alt="小恐龙"
+        <img id="story-dino" class="story-dino-img" src="${dinoSrc}" alt="中国小恐龙"
           style="left: 22%; bottom: 16%;" />
         <div class="story-reward-badge" id="story-reward-badge">
           <span class="kaiti-font">${this.charDef.char}</span>
@@ -353,8 +665,11 @@ export class LearnFlow {
     }
   }
 
-  /** STEP 4: 描一描 (米字格 + 标准楷体笔顺 + 笔画语音领读) */
-  private mountWrite(body: HTMLElement) {
+  /**
+   * STEP 5 (可选练习): 描一描 — 米字格标准楷体笔顺描红 + 笔画语音领读
+   * 明确作为可选书写趣味体验：不阻断返回、不因不写字扣分或否定识字掌握。
+   */
+  private mountOptionalWrite(body: HTMLElement) {
     const strokes = this.charDef.strokes;
     let currentStrokeIdx = 0;
     let writeDone = false;
@@ -363,6 +678,7 @@ export class LearnFlow {
       <div class="write-stage">
         <div class="write-left-panel">
           <div class="stroke-guide-card">
+            <div class="write-optional-pill">✏️ 可选练笔顺 · 写得开心就好</div>
             <div class="stroke-badge-pinyin">${this.charDef.pinyin}</div>
             <div class="stroke-current-pill" id="stroke-name-pill">
               <span class="stroke-index" id="stroke-index-label">第 1 / ${strokes.length} 笔</span>
@@ -373,14 +689,13 @@ export class LearnFlow {
                 <span>▶️</span> 看笔顺
               </button>
               <button class="write-tool-btn" id="write-reset-btn">
-                <span>🔄</span> 再写一遍
+                <span>🔄</span> 再描一遍
               </button>
             </div>
           </div>
         </div>
 
         <div class="mi-grid-frame" id="mi-grid-frame">
-          <!-- Authentic Mi-Zi-Ge (米字格) background lines -->
           <svg class="mi-grid-svg" viewBox="0 0 280 280" aria-hidden="true">
             <rect x="6" y="6" width="268" height="268" rx="18" fill="#fffdf6" stroke="#d98c66" stroke-width="5"/>
             <line x1="140" y1="8" x2="140" y2="272" stroke="#ebbfa8" stroke-width="2" stroke-dasharray="8 7"/>
@@ -392,6 +707,19 @@ export class LearnFlow {
         </div>
       </div>
     `;
+
+    // 随时允许直接返回，绝不强制必须写完才能离开
+    this.setFooterActions([
+      {
+        id: 'write-skip-done-btn',
+        label: '返回岛屿',
+        variant: 'secondary',
+        onClick: () => {
+          this.destroy();
+          this.onExit(storage.isCharLearned(this.charDef.char));
+        },
+      },
+    ]);
 
     const target = body.querySelector('#hanzi-writer-target') as HTMLElement;
     const strokeIdxEl = body.querySelector('#stroke-index-label') as HTMLElement;
@@ -435,7 +763,7 @@ export class LearnFlow {
       currentStrokeIdx = 0;
       updateStrokeUI(0, false);
       this.writer?.quiz({
-        leniency: 1.55,
+        leniency: 1.65,
         showHintAfterMisses: 1,
         highlightOnComplete: true,
         onCorrectStroke: (strokeData) => {
@@ -452,8 +780,8 @@ export class LearnFlow {
         onComplete: () => {
           if (writeDone) return;
           writeDone = true;
-          strokeIdxEl.textContent = '全部完成！';
-          strokeNameEl.textContent = '⭐ 太棒了';
+          strokeIdxEl.textContent = '笔顺描完啦！';
+          strokeNameEl.textContent = '⭐ 真用心';
           audio.sfxCorrect();
           audio.playVoice('write_complete');
           storage.markStepDone(this.charDef.char, 'write');
@@ -465,7 +793,6 @@ export class LearnFlow {
       });
     };
 
-    // Play intro voice, gently animate once, then begin guided stroke tracing
     audio.playVoice('write_intro').then(() => {
       if (this.currentStep === 'write' && !writeDone && currentStrokeIdx === 0) {
         updateStrokeUI(0, true);
@@ -485,7 +812,6 @@ export class LearnFlow {
 
     body.querySelector('#write-reset-btn')?.addEventListener('click', () => {
       audio.sfxPageFlip();
-      this.setFooterNext('', () => {}, false);
       startQuiz();
       updateStrokeUI(0, true);
     });

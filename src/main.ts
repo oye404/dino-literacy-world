@@ -2,10 +2,12 @@ import './style.css';
 import './styles/eyeCare.css';
 import './styles/pwa.css';
 import './styles/license.css';
+import './styles/literacy.css';
 import { DINO_CARDS, REGIONS, type RegionId } from './data/gameData';
 import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
 import { LearnFlow } from './components/LearnFlow';
+import { ReviewSession } from './components/ReviewSession';
 import { showChestRewardModal, showDinoAlbumModal } from './components/ChestAndAlbum';
 import { showEyeCareModal } from './components/EyeCareModal';
 import { showParentModal } from './components/ParentModal';
@@ -16,7 +18,7 @@ import { isFreeRegion, isRegionPaywalled } from './services/license';
 import { initPwa } from './services/pwa';
 import { storage } from './services/storage';
 
-type ScreenMode = 'map' | 'region' | 'learn';
+type ScreenMode = 'map' | 'region' | 'learn' | 'review';
 
 class DinoLiteracyApp {
   private root: HTMLElement;
@@ -25,12 +27,15 @@ class DinoLiteracyApp {
   private activeRegionId: RegionId = 'forest';
   private regionHub: RegionHub | null = null;
   private learnFlow: LearnFlow | null = null;
+  private reviewSession: ReviewSession | null = null;
 
   private mapLayer!: HTMLElement;
   private pinLayer!: HTMLElement;
   private subLayer!: HTMLElement;
   private modalLayer!: HTMLElement;
   private albumCountBadge!: HTMLElement;
+  private reviewBtn!: HTMLButtonElement;
+  private reviewCountBadge!: HTMLElement;
   private pinEls = new Map<RegionId, HTMLButtonElement>();
   private hasWelcomed = false;
   private isEyeCareOpen = false;
@@ -87,6 +92,11 @@ class DinoLiteracyApp {
             </div>
 
             <div class="hud-actions">
+              <button class="hud-pill-btn review-hud-btn hidden" id="hud-review-btn" aria-label="恐龙脚印复习站">
+                <span>🐾</span>
+                <span class="hud-label">复习</span>
+                <span class="hud-count review-badge-count" id="hud-review-count">0</span>
+              </button>
               <button class="hud-pill-btn" id="hud-guide-btn" aria-label="语音引导">
                 <span>🔊</span>
                 <span class="hud-label">引导</span>
@@ -117,6 +127,17 @@ class DinoLiteracyApp {
     this.subLayer = this.root.querySelector('#sub-layer') as HTMLElement;
     this.modalLayer = this.root.querySelector('#modal-layer') as HTMLElement;
     this.albumCountBadge = this.root.querySelector('#hud-album-count') as HTMLElement;
+    this.reviewBtn = this.root.querySelector('#hud-review-btn') as HTMLButtonElement;
+    this.reviewCountBadge = this.root.querySelector('#hud-review-count') as HTMLElement;
+
+    this.reviewBtn.addEventListener('click', () => {
+      audio.unlock();
+      audio.sfxPageFlip();
+      const recs = storage.getReviewRecommendations().slice(0, 5).map((r) => r.char);
+      if (recs.length > 0) {
+        this.enterSpacedReview(recs, '恐龙脚印间隔复习');
+      }
+    });
 
     this.root.querySelector('#hud-guide-btn')?.addEventListener('click', () => {
       audio.unlock();
@@ -150,6 +171,11 @@ class DinoLiteracyApp {
           this.isParentModalOpen = false;
           if (!this.isEyeCareOpen && !this.isUnlockModalOpen) {
             eyeCare.setPaused(false);
+          }
+        },
+        (reviewChars: string[]) => {
+          if (reviewChars.length > 0) {
+            this.enterSpacedReview(reviewChars, '今日建议复习');
           }
         }
       );
@@ -204,6 +230,13 @@ class DinoLiteracyApp {
   private refreshMapUI() {
     const state = storage.getState();
     this.albumCountBadge.textContent = `${state.collectedDinos.length}/${DINO_CARDS.length}`;
+    const reviewRecs = storage.getReviewRecommendations();
+    if (reviewRecs.length > 0) {
+      this.reviewBtn.classList.remove('hidden');
+      this.reviewCountBadge.textContent = String(reviewRecs.length);
+    } else {
+      this.reviewBtn.classList.add('hidden');
+    }
 
     for (const region of REGIONS) {
       const btn = this.pinEls.get(region.id);
@@ -353,11 +386,37 @@ class DinoLiteracyApp {
     });
   }
 
+  private enterSpacedReview(chars: string[], title: string) {
+    this.mode = 'review';
+    this.diorama?.pause();
+    this.learnFlow?.destroy();
+    this.learnFlow = null;
+    this.regionHub?.destroy();
+    this.regionHub = null;
+    this.reviewSession?.destroy();
+
+    this.subLayer.classList.remove('hidden');
+    this.mapLayer.classList.add('hidden');
+    eyeCare.setDeferred(true);
+
+    this.reviewSession = new ReviewSession(this.subLayer, {
+      title,
+      chars,
+      onExit: () => {
+        this.reviewSession = null;
+        this.returnToMap();
+      },
+    });
+  }
+
   private returnToMap() {
     this.mode = 'map';
     this.learnFlow?.destroy();
     this.learnFlow = null;
+    this.regionHub?.destroy();
     this.regionHub = null;
+    this.reviewSession?.destroy();
+    this.reviewSession = null;
 
     this.subLayer.innerHTML = '';
     this.subLayer.classList.add('hidden');

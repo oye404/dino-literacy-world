@@ -3,7 +3,7 @@ import { audio } from '../services/audio';
 import { eyeCare } from '../services/eyeCare';
 import { maskLicenseCode, redeemLicenseCode } from '../services/license';
 import { checkForPwaUpdate, getPwaStatus, isStandaloneMode, warmCacheAllVoices } from '../services/pwa';
-import { storage, type EyeCareInterval } from '../services/storage';
+import { MASTERY_META, storage, type EyeCareInterval } from '../services/storage';
 
 const EYECARE_OPTIONS: ReadonlyArray<{ value: EyeCareInterval; label: string }> = [
   { value: 0, label: '关闭 (0)' },
@@ -29,17 +29,33 @@ function formatUnlockedDate(timestamp?: number): string {
   return `${y}-${m}-${day}`;
 }
 
+function formatShortDate(timestamp: number): string {
+  if (!timestamp || timestamp <= 0) return '—';
+  const d = new Date(timestamp);
+  if (Number.isNaN(d.getTime())) return '—';
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${m}/${day}`;
+}
+
+function formatReviewDue(nextReviewAt: number): string {
+  if (!nextReviewAt || nextReviewAt <= 0) return '—';
+  const diffDays = Math.ceil((nextReviewAt - Date.now()) / (24 * 60 * 60 * 1000));
+  if (diffDays <= 0) return '建议今天';
+  if (diffDays === 1) return '明天';
+  return `${diffDays}天后`;
+}
+
 /**
- * Parent Dashboard with a lightweight adult-gate (simple arithmetic)
- * displaying true 3-tier character mastery:
- *   1. 见过 (Seen in Play / Look)
- *   2. 提示后完成 (Completed Find + Write with or without hints)
- *   3. 换场景独立认出 (Passed Independent Review on first try without scene hints)
+ * 家长学习报告中心（算术门禁保护）：
+ * 真实呈现 6 级汉字掌握状态（未接触 / 初步认识 / 提示后完成 / 独立认读 / 场景迁移 / 延迟保持）、
+ * 建议复习字清单、最近学习进步与诚实观察依据，保留授权码、护眼提醒与 iPad 离线缓存模块。
  */
 export function showParentModal(
   host: HTMLElement,
   onChanged: () => void,
-  onClose?: () => void
+  onClose?: () => void,
+  onStartReview?: (chars: string[]) => void
 ) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-backdrop';
@@ -103,39 +119,116 @@ export function showParentModal(
 
     const state = storage.getState();
     const allChars = Object.keys(CHARACTERS);
-    const seenCount = allChars.filter((c) => storage.getCharProgress(c).seen).length;
-    const guidedCount = allChars.filter((c) => storage.getCharProgress(c).guided).length;
-    const indepCount = allChars.filter((c) => storage.getCharProgress(c).independent).length;
+    const summary = storage.getMasterySummary();
+    const touchedCount = allChars.length - summary.unseen;
+    const independentPlusCount = summary.independent_read + summary.transferred + summary.retained;
+    const transferPlusCount = summary.transferred + summary.retained;
+    const reviewRecs = storage.getReviewRecommendations();
+    const recentEvents = storage.getRecentEvents(6);
     const currentEyeCareMinutes = state.settings.eyeCareMinutes;
     const initialStandalone = isStandaloneMode();
     const license = storage.getLicense();
     const isLicensed = storage.isLicenseUnlocked();
 
+    const honestyNote =
+      touchedCount === 0
+        ? '孩子尚未开始学习汉字，完成探索后这里会按真实观察呈现掌握进度。'
+        : independentPlusCount === 0
+        ? '当前暂无无提示独立认读记录（系统不会把听音选对或描红当作已掌握），建议陪伴孩子多体验「自己读」与「换场景复习」，还需要继续观察。'
+        : `已有 ${independentPlusCount} 个字在无语音、无固定选项提示下读出（其中 ${transferPlusCount} 个字已完成跨生活场景迁移，${summary.retained} 个字达到间隔延迟保持）。`;
+
     overlay.innerHTML = `
       <div class="parent-dialog pop-in">
         <header class="parent-header">
-          <h2>📊 家长识字记录</h2>
+          <h2>📊 家长科学识字报告</h2>
           <button class="round-nav-btn small" id="parent-close-btn">✕</button>
         </header>
 
-        <div class="parent-summary-cards">
+        <div class="parent-summary-cards six-grid">
           <div class="summary-stat">
-            <div class="stat-num">${seenCount} / ${allChars.length}</div>
-            <div class="stat-label">见过</div>
+            <div class="stat-num">${touchedCount} / ${allChars.length}</div>
+            <div class="stat-label">已接触</div>
           </div>
           <div class="summary-stat">
-            <div class="stat-num">${guidedCount} / ${allChars.length}</div>
+            <div class="stat-num">${summary.introduced}</div>
+            <div class="stat-label">初步认识</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-num">${summary.prompted}</div>
             <div class="stat-label">提示后完成</div>
           </div>
           <div class="summary-stat highlight">
-            <div class="stat-num">${indepCount} / ${allChars.length}</div>
-            <div class="stat-label">换场景独立认出</div>
+            <div class="stat-num">${summary.independent_read}</div>
+            <div class="stat-label">独立认读</div>
           </div>
-          <div class="summary-stat">
-            <div class="stat-num">${state.collectedDinos.length} / ${DINO_CARDS.length}</div>
-            <div class="stat-label">中国恐龙图鉴</div>
+          <div class="summary-stat highlight-purple">
+            <div class="stat-num">${summary.transferred}</div>
+            <div class="stat-label">场景迁移</div>
+          </div>
+          <div class="summary-stat highlight-gold">
+            <div class="stat-num">${summary.retained}</div>
+            <div class="stat-label">延迟保持</div>
           </div>
         </div>
+
+        <div class="parent-honesty-banner">
+          <span>🧭 <strong>学习观察说明：</strong>${honestyNote}（探索收藏：中国恐龙图鉴 ${state.collectedDinos.length}/${DINO_CARDS.length}）</span>
+        </div>
+
+        <div class="parent-review-box">
+          <div class="parent-review-header">
+            <h3 class="parent-review-title">🐾 建议复习汉字（${reviewRecs.length}）</h3>
+            ${
+              reviewRecs.length > 0 && onStartReview
+                ? `<button type="button" class="parent-start-review-btn" id="parent-start-review-btn">🐾 开始温和复习（${Math.min(5, reviewRecs.length)}字）</button>`
+                : ''
+            }
+          </div>
+          ${
+            reviewRecs.length > 0
+              ? `
+            <div class="parent-review-chips">
+              ${reviewRecs
+                .slice(0, 10)
+                .map(
+                  (rec) => `
+                <span class="review-rec-chip">
+                  <strong class="kaiti-font">${rec.char}</strong>
+                  <small>${rec.reasonLabel}</small>
+                </span>
+              `
+                )
+                .join('')}
+            </div>
+          `
+              : `<p class="parent-review-empty">目前没有急需复习的汉字，继续跟着孩子兴趣自由探索中国恐龙地图即可。</p>`
+          }
+        </div>
+
+        ${
+          recentEvents.length > 0
+            ? `
+          <div class="parent-progress-box">
+            <h3 class="parent-review-title">📈 最近学习观察记录</h3>
+            <ul class="parent-event-list">
+              ${recentEvents
+                .map((ev) => {
+                  const m = MASTERY_META[ev.resultMastery];
+                  return `
+                    <li class="parent-event-item">
+                      <span class="kaiti-font event-char">${ev.char}</span>
+                      <span class="mastery-pill" style="color:${m.color};background:${m.bg}">${m.shortLabel}</span>
+                      <span class="event-note">${ev.note}</span>
+                      <span class="event-date">${formatShortDate(ev.at)}</span>
+                    </li>
+                  `;
+                })
+                .join('')}
+            </ul>
+          </div>
+        `
+            : ''
+        }
 
         <div class="parent-license-box ${isLicensed ? 'is-unlocked' : 'is-trial'}" id="parent-license-box">
           <div class="parent-license-header">
@@ -190,23 +283,26 @@ export function showParentModal(
                 <thead>
                   <tr>
                     <th>汉字</th>
-                    <th>见过</th>
-                    <th>提示后完成</th>
-                    <th>换场景独立认出</th>
-                    <th>练习次数</th>
+                    <th>掌握状态</th>
+                    <th>独立读/提示</th>
+                    <th>场景迁移</th>
+                    <th>下次复习</th>
+                    <th>可选描红</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${region.chars
                     .map((ch) => {
                       const p = storage.getCharProgress(ch);
+                      const m = MASTERY_META[p.mastery];
                       return `
                         <tr>
                           <td class="kaiti-font mastery-char-cell">${ch} <small>${CHARACTERS[ch].pinyin}</small></td>
-                          <td>${p.seen ? '<span class="dot-yes">✓</span>' : '<span class="dot-no">—</span>'}</td>
-                          <td>${p.guided ? '<span class="dot-yes">✓</span>' : '<span class="dot-no">—</span>'}</td>
-                          <td>${p.independent ? '<span class="dot-gold">★</span>' : '<span class="dot-no">—</span>'}</td>
-                          <td>${p.learnCount}</td>
+                          <td><span class="mastery-pill" style="color:${m.color};background:${m.bg}" title="${p.lastObservation}">${m.shortLabel}</span></td>
+                          <td>${p.independentReadCount > 0 ? `<span class="dot-yes">${p.independentReadCount}次独立</span>` : p.usedHintCount > 0 ? `<span class="dot-hint">${p.usedHintCount}次提示</span>` : '<span class="dot-no">—</span>'}</td>
+                          <td>${p.transferPassCount > 0 ? `<span class="dot-gold">★ ${p.transferPassCount}次</span>` : p.transferFailCount > 0 ? `<span class="dot-hint">待巩固</span>` : '<span class="dot-no">—</span>'}</td>
+                          <td>${p.mastery === 'unseen' ? '<span class="dot-no">—</span>' : `<span class="review-due-tag">${formatReviewDue(p.nextReviewAt)}</span>`}</td>
+                          <td>${p.writingPracticed ? '<span class="dot-yes">已练</span>' : '<span class="dot-no">未练</span>'}</td>
                         </tr>
                       `;
                     })
@@ -290,6 +386,14 @@ export function showParentModal(
         </div>
       </div>
     `;
+
+    overlay.querySelector('#parent-start-review-btn')?.addEventListener('click', () => {
+      const charsToReview = reviewRecs.slice(0, 5).map((r) => r.char);
+      if (charsToReview.length === 0) return;
+      audio.sfxPageFlip();
+      closeModal(false);
+      onStartReview?.(charsToReview);
+    });
 
     const elapsedEl = overlay.querySelector('#eyecare-elapsed-text') as HTMLElement | null;
     const syncElapsed = () => {

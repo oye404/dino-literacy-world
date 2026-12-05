@@ -1,24 +1,148 @@
-import { DINO_CARDS, FREE_REGION_IDS, REGIONS, type DinoCardDef, type RegionId } from '../data/gameData';
+import { CHARACTERS, DINO_CARDS, FREE_REGION_IDS, REGIONS, type DinoCardDef, type RegionId } from '../data/gameData';
 
-export type MasteryLevel = 'unseen' | 'seen' | 'guided' | 'independent';
+/**
+ * 科学 6 级汉字掌握状态（严格对应改进方案 7.1，不以单次听音选对或描红夸大掌握）：
+ * - unseen: 未接触
+ * - introduced: 初步认识（接触过场景与字卡，尚不能稳定认读）
+ * - prompted: 提示后完成（需要语音、选项或线索提示才能完成）
+ * - independent_read: 独立认读（无语音提示、无固定选项时能独立读出）
+ * - transferred: 场景迁移（更换生活图片/词组语境后仍能独立认出）
+ * - retained: 延迟保持（间隔一段时间复习后仍能独立认读）
+ */
+export type MasteryLevel =
+  | 'unseen'
+  | 'introduced'
+  | 'prompted'
+  | 'independent_read'
+  | 'transferred'
+  | 'retained';
+
+export const MASTERY_META: Record<
+  MasteryLevel,
+  { label: string; shortLabel: string; color: string; bg: string; desc: string; order: number }
+> = {
+  unseen: {
+    label: '未接触',
+    shortLabel: '未接触',
+    color: '#8e7e6c',
+    bg: '#f4efe6',
+    desc: '尚未开始学习该字',
+    order: 0,
+  },
+  introduced: {
+    label: '初步认识',
+    shortLabel: '初步认识',
+    color: '#3c86b5',
+    bg: '#e8f4fc',
+    desc: '已接触场景与字音字形，尚不能稳定认读',
+    order: 1,
+  },
+  prompted: {
+    label: '提示后完成',
+    shortLabel: '提示完成',
+    color: '#c47a20',
+    bg: '#fff3dc',
+    desc: '借助语音、图片或观察线索完成练习',
+    order: 2,
+  },
+  independent_read: {
+    label: '独立认读',
+    shortLabel: '独立认读',
+    color: '#349257',
+    bg: '#e7f7ec',
+    desc: '无语音和选项提示时能够自己读出',
+    order: 3,
+  },
+  transferred: {
+    label: '场景迁移',
+    shortLabel: '场景迁移',
+    color: '#6f4fb8',
+    bg: '#f0ebff',
+    desc: '更换生活图片或词组语境后仍能独立认出',
+    order: 4,
+  },
+  retained: {
+    label: '延迟保持',
+    shortLabel: '延迟保持',
+    color: '#c98812',
+    bg: '#fff7d6',
+    desc: '间隔一段时间复习后依然能独立认读',
+    order: 5,
+  },
+};
+
+export type TaskRecordType =
+  | 'play'
+  | 'look'
+  | 'listen_find'
+  | 'context_transfer'
+  | 'independent_read'
+  | 'review'
+  | 'write_optional';
+
+export type ReviewReason =
+  | 'need_scene_revisit'
+  | 'transfer_needed'
+  | 'prompt_dependent'
+  | 'due_spaced_review';
+
+export interface ReviewRecommendation {
+  char: string;
+  reason: ReviewReason;
+  reasonLabel: string;
+  priority: number;
+  mastery: MasteryLevel;
+  daysUntilDue: number;
+}
+
+export interface LearningObservationEvent {
+  char: string;
+  taskType: TaskRecordType;
+  resultMastery: MasteryLevel;
+  independent: boolean;
+  usedHint: boolean;
+  note: string;
+  at: number;
+}
+
 export type EyeCareInterval = 0 | 10 | 12 | 15;
 
 export interface CharProgress {
-  /** Completed 动动手 or 看一看 */
+  /** Legacy compatibility flags (kept in sync for zero breakage) */
   seen: boolean;
-  /** Completed 找一找 + 描一描 (even with hints/retries) */
   guided: boolean;
-  /** Recognized on first try in an out-of-context independent review */
   independent: boolean;
   stepsDone: {
     play: boolean;
     look: boolean;
     find: boolean;
+    read: boolean;
+    transfer: boolean;
     write: boolean;
   };
   learnCount: number;
   findMistakes: number;
   lastPracticedAt: number;
+
+  // ==================== v2 科学识字学习记录维度 ====================
+  mastery: MasteryLevel;
+  firstSeenAt: number;
+  lastReviewedAt: number;
+  nextReviewAt: number;
+  /** 建议复习间隔（天），初始候选 1 / 3 / 7 / 14，按表现动态调整 */
+  reviewIntervalDays: number;
+  completedTaskTypes: TaskRecordType[];
+  usedHintCount: number;
+  independentReadCount: number;
+  transferPassCount: number;
+  transferFailCount: number;
+  delayedRetentionCount: number;
+  consecutiveMisses: number;
+  /** 描红作为可选书写练习，单独记录，绝不与识字掌握混为一谈 */
+  writingPracticed: boolean;
+  /** 旧版 v1 曾通过听音选字的标记（诚实提示待无提示复核） */
+  legacyListenPassed?: boolean;
+  lastObservation: string;
 }
 
 export interface LicenseState {
@@ -30,16 +154,12 @@ export interface LicenseState {
 export interface SaveState {
   version: number;
   chars: Record<string, CharProgress>;
-  /** Claimed region main chests (keyed by regionId) - never double granted */
   claimedRegionChests: Record<string, boolean>;
-  /** Claimed region independent-review bonus chests */
   claimedReviewChests: Record<string, boolean>;
-  /** Collected dinosaur card IDs (unique, no duplicates) */
   collectedDinos: string[];
-  /** Regions where permanent landmark is built (all 5 chars learned) */
   builtLandmarks: Record<string, boolean>;
-  /** Progressive map route segments whose unlock reveal animation has already been shown */
   seenUnlockedRoutes: string[];
+  recentEvents: LearningObservationEvent[];
   license: LicenseState;
   settings: {
     voiceEnabled: boolean;
@@ -51,11 +171,11 @@ export interface SaveState {
 }
 
 const STORAGE_KEY = 'dino_literacy_world_v1';
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** 认定为“间隔一段时间”的最小时间差（18 小时，贴合隔天复习真实场景） */
+const DELAYED_RETENTION_MIN_MS = 18 * 60 * 60 * 1000;
+const CANDIDATE_INTERVALS = [1, 3, 7, 14] as const;
 
-/**
- * Backward-compatible migration from legacy global dinosaur IDs to the 14 real Chinese dinosaur IDs
- * so existing players never lose collected encyclopedia cards after upgrading.
- */
 const LEGACY_DINO_ID_MAP: Record<string, string> = {
   triceratops: 'huayangosaurus',
   parasaurolophus: 'shantungosaurus',
@@ -93,22 +213,147 @@ function createDefaultCharProgress(): CharProgress {
     seen: false,
     guided: false,
     independent: false,
-    stepsDone: { play: false, look: false, find: false, write: false },
+    stepsDone: {
+      play: false,
+      look: false,
+      find: false,
+      read: false,
+      transfer: false,
+      write: false,
+    },
     learnCount: 0,
     findMistakes: 0,
     lastPracticedAt: 0,
+    mastery: 'unseen',
+    firstSeenAt: 0,
+    lastReviewedAt: 0,
+    nextReviewAt: 0,
+    reviewIntervalDays: 1,
+    completedTaskTypes: [],
+    usedHintCount: 0,
+    independentReadCount: 0,
+    transferPassCount: 0,
+    transferFailCount: 0,
+    delayedRetentionCount: 0,
+    consecutiveMisses: 0,
+    writingPracticed: false,
+    lastObservation: '尚未开始接触',
+  };
+}
+
+function isValidMastery(v: unknown): v is MasteryLevel {
+  return (
+    v === 'unseen' ||
+    v === 'introduced' ||
+    v === 'prompted' ||
+    v === 'independent_read' ||
+    v === 'transferred' ||
+    v === 'retained'
+  );
+}
+
+/**
+ * 兼容旧版 v1 存档的无损增量迁移：
+ * - 绝不丢失任何已有进度；
+ * - 绝不把旧版「听音选字」或「描红」夸大为无提示独立认读，保守标为 prompted 并提示复核。
+ */
+function migrateCharProgress(raw: Partial<CharProgress> | undefined): CharProgress {
+  const def = createDefaultCharProgress();
+  if (!raw || typeof raw !== 'object') return def;
+
+  const rawSteps = (raw.stepsDone ?? {}) as Partial<CharProgress['stepsDone']>;
+  const stepsDone = {
+    play: Boolean(rawSteps.play),
+    look: Boolean(rawSteps.look),
+    find: Boolean(rawSteps.find),
+    read: Boolean(rawSteps.read),
+    transfer: Boolean(rawSteps.transfer),
+    write: Boolean(rawSteps.write),
+  };
+
+  const hasV2Mastery = isValidMastery(raw.mastery);
+  let mastery: MasteryLevel = hasV2Mastery ? raw.mastery! : 'unseen';
+  let legacyListenPassed = Boolean(raw.legacyListenPassed);
+  let lastObservation = typeof raw.lastObservation === 'string' ? raw.lastObservation : def.lastObservation;
+  const lastPracticedAt = typeof raw.lastPracticedAt === 'number' ? raw.lastPracticedAt : 0;
+  const firstSeenAt =
+    typeof raw.firstSeenAt === 'number' && raw.firstSeenAt > 0
+      ? raw.firstSeenAt
+      : lastPracticedAt;
+
+  if (!hasV2Mastery) {
+    if (raw.independent) {
+      // 旧版 independent 来自听音5选1一次通过，保守迁移为 prompted 避免夸大
+      mastery = 'prompted';
+      legacyListenPassed = true;
+      lastObservation = '旧版听音选字通过，建议做无提示独立认读复核';
+    } else if (raw.guided || stepsDone.find || stepsDone.write) {
+      mastery = 'prompted';
+      lastObservation = '已做过基础练习，建议进一步独立认读';
+    } else if (raw.seen || stepsDone.play || stepsDone.look) {
+      mastery = 'introduced';
+      lastObservation = '已初步接触，尚需巩固认读';
+    }
+  }
+
+  const completedTaskTypes: TaskRecordType[] = Array.isArray(raw.completedTaskTypes)
+    ? Array.from(new Set(raw.completedTaskTypes))
+    : [
+        ...(stepsDone.play ? (['play'] as TaskRecordType[]) : []),
+        ...(stepsDone.look ? (['look'] as TaskRecordType[]) : []),
+        ...(stepsDone.find ? (['listen_find'] as TaskRecordType[]) : []),
+        ...(stepsDone.write ? (['write_optional'] as TaskRecordType[]) : []),
+      ];
+
+  const reviewIntervalDays =
+    typeof raw.reviewIntervalDays === 'number' && raw.reviewIntervalDays > 0
+      ? raw.reviewIntervalDays
+      : 1;
+  const nextReviewAt =
+    typeof raw.nextReviewAt === 'number' && raw.nextReviewAt > 0
+      ? raw.nextReviewAt
+      : mastery !== 'unseen' && lastPracticedAt > 0
+      ? lastPracticedAt + reviewIntervalDays * DAY_MS
+      : 0;
+
+  return {
+    ...def,
+    ...raw,
+    seen: Boolean(raw.seen) || mastery !== 'unseen',
+    guided: Boolean(raw.guided) || MASTERY_META[mastery].order >= MASTERY_META.prompted.order,
+    independent: MASTERY_META[mastery].order >= MASTERY_META.independent_read.order,
+    stepsDone,
+    learnCount: typeof raw.learnCount === 'number' ? raw.learnCount : 0,
+    findMistakes: typeof raw.findMistakes === 'number' ? raw.findMistakes : 0,
+    lastPracticedAt,
+    mastery,
+    firstSeenAt,
+    lastReviewedAt: typeof raw.lastReviewedAt === 'number' ? raw.lastReviewedAt : 0,
+    nextReviewAt,
+    reviewIntervalDays,
+    completedTaskTypes,
+    usedHintCount: typeof raw.usedHintCount === 'number' ? raw.usedHintCount : 0,
+    independentReadCount: typeof raw.independentReadCount === 'number' ? raw.independentReadCount : 0,
+    transferPassCount: typeof raw.transferPassCount === 'number' ? raw.transferPassCount : 0,
+    transferFailCount: typeof raw.transferFailCount === 'number' ? raw.transferFailCount : 0,
+    delayedRetentionCount: typeof raw.delayedRetentionCount === 'number' ? raw.delayedRetentionCount : 0,
+    consecutiveMisses: typeof raw.consecutiveMisses === 'number' ? raw.consecutiveMisses : 0,
+    writingPracticed: Boolean(raw.writingPracticed) || stepsDone.write,
+    legacyListenPassed,
+    lastObservation,
   };
 }
 
 function createDefaultState(): SaveState {
   return {
-    version: 1,
+    version: 2,
     chars: {},
     claimedRegionChests: {},
     claimedReviewChests: {},
     collectedDinos: [],
     builtLandmarks: {},
     seenUnlockedRoutes: [],
+    recentEvents: [],
     license: { unlocked: false },
     settings: {
       voiceEnabled: true,
@@ -118,6 +363,29 @@ function createDefaultState(): SaveState {
       eyeCareMinutes: 12,
     },
   };
+}
+
+function nextLongerInterval(currentDays: number): number {
+  for (const d of CANDIDATE_INTERVALS) {
+    if (d > currentDays) return d;
+  }
+  return CANDIDATE_INTERVALS[CANDIDATE_INTERVALS.length - 1];
+}
+
+function promoteMastery(current: MasteryLevel, target: MasteryLevel): MasteryLevel {
+  return MASTERY_META[target].order > MASTERY_META[current].order ? target : current;
+}
+
+export interface ObservationInput {
+  taskType: TaskRecordType;
+  /** 是否在无语音、无明显选项提示下独立完成 */
+  independent: boolean;
+  /** 本次是否使用了语音重听/字形线索/选项提示 */
+  usedHint: boolean;
+  /** 是否属于间隔复习环节 */
+  isReview?: boolean;
+  /** 本次观察简短说明 */
+  note: string;
 }
 
 class StorageService {
@@ -139,10 +407,19 @@ class StorageService {
         rawEyeCare === 0 || rawEyeCare === 10 || rawEyeCare === 12 || rawEyeCare === 15
           ? rawEyeCare
           : def.settings.eyeCareMinutes;
+
+      const migratedChars: Record<string, CharProgress> = {};
+      if (parsed.chars && typeof parsed.chars === 'object') {
+        for (const [ch, val] of Object.entries(parsed.chars)) {
+          migratedChars[ch] = migrateCharProgress(val);
+        }
+      }
+
       return {
         ...def,
         ...parsed,
-        chars: parsed.chars ?? {},
+        version: 2,
+        chars: migratedChars,
         claimedRegionChests: parsed.claimedRegionChests ?? {},
         claimedReviewChests: parsed.claimedReviewChests ?? {},
         collectedDinos: migrateCollectedDinos(parsed.collectedDinos),
@@ -150,6 +427,7 @@ class StorageService {
         seenUnlockedRoutes: Array.isArray(parsed.seenUnlockedRoutes)
           ? Array.from(new Set(parsed.seenUnlockedRoutes.filter((r): r is string => typeof r === 'string')))
           : [],
+        recentEvents: Array.isArray(parsed.recentEvents) ? parsed.recentEvents.slice(0, 24) : [],
         license: {
           unlocked: Boolean(parsed.license?.unlocked),
           ...(parsed.license?.code ? { code: parsed.license.code } : {}),
@@ -191,52 +469,326 @@ class StorageService {
   }
 
   getMasteryLevel(ch: string): MasteryLevel {
-    const p = this.getCharProgress(ch);
-    if (p.independent) return 'independent';
-    if (p.guided) return 'guided';
-    if (p.seen) return 'seen';
-    return 'unseen';
+    return this.getCharProgress(ch).mastery;
   }
 
+  /**
+   * 完成一个汉字的核心探索（不再强制要求描红！）：
+   * 只要完成基础认读/练习环节（找一找、独立认读或场景迁移），即计入区域探索进度并可解锁宝箱。
+   */
   isCharLearned(ch: string): boolean {
     const p = this.getCharProgress(ch);
-    return p.guided || (p.stepsDone.find && p.stepsDone.write);
+    return (
+      MASTERY_META[p.mastery].order >= MASTERY_META.prompted.order ||
+      p.stepsDone.find ||
+      p.stepsDone.read ||
+      p.stepsDone.transfer
+    );
   }
 
+  /**
+   * 兼容保留原有 markStepDone 接口（供动动手 / 看一看 / 可选描红调用）
+   */
   markStepDone(ch: string, step: 'play' | 'look' | 'find' | 'write', hadMistake = false) {
+    if (step === 'play') {
+      this.recordObservation(ch, {
+        taskType: 'play',
+        independent: false,
+        usedHint: false,
+        note: '完成场景互动发现汉字',
+      });
+    } else if (step === 'look') {
+      this.recordObservation(ch, {
+        taskType: 'look',
+        independent: false,
+        usedHint: false,
+        note: '观察字形与生活词语',
+      });
+    } else if (step === 'find') {
+      this.recordObservation(ch, {
+        taskType: 'listen_find',
+        independent: false,
+        usedHint: true, // 听音选字本身含语音提示，绝不误判为无提示独立认读
+        note: hadMistake ? '借助线索与听音找字完成' : '听音找字一次选对',
+      });
+      if (hadMistake) {
+        const p = this.getCharProgress(ch);
+        p.findMistakes += 1;
+        this.save();
+      }
+    } else if (step === 'write') {
+      this.recordObservation(ch, {
+        taskType: 'write_optional',
+        independent: false,
+        usedHint: false,
+        note: '完成可选米字格笔顺描红练习',
+      });
+    }
+  }
+
+  /**
+   * 核心科学识字观察记录方法：
+   * 严格区分「初步认识 / 提示后完成 / 独立认读 / 场景迁移 / 延迟保持」并动态调整间隔复习时间。
+   */
+  recordObservation(ch: string, input: ObservationInput) {
+    const now = Date.now();
     const prev = this.getCharProgress(ch);
     const next: CharProgress = {
       ...prev,
-      stepsDone: { ...prev.stepsDone, [step]: true },
-      lastPracticedAt: Date.now(),
+      stepsDone: { ...prev.stepsDone },
+      completedTaskTypes: [...prev.completedTaskTypes],
+      firstSeenAt: prev.firstSeenAt > 0 ? prev.firstSeenAt : now,
+      lastPracticedAt: now,
     };
-    if (step === 'play' || step === 'look') {
-      next.seen = true;
+
+    if (!next.completedTaskTypes.includes(input.taskType)) {
+      next.completedTaskTypes.push(input.taskType);
     }
-    if (step === 'find' && hadMistake) {
-      next.findMistakes += 1;
+
+    if (input.usedHint) {
+      next.usedHintCount += 1;
     }
-    if (step === 'write') {
-      next.seen = true;
-      next.guided = true;
-      next.learnCount += 1;
+
+    // 检查是否满足「延迟保持」（距上次练习或复习已隔至少 18 小时，且本次无提示独立认出）
+    const prevTouch = Math.max(prev.lastReviewedAt, prev.lastPracticedAt);
+    const isDelayedGap = prevTouch > 0 && now - prevTouch >= DELAYED_RETENTION_MIN_MS;
+
+    switch (input.taskType) {
+      case 'play':
+        next.seen = true;
+        next.stepsDone.play = true;
+        next.mastery = promoteMastery(next.mastery, 'introduced');
+        if (next.nextReviewAt === 0) {
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'look':
+        next.seen = true;
+        next.stepsDone.look = true;
+        next.mastery = promoteMastery(next.mastery, 'introduced');
+        if (next.nextReviewAt === 0) {
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'listen_find':
+        // 听音选字永远最多记为 prompted（提示后完成），不能单凭选择题判为独立掌握
+        next.seen = true;
+        next.guided = true;
+        next.stepsDone.find = true;
+        next.learnCount += 1;
+        next.mastery = promoteMastery(next.mastery, 'prompted');
+        if (next.nextReviewAt === 0 || next.mastery === 'prompted') {
+          next.reviewIntervalDays = 1;
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'independent_read':
+        next.seen = true;
+        next.guided = true;
+        next.stepsDone.read = true;
+        next.learnCount += 1;
+        if (input.isReview) {
+          next.lastReviewedAt = now;
+        }
+        if (input.independent && !input.usedHint) {
+          next.independentReadCount += 1;
+          next.consecutiveMisses = 0;
+          next.legacyListenPassed = false;
+          if (input.isReview && isDelayedGap) {
+            next.delayedRetentionCount += 1;
+            next.mastery = promoteMastery(next.mastery, 'retained');
+          } else {
+            next.mastery = promoteMastery(next.mastery, 'independent_read');
+          }
+          next.reviewIntervalDays = nextLongerInterval(prev.reviewIntervalDays);
+          next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
+        } else {
+          // 需要语音提示或未独立读出 → 诚实记为 prompted，缩短复习间隔
+          next.mastery = promoteMastery(next.mastery, 'prompted');
+          if (!input.independent) {
+            next.consecutiveMisses += 1;
+          }
+          next.reviewIntervalDays = 1;
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'context_transfer':
+        next.seen = true;
+        next.guided = true;
+        next.stepsDone.transfer = true;
+        next.learnCount += 1;
+        if (input.isReview) {
+          next.lastReviewedAt = now;
+        }
+        if (input.independent && !input.usedHint) {
+          next.transferPassCount += 1;
+          next.consecutiveMisses = 0;
+          next.legacyListenPassed = false;
+          if (input.isReview && isDelayedGap) {
+            next.delayedRetentionCount += 1;
+            next.mastery = promoteMastery(next.mastery, 'retained');
+          } else {
+            next.mastery = promoteMastery(next.mastery, 'transferred');
+          }
+          next.reviewIntervalDays = nextLongerInterval(prev.reviewIntervalDays);
+          next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
+        } else {
+          next.transferFailCount += 1;
+          next.consecutiveMisses += 1;
+          next.mastery = promoteMastery(next.mastery, 'prompted');
+          next.reviewIntervalDays = 1;
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'review':
+        next.seen = true;
+        next.guided = true;
+        next.lastReviewedAt = now;
+        if (input.independent && !input.usedHint) {
+          next.independentReadCount += 1;
+          next.consecutiveMisses = 0;
+          next.legacyListenPassed = false;
+          if (isDelayedGap) {
+            next.delayedRetentionCount += 1;
+            next.mastery = promoteMastery(next.mastery, 'retained');
+          } else {
+            next.mastery = promoteMastery(next.mastery, 'independent_read');
+          }
+          next.reviewIntervalDays = nextLongerInterval(prev.reviewIntervalDays);
+          next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
+        } else {
+          next.consecutiveMisses += 1;
+          next.mastery = promoteMastery(next.mastery, 'prompted');
+          next.reviewIntervalDays = 1;
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
+      case 'write_optional':
+        // 可选描红：只记录练过书写，不改变识字掌握等级、不误判会认字
+        next.stepsDone.write = true;
+        next.writingPracticed = true;
+        break;
     }
+
+    next.independent = MASTERY_META[next.mastery].order >= MASTERY_META.independent_read.order;
+    next.lastObservation = input.note;
+
     this.state.chars[ch] = next;
+
+    // 记录近期真实学习观察事件（排除纯可选描红刷屏，保留有意义的学习进展）
+    if (input.taskType !== 'play' && input.taskType !== 'look') {
+      const ev: LearningObservationEvent = {
+        char: ch,
+        taskType: input.taskType,
+        resultMastery: next.mastery,
+        independent: input.independent && !input.usedHint,
+        usedHint: input.usedHint,
+        note: input.note,
+        at: now,
+      };
+      this.state.recentEvents = [ev, ...this.state.recentEvents].slice(0, 20);
+    }
+
     this.recomputeLandmarks();
     this.save();
   }
 
+  /**
+   * 兼容保留（但不再将听音选字直接标为无提示独立认读，统一走 recordObservation）
+   */
   markIndependentRecognition(ch: string, passedCleanly: boolean) {
-    const prev = this.getCharProgress(ch);
-    const next: CharProgress = {
-      ...prev,
-      seen: true,
-      guided: true,
-      independent: prev.independent || passedCleanly,
-      lastPracticedAt: Date.now(),
+    this.recordObservation(ch, {
+      taskType: 'independent_read',
+      independent: passedCleanly,
+      usedHint: !passedCleanly,
+      isReview: true,
+      note: passedCleanly ? '独立认读环节无提示读出' : '独立认读环节借助提示完成',
+    });
+  }
+
+  /**
+   * 获取建议复习汉字列表（基于真实表现与间隔，而非机械倒计时打卡）：
+   * 1. 多次未认出（consecutiveMisses >= 2）→ 建议回场景重新理解
+   * 2. 场景迁移待巩固（transferFailCount > transferPassCount）→ 建议换场景练习
+   * 3. 仍停留在提示后完成 / 初步认识 → 较早安排无提示认读
+   * 4. 已到建议复习时间（now >= nextReviewAt）→ 间隔复习观察延迟保持
+   */
+  getReviewRecommendations(now = Date.now()): ReviewRecommendation[] {
+    const recs: ReviewRecommendation[] = [];
+    for (const ch of Object.keys(CHARACTERS)) {
+      const p = this.state.chars[ch];
+      if (!p || p.mastery === 'unseen') continue;
+
+      const msLeft = p.nextReviewAt > 0 ? p.nextReviewAt - now : 0;
+      const daysUntilDue = Math.ceil(msLeft / DAY_MS);
+      const isDue = p.nextReviewAt > 0 && now >= p.nextReviewAt;
+
+      if (p.consecutiveMisses >= 2) {
+        recs.push({
+          char: ch,
+          reason: 'need_scene_revisit',
+          reasonLabel: '多次未认出 · 建议回场景理解',
+          priority: 100 + p.consecutiveMisses,
+          mastery: p.mastery,
+          daysUntilDue,
+        });
+      } else if (p.transferFailCount > p.transferPassCount) {
+        recs.push({
+          char: ch,
+          reason: 'transfer_needed',
+          reasonLabel: '换场景待巩固 · 建议生活语境练习',
+          priority: 85,
+          mastery: p.mastery,
+          daysUntilDue,
+        });
+      } else if (isDue) {
+        recs.push({
+          char: ch,
+          reason: 'due_spaced_review',
+          reasonLabel: `间隔 ${p.reviewIntervalDays} 天到期 · 巩固延迟保持`,
+          priority: 75 + Math.min(20, Math.abs(daysUntilDue)),
+          mastery: p.mastery,
+          daysUntilDue,
+        });
+      } else if (p.mastery === 'prompted' || p.mastery === 'introduced') {
+        recs.push({
+          char: ch,
+          reason: 'prompt_dependent',
+          reasonLabel: p.mastery === 'introduced' ? '初步认识 · 建议尝试认读' : '依赖提示完成 · 建议独立认读',
+          priority: 60,
+          mastery: p.mastery,
+          daysUntilDue,
+        });
+      }
+    }
+
+    return recs.sort((a, b) => b.priority - a.priority);
+  }
+
+  getMasterySummary(): Record<MasteryLevel, number> {
+    const counts: Record<MasteryLevel, number> = {
+      unseen: 0,
+      introduced: 0,
+      prompted: 0,
+      independent_read: 0,
+      transferred: 0,
+      retained: 0,
     };
-    this.state.chars[ch] = next;
-    this.save();
+    for (const ch of Object.keys(CHARACTERS)) {
+      const level = this.getMasteryLevel(ch);
+      counts[level] += 1;
+    }
+    return counts;
+  }
+
+  getRecentEvents(limit = 8): LearningObservationEvent[] {
+    return this.state.recentEvents.slice(0, limit);
   }
 
   private recomputeLandmarks() {
@@ -315,10 +867,6 @@ class StorageService {
     }
   }
 
-  /**
-   * Weighted random draw among uncollected dinosaurs ONLY (never duplicates).
-   * Records chest as claimed permanently so refreshing/relearning never duplicates.
-   */
   claimChestAndDrawDino(
     regionId: RegionId,
     chestType: 'main' | 'review'

@@ -1,0 +1,742 @@
+/**
+ * 35 个现有汉字的科学识字学习目标体系、合理字际关联与生活场景迁移素材
+ * 严格保持现有 35 字不变，绝不曲解字理，不为了关联而牵强拆字。
+ */
+
+export type CharRelationCategory =
+  | '字形与意义关联'
+  | '对比关系'
+  | '方位关系'
+  | '数量对比'
+  | '自然现象'
+  | '自然事物'
+  | '植物花草'
+  | '动物伙伴'
+  | '色彩观察'
+  | '身体与动作';
+
+export interface TransferContext {
+  /** 生活场景图标（区别于游戏内固定插画） */
+  emoji: string;
+  /** 柔和卡片背景色 */
+  tint: string;
+  /** 换场景的生活语境（用 □ 挖空目标字，不直接泄露答案） */
+  prompt: string;
+  /** 完整短语（答对后展示，强化语境理解） */
+  fullPhrase: string;
+  /** 生活场景说明 */
+  sceneLabel: string;
+}
+
+export interface CharLiteracyMeta {
+  char: string;
+  /** 核对后的标准普通话读音 */
+  standardPinyin: string;
+  /** 适合学前儿童理解的基本字义 */
+  basicMeaning: string;
+  /** 准确、不过度牵强的字形观察提示 */
+  shapeTip: string;
+  /** 儿童熟悉的常用词语 */
+  commonWords: string[];
+  /** 连接真实生活经验的场景 */
+  lifeScene: string;
+  /** 自然融入现有中国恐龙世界的场景 */
+  dinoScene: string;
+  /** 明确的学习目标 */
+  learningGoal: string;
+  /** 评价方式说明 */
+  evaluationMode: string;
+  /** 答错时的温和观察线索（不惩罚，引导重新观察） */
+  gentleClue: string;
+  /** 合理关联类别 */
+  relationCategory: CharRelationCategory;
+  /** 35 字范围内的真实关联字 */
+  relatedChars: string[];
+  /** 关联说明（供看一看和复习关联参考） */
+  relationNote: string;
+  /** 2 组不同的生活场景迁移语境（更换图片与语境识别同一汉字） */
+  transferContexts: [TransferContext, TransferContext];
+}
+
+export const CHAR_LITERACY_META: Record<string, CharLiteracyMeta> = {
+  // ==================== 区域 1：四川自贡·木桥岛 ====================
+  木: {
+    char: '木',
+    standardPinyin: 'mù',
+    basicMeaning: '指大树或大树做成的木头。',
+    shapeTip: '中间一竖像树干，一横像伸开的树枝，下面一撇一捺像扎进泥土的树根。',
+    commonWords: ['木头', '木桥', '积木'],
+    lifeScene: '家里玩的木头积木、公园里的木头长椅和木桌。',
+    dinoScene: '在四川自贡竹林溪谷，用木板修好跨江木桥让恐龙走过去。',
+    learningGoal: '不听读音也能独立认出“木”，并在积木、木桌等生活词里认出它。',
+    evaluationMode: '无提示看字独立读出 + 换生活木制品语境识别。',
+    gentleClue: '看看中间稳稳的树干，两边伸出树枝和树根，就像一棵树。',
+    relationCategory: '字形与意义关联',
+    relatedChars: ['林', '草', '花'],
+    relationNote: '两棵“木”并排站在一起，就组成了“林”。',
+    transferContexts: [
+      { emoji: '🪑', tint: '#f7ead6', prompt: '客厅里有一张 □ 头桌子', fullPhrase: '木头桌子', sceneLabel: '家里家具' },
+      { emoji: '🧱', tint: '#f4e3c8', prompt: '我最喜欢搭彩色积 □', fullPhrase: '彩色积木', sceneLabel: '玩具角落' },
+    ],
+  },
+  水: {
+    char: '水',
+    standardPinyin: 'shuǐ',
+    basicMeaning: '透明、会流动的液体，人和动物每天都要喝。',
+    shapeTip: '中间一竖钩像主河道，两边像轻轻拍打的水花和波纹。',
+    commonWords: ['喝水', '溪水', '水果'],
+    lifeScene: '口渴时杯子里的白开水、洗手时水龙头流出的清水。',
+    dinoScene: '打开四川溪谷木闸，溪水转动水车流进石塘给小恐龙喝。',
+    learningGoal: '能独立认读“水”，并在喝水、洗手、水果等生活语境中准确认出。',
+    evaluationMode: '无提示独立认读 + 生活饮水/水果语境迁移识别。',
+    gentleClue: '中间一道长水流，左右两旁溅起水花，就是“水”。',
+    relationCategory: '自然事物',
+    relatedChars: ['雨', '鱼', '山'],
+    relationNote: '天上下“雨”汇成“水”，小“鱼”在“水”里游。',
+    transferContexts: [
+      { emoji: '🥤', tint: '#dff4ff', prompt: '运动完记得多喝白开 □', fullPhrase: '喝白开水', sceneLabel: '日常饮水' },
+      { emoji: '🍉', tint: '#e4f7ed', prompt: '盘子里有甜滋滋的 □ 果', fullPhrase: '甜滋滋的水果', sceneLabel: '餐桌水果' },
+    ],
+  },
+  林: {
+    char: '林',
+    standardPinyin: 'lín',
+    basicMeaning: '许许多多大树聚在一起长成一片树林。',
+    shapeTip: '左边一个“木”稍微瘦一点（捺变点），右边再站一个“木”，两棵树成“林”。',
+    commonWords: ['树林', '竹林', '森林'],
+    lifeScene: '郊游时绿树成荫的小树林、熊猫爱去的竹林。',
+    dinoScene: '在四川自贡种下两棵小树，长成茂密凉爽的小竹林。',
+    learningGoal: '能区分“木”和“林”，独立认读“林”并理解多棵树成林的意思。',
+    evaluationMode: '与“木”对比区分 + 无提示独立认读 + 生活树林语境识别。',
+    gentleClue: '数一数有几个“木”？两个“木”排排站在一起就是“林”。',
+    relationCategory: '字形与意义关联',
+    relatedChars: ['木', '草', '花'],
+    relationNote: '一个“木”是一棵树，两个“木”并排就是一片“林”。',
+    transferContexts: [
+      { emoji: '🎋', tint: '#e3f5e4', prompt: '大熊猫最喜欢住在竹 □ 里', fullPhrase: '住在竹林里', sceneLabel: '动物园' },
+      { emoji: '🏕️', tint: '#e8f4dd', prompt: '周末去公园的小树 □ 散步', fullPhrase: '小树林散步', sceneLabel: '户外公园' },
+    ],
+  },
+  草: {
+    char: '草',
+    standardPinyin: 'cǎo',
+    basicMeaning: '长在地面上绿油油的柔软小植物。',
+    shapeTip: '上面是草字头（像两棵刚冒出的嫩芽），下面是“早”，早晨露水润小草。',
+    commonWords: ['小草', '草地', '草莓'],
+    lifeScene: '公园里可以野餐的草坪、酸甜可口的小草莓。',
+    dinoScene: '给泥土浇水长出绿油油的嫩草，马门溪龙低头吃草。',
+    learningGoal: '认识草字头特征，能独立认读“草”并在草地、草莓中识别。',
+    evaluationMode: '无提示独立认读 + 草坪/草莓等不同生活场景迁移。',
+    gentleClue: '顶着“艹”草字头，下面一个“早”字，就是绿油油的“草”。',
+    relationCategory: '植物花草',
+    relatedChars: ['花', '木', '林'],
+    relationNote: '“草”和“花”头上都有草字头，都和植物有关。',
+    transferContexts: [
+      { emoji: '🍓', tint: '#ffeaf0', prompt: '红红甜甜的小 □ 莓真好吃', fullPhrase: '甜甜的草莓', sceneLabel: '水果篮' },
+      { emoji: '⚽', tint: '#e5f6e2', prompt: '小朋友在绿色的 □ 地上踢球', fullPhrase: '草地上踢球', sceneLabel: '运动场' },
+    ],
+  },
+  花: {
+    char: '花',
+    standardPinyin: 'huā',
+    basicMeaning: '植物开出的五颜六色、香香的花朵。',
+    shapeTip: '上面是草字头，代表植物；下面像小朋友弯腰闻花香的“化”。',
+    commonWords: ['花朵', '开花', '花园'],
+    lifeScene: '阳台盆栽开出的小红花、春天公园里的花园。',
+    dinoScene: '轻点花苞层层绽放，吸引蝴蝶在四川山谷飞舞。',
+    learningGoal: '能区分“草”和“花”，在花园、雪花等生活词中独立认出“花”。',
+    evaluationMode: '与“草”区分 + 无提示独立认读 + 花园/雪花语境迁移。',
+    gentleClue: '上面也有草字头，下面不是“早”，右边带着圆圆的竖弯钩。',
+    relationCategory: '植物花草',
+    relatedChars: ['草', '红', '黄'],
+    relationNote: '花园里既有绿“草”，也有“红”的、“黄”的“花”。',
+    transferContexts: [
+      { emoji: '🌷', tint: '#ffedf4', prompt: '春天到了，小 □ 园五颜六色', fullPhrase: '小花园', sceneLabel: '社区花园' },
+      { emoji: '❄️', tint: '#eaf6ff', prompt: '冬天飘下来白白的雪 □', fullPhrase: '白白的雪花', sceneLabel: '冬天窗外' },
+    ],
+  },
+
+  // ==================== 区域 2：云南禄丰·红岩岛 ====================
+  山: {
+    char: '山',
+    standardPinyin: 'shān',
+    basicMeaning: '地面上高高隆起的大山峰。',
+    shapeTip: '中间一竖最高，左右两竖稍低，下面一横连起三座起伏的山峰。',
+    commonWords: ['高山', '山峰', '爬山'],
+    lifeScene: '周末和爸爸妈妈去爬山、远处的连绵群山。',
+    dinoScene: '拨开云南峡谷的白云，露出三座连绵山峰，恐龙在山间活动。',
+    learningGoal: '能不靠图画提示独立认出“山”，并在爬山、雪山等词中认出。',
+    evaluationMode: '无提示独立认读 + 爬山/雪山生活语境迁移识别。',
+    gentleClue: '中间高、两边低，三座尖尖连在一起，一眼就能认出“山”。',
+    relationCategory: '自然事物',
+    relatedChars: ['石', '土', '水'],
+    relationNote: '“山”上有“石”头和泥“土”，山下流淌着溪“水”。',
+    transferContexts: [
+      { emoji: '🥾', tint: '#e6f4e8', prompt: '周末全家人一起去爬 □', fullPhrase: '一起去爬山', sceneLabel: '亲子郊游' },
+      { emoji: '🏔️', tint: '#ebf4ff', prompt: '高高的雪 □ 顶上白茫茫的', fullPhrase: '高高的雪山', sceneLabel: '远方风景' },
+    ],
+  },
+  石: {
+    char: '石',
+    standardPinyin: 'shí',
+    basicMeaning: '坚硬的石头、岩石。',
+    shapeTip: '上面一横一撇像伸出来的山崖，下面一个“口”像山崖下圆圆的大石头。',
+    commonWords: ['石头', '岩石', '石子'],
+    lifeScene: '小河边光滑的鹅卵石、公园里弯弯曲曲的石子路。',
+    dinoScene: '敲开云南红岩峡谷的大岩石，用结实的石头铺成石阶。',
+    learningGoal: '能独立认读“石”，并在石头、石子路等生活词中准确识别。',
+    evaluationMode: '无提示独立认读 + 鹅卵石/石桥生活语境迁移。',
+    gentleClue: '上面像一块山崖，下面压着方方圆圆的一块大石头。',
+    relationCategory: '自然事物',
+    relatedChars: ['山', '土', '口'],
+    relationNote: '“石”下面藏着一个“口”字形状，常出现在“山”崖边。',
+    transferContexts: [
+      { emoji: '🪨', tint: '#f1eee8', prompt: '小河边捡到光滑的鹅卵 □', fullPhrase: '光滑的鹅卵石', sceneLabel: '河边玩耍' },
+      { emoji: '🛤️', tint: '#f4ece2', prompt: '公园里有一条小 □ 子路', fullPhrase: '小石子路', sceneLabel: '公园小径' },
+    ],
+  },
+  火: {
+    char: '火',
+    standardPinyin: 'huǒ',
+    basicMeaning: '燃烧时发光发热的火焰。',
+    shapeTip: '中间像向上蹿起的大火苗，左右一点一撇像跳动的小火星。',
+    commonWords: ['火山', '火车', '篝火'],
+    lifeScene: '铁轨上呜呜跑的火车、提醒大家注意安全的消防火苗标志。',
+    dinoScene: '点燃红岩峡谷的温暖篝火，照亮恐龙营地的石灯。',
+    learningGoal: '能独立认读“火”，并在火车、大火等生活词中快速认出。',
+    evaluationMode: '无提示独立认读 + 火车/生日蜡烛语境迁移识别。',
+    gentleClue: '中间一个“人”字形火苗，两边蹦出两点小火星。',
+    relationCategory: '自然现象',
+    relatedChars: ['日', '水', '山'],
+    relationNote: '“火”暖暖的亮亮的，遇到“水”就会熄灭。',
+    transferContexts: [
+      { emoji: '🚂', tint: '#ffefe6', prompt: '呜呜呜，长长的 □ 车开过来啦', fullPhrase: '长长的火车', sceneLabel: '交通出行' },
+      { emoji: '🎂', tint: '#fff3df', prompt: '蛋糕上的小蜡烛点亮了 □ 苗', fullPhrase: '蜡烛火苗', sceneLabel: '生日派对' },
+    ],
+  },
+  日: {
+    char: '日',
+    standardPinyin: 'rì',
+    basicMeaning: '天上的太阳，也用来表示一天、日期。',
+    shapeTip: '外框方方长长，里面只有一横，就像圆圆的太阳中间有一道光芒。',
+    commonWords: ['日出', '生日', '日记'],
+    lifeScene: '墙上的日历、小朋友最期待的生日蛋糕、清晨的日出。',
+    dinoScene: '拨开云南清晨的云雾，暖融融的太阳升起照亮红岩山谷。',
+    learningGoal: '能区分“日”和“月”“口”，独立认读“日”并在生日、日历中认出。',
+    evaluationMode: '与“月/口”对比区分 + 无提示独立认读 + 生日/日历迁移。',
+    gentleClue: '瘦长方框里稳稳躺着“一”横（记住只有一横哦），就是“日”。',
+    relationCategory: '自然现象',
+    relatedChars: ['月', '天', '云'],
+    relationNote: '白天天空有“日”（太阳），夜晚天空有“月”（月亮）。',
+    transferContexts: [
+      { emoji: '📅', tint: '#fff5df', prompt: '今天翻开墙上的新 □ 历', fullPhrase: '翻开新日历', sceneLabel: '家里书桌' },
+      { emoji: '🎉', tint: '#ffeedd', prompt: '祝小宝贝生 □ 快乐', fullPhrase: '生日快乐', sceneLabel: '家庭庆祝' },
+    ],
+  },
+  月: {
+    char: '月',
+    standardPinyin: 'yuè',
+    basicMeaning: '夜晚挂在天空的月亮，也表示一年里的月份。',
+    shapeTip: '左边微微弯起像月牙，里面有两短横，和只有一横的“日”不一样。',
+    commonWords: ['月亮', '弯月', '月饼'],
+    lifeScene: '中秋节圆圆香香的月饼、睡前窗外亮亮的月亮。',
+    dinoScene: '拨开星空云朵，弯弯月亮挂上云南夜空，萤火虫飞舞。',
+    learningGoal: '能准确区分“月”和“日”，独立认读“月”并在月亮、月饼中识别。',
+    evaluationMode: '与“日”区分 + 无提示独立认读 + 月饼/夜晚语境迁移。',
+    gentleClue: '长长的弯月形框框里，藏着“两”道短横，就是“月”。',
+    relationCategory: '自然现象',
+    relatedChars: ['日', '天', '云'],
+    relationNote: '“日”里一横，“月”里两横，一个管白天，一个管夜晚。',
+    transferContexts: [
+      { emoji: '🥮', tint: '#fff2db', prompt: '中秋节全家一起吃香甜的 □ 饼', fullPhrase: '香甜的月饼', sceneLabel: '传统节日' },
+      { emoji: '🌙', tint: '#edf0ff', prompt: '天黑了，弯弯的 □ 亮挂在窗外', fullPhrase: '弯弯的月亮', sceneLabel: '睡前窗边' },
+    ],
+  },
+
+  // ==================== 区域 3：山东诸城·恐龙湾 ====================
+  鱼: {
+    char: '鱼',
+    standardPinyin: 'yú',
+    basicMeaning: '生活在水里、靠尾巴和鱼鳍游泳的小动物。',
+    shapeTip: '上面尖尖像鱼头，中间“田”像带花纹的鱼身，下面长横像摆动的尾巴。',
+    commonWords: ['小鱼', '金鱼', '鱼缸'],
+    lifeScene: '家里或商场鱼缸里游来游去的金鱼、餐桌上的清蒸鱼。',
+    dinoScene: '拨开山东海湾摇曳的海草，小鱼摇着尾巴游出来和海龙打招呼。',
+    learningGoal: '能独立认读“鱼”，并在金鱼、鱼缸等生活语境中识别。',
+    evaluationMode: '无提示独立认读 + 金鱼/水族馆语境迁移识别。',
+    gentleClue: '尖鱼头、方格子鱼身子，底下一长横当鱼尾。',
+    relationCategory: '动物伙伴',
+    relatedChars: ['水', '鸟', '虫'],
+    relationNote: '小“鱼”在“水”里游，小“鸟”在“天”上飞，小“虫”在草丛爬。',
+    transferContexts: [
+      { emoji: '🐠', tint: '#e0f5ff', prompt: '透明的 □ 缸里游着三只小金鱼', fullPhrase: '透明的鱼缸', sceneLabel: '客厅一角' },
+      { emoji: '🎣', tint: '#e4f7f5', prompt: '爷爷带着小桶在河边钓 □', fullPhrase: '河边钓鱼', sceneLabel: '周末河畔' },
+    ],
+  },
+  虫: {
+    char: '虫',
+    standardPinyin: 'chóng',
+    basicMeaning: '瓢虫、毛毛虫、蚂蚁、蝴蝶等各种小小昆虫。',
+    shapeTip: '上面像“中”字一样圆圆脑袋竖身子，下面一提一点像弯弯的小尾巴。',
+    commonWords: ['小虫', '甲虫', '萤火虫'],
+    lifeScene: '草丛里背着红壳的小瓢虫、夜晚发亮的萤火虫。',
+    dinoScene: '掀开山东海湾沙滩上的落叶，可爱的小甲虫爬出来找果子。',
+    learningGoal: '能独立认读“虫”，并在瓢虫、毛毛虫等生活词中准确识别。',
+    evaluationMode: '无提示独立认读 + 瓢虫/毛毛虫生活语境迁移。',
+    gentleClue: '上面像个“中”字，底下翘起一提再加一个小点。',
+    relationCategory: '动物伙伴',
+    relatedChars: ['鸟', '鱼', '草'],
+    relationNote: '很多小动物名字里都带着“虫”，比如瓢虫、蝴蝶、蚂蚁。',
+    transferContexts: [
+      { emoji: '🐞', tint: '#ffecec', prompt: '绿叶上爬着一只小红瓢 □', fullPhrase: '小红瓢虫', sceneLabel: '花园观察' },
+      { emoji: '🐛', tint: '#ecf8e4', prompt: '胖乎乎的毛毛 □ 爱吃嫩叶子', fullPhrase: '毛毛虫', sceneLabel: '自然绘本' },
+    ],
+  },
+  鸟: {
+    char: '鸟',
+    standardPinyin: 'niǎo',
+    basicMeaning: '长着羽毛和翅膀、会在天空飞翔的小鸟。',
+    shapeTip: '上面一点像亮晶晶的小眼睛，下面弯钩像圆鼓鼓的身体，一横像站立的树枝。',
+    commonWords: ['小鸟', '飞鸟', '鸟窝'],
+    lifeScene: '早上在窗外树枝上叽叽喳喳唱歌的小鸟。',
+    dinoScene: '轻轻敲醒海边树梢的鸟窝，小鸟扑棱棱飞过东海恐龙湾。',
+    learningGoal: '能独立认读“鸟”，不和“马”混淆，在生活词中准确识别。',
+    evaluationMode: '与“马”对比区分 + 无提示独立认读 + 树梢小鸟语境迁移。',
+    gentleClue: '记得找一找里面那颗亮晶晶的小眼睛（点）哦！有眼睛的是“鸟”。',
+    relationCategory: '动物伙伴',
+    relatedChars: ['鱼', '虫', '马'],
+    relationNote: '“鸟”和“马”长得有点像，但“鸟”有小眼睛（点）和小尖嘴（撇）。',
+    transferContexts: [
+      { emoji: '🐦', tint: '#e4f4ff', prompt: '大树枝头上筑着一个温暖的 □ 窝', fullPhrase: '温暖的鸟窝', sceneLabel: '清晨树梢' },
+      { emoji: '🦜', tint: '#e8f7ea', prompt: '动物园里有一只会说话的鹦鹉 □', fullPhrase: '可爱的鹦鹉鸟', sceneLabel: '动物园' },
+    ],
+  },
+  大: {
+    char: '大',
+    standardPinyin: 'dà',
+    basicMeaning: '个头高、体积广，和“小”正好相反。',
+    shapeTip: '就像一个人张开双臂（一横）迈开双腿（一撇一捺），显得高高大大。',
+    commonWords: ['大象', '大门', '长大'],
+    lifeScene: '动物园里长鼻子的大象、幼儿园高高的大门。',
+    dinoScene: '给山东恐龙喂甜甜的果子，它越长越高大威风。',
+    learningGoal: '能独立认读“大”，理解“大—小”相反关系，在不同词里认出。',
+    evaluationMode: '与“小”对比 + 无提示独立认读 + 大象/西瓜生活语境迁移。',
+    gentleClue: '像小朋友大大张开双手双脚站着，就是“大”。',
+    relationCategory: '对比关系',
+    relatedChars: ['小', '人', '天'],
+    relationNote: '“大”和“小”是一对反义词；“人”张开双臂变成“大”，“大”头上再加一横就是“天”。',
+    transferContexts: [
+      { emoji: '🐘', tint: '#eef2f9', prompt: '长鼻子、蒲扇耳的是 □ 象', fullPhrase: '长鼻子大象', sceneLabel: '动物世界' },
+      { emoji: '🍉', tint: '#eaf7ec', prompt: '桌子上放着一个圆滚滚的 □ 西瓜', fullPhrase: '圆滚滚的大西瓜', sceneLabel: '夏日餐桌' },
+    ],
+  },
+  小: {
+    char: '小',
+    standardPinyin: 'xiǎo',
+    basicMeaning: '个头娇小、年纪小，和“大”正好相反。',
+    shapeTip: '中间一竖钩立正站好，左右一点一撇轻轻收拢，看起来小巧玲珑。',
+    commonWords: ['小猫', '小朋友', '小小'],
+    lifeScene: '毛茸茸的小猫、幼儿园里一起玩耍的小朋友。',
+    dinoScene: '轻轻敲开恐龙蛋，钻出一只迷你小恐龙站在大恐龙身边比大小。',
+    learningGoal: '能区分“小”和“少”，理解“大—小”对比，无提示独立认读。',
+    evaluationMode: '与“大/少”对比 + 无提示独立认读 + 生活日常词迁移。',
+    gentleClue: '中间带钩的一竖，左右各伴一个小点撇，没有底下长撇的就是“小”。',
+    relationCategory: '对比关系',
+    relatedChars: ['大', '少'],
+    relationNote: '“小”和“大”是反义词；“小”下面多一笔长撇就变成了“少”。',
+    transferContexts: [
+      { emoji: '🐱', tint: '#fff3e6', prompt: '沙发上蜷着一只爱打呼噜的 □ 猫', fullPhrase: '爱打呼噜的小猫', sceneLabel: '温暖客厅' },
+      { emoji: '🎒', tint: '#edf5ff', prompt: '背上书包，我是快乐的 □ 朋友', fullPhrase: '快乐的小朋友', sceneLabel: '幼儿园' },
+    ],
+  },
+
+  // ==================== 区域 4：内蒙古·风云草原 ====================
+  云: {
+    char: '云',
+    standardPinyin: 'yún',
+    basicMeaning: '飘在蓝天上软绵绵的白云或乌云。',
+    shapeTip: '上面两道横像平平的云层，下面撇折加点像卷起来的云朵尾巴。',
+    commonWords: ['白云', '云朵', '乌云'],
+    lifeScene: '抬头看蓝天上像棉花糖一样的白云。',
+    dinoScene: '在内蒙古大草原拨开软绵绵的白云，看云朵慢悠悠飘过。',
+    learningGoal: '能独立认读“云”，并在白云、乌云等天气词中准确识别。',
+    evaluationMode: '无提示独立认读 + 晴天/阴天生活语境迁移。',
+    gentleClue: '上面像数字“二”，下面藏着一个卷卷的云尾巴（厶）。',
+    relationCategory: '自然现象',
+    relatedChars: ['雨', '风', '天'],
+    relationNote: '“天”上有“云”，“风”把乌“云”吹来就会下“雨”。',
+    transferContexts: [
+      { emoji: '☁️', tint: '#ebf6ff', prompt: '蓝蓝的天上飘着软软的白 □', fullPhrase: '软软的白云', sceneLabel: '晴朗天空' },
+      { emoji: '🍭', tint: '#fff0f6', prompt: '天上的 □ 朵好像甜棉花糖', fullPhrase: '像棉花糖的云朵', sceneLabel: '亲子散步' },
+    ],
+  },
+  雨: {
+    char: '雨',
+    standardPinyin: 'yǔ',
+    basicMeaning: '从天上云层落下来的一滴滴雨水。',
+    shapeTip: '上面一横像天空云层，框框里四颗小点就像透过窗户看到落下的雨滴。',
+    commonWords: ['下雨', '雨伞', '雨靴'],
+    lifeScene: '下雨天撑起彩色小雨伞、穿着雨靴踩水坑。',
+    dinoScene: '点一点内蒙古草原上的小乌云，细细雨点落下长出小蘑菇。',
+    learningGoal: '能独立认读“雨”，并在雨伞、下雨等生活物品和天气词中认出。',
+    evaluationMode: '无提示独立认读 + 雨伞/雨衣生活场景迁移。',
+    gentleClue: '像一扇小窗户，里面飘着四颗整整齐齐的小雨点！',
+    relationCategory: '自然现象',
+    relatedChars: ['云', '风', '水'],
+    relationNote: '乌“云”带来“雨”，落下来就变成清清的“水”。',
+    transferContexts: [
+      { emoji: '☂️', tint: '#e6f3ff', prompt: '外边滴答滴答下起了小 □，快打伞', fullPhrase: '下起了小雨', sceneLabel: '雨天出门' },
+      { emoji: '👢', tint: '#eef6e8', prompt: '穿上黄色的小 □ 靴去踩水花', fullPhrase: '黄色小雨靴', sceneLabel: '门口鞋柜' },
+    ],
+  },
+  风: {
+    char: '风',
+    standardPinyin: 'fēng',
+    basicMeaning: '看不见但能感觉到吹过脸颊、吹动树叶的空气流动。',
+    shapeTip: '外面像一面兜住微风的小帆，里面一个叉叉像风中旋转的蒲公英。',
+    commonWords: ['微风', '风车', '风筝'],
+    lifeScene: '春天在草坪上放风筝、夏天呼呼吹凉风的小电风扇。',
+    dinoScene: '轻轻转动内蒙古草原大风车，微风吹起蒲公英满天飞。',
+    learningGoal: '能独立认读“风”，并在风筝、大风、电风扇中准确识别。',
+    evaluationMode: '无提示独立认读 + 风筝/吹风生活场景迁移。',
+    gentleClue: '外面一撇加弯弯横斜钩像大风篷，里面藏着一个小叉叉。',
+    relationCategory: '自然现象',
+    relatedChars: ['云', '雨', '天'],
+    relationNote: '“风”能吹走“云”，也能把“风”筝送上高高的“天”。',
+    transferContexts: [
+      { emoji: '🪁', tint: '#e9f6ff', prompt: '周末去草坪上放彩色 □ 筝', fullPhrase: '放彩色风筝', sceneLabel: '春日草坪' },
+      { emoji: '🌀', tint: '#eef8f4', prompt: '夏天好热呀，打开小电 □ 扇', fullPhrase: '小电风扇', sceneLabel: '家里纳凉' },
+    ],
+  },
+  天: {
+    char: '天',
+    standardPinyin: 'tiān',
+    basicMeaning: '头顶上方辽阔的蓝天，也用来表示今天、明天。',
+    shapeTip: '在“大”字头顶再加上一横，就像人头顶上方高高的大天空。',
+    commonWords: ['蓝天', '天气', '今天'],
+    lifeScene: '每天早上看看今天天气好不好、抬头望蓝天。',
+    dinoScene: '推开草原上的层层云朵，露出晴朗辽阔的蔚蓝天空。',
+    learningGoal: '能区分“天”和“大”，独立认读“天”并在蓝天、今天中识别。',
+    evaluationMode: '与“大”对比区分 + 无提示独立认读 + 天气/蓝天语境迁移。',
+    gentleClue: '下面是个“大”字，头顶多了一横当蓝天！',
+    relationCategory: '字形与意义关联',
+    relatedChars: ['大', '云', '日'],
+    relationNote: '“大”字头顶加一横就是“天”，“日”“月”“云”都在“天”上。',
+    transferContexts: [
+      { emoji: '🌤️', tint: '#e8f5ff', prompt: '今 □ 的阳光暖洋洋的真舒服', fullPhrase: '今天的阳光', sceneLabel: '每日天气' },
+      { emoji: '✈️', tint: '#edf3ff', prompt: '大飞机稳稳地飞在蓝 □ 上', fullPhrase: '飞在蓝天上', sceneLabel: '仰望天空' },
+    ],
+  },
+  土: {
+    char: '土',
+    standardPinyin: 'tǔ',
+    basicMeaning: '地面上的泥土、沙土，小草大树都长在泥土里。',
+    shapeTip: '上面短横、中间一竖、下面长横，像平平地面上隆起的一堆小土丘。',
+    commonWords: ['泥土', '土地', '土豆'],
+    lifeScene: '花盆里养花的黑泥土、餐桌上香香软软的土豆泥。',
+    dinoScene: '拍拍草原上的小土堆，埋下种子长出绿芽。',
+    learningGoal: '能区分“土”和“上”，独立认读“土”并在泥土、土豆中识别。',
+    evaluationMode: '与“上”对比区分 + 无提示独立认读 + 花盆/土豆生活迁移。',
+    gentleClue: '下面一长横像大地，中间一竖穿过短横，两边都出头的是“土”。',
+    relationCategory: '自然事物',
+    relatedChars: ['山', '石', '木'],
+    relationNote: '“土”是横短底长，“上”是竖右有短横，注意区分哦。',
+    transferContexts: [
+      { emoji: '🥔', tint: '#f7eedc', prompt: '晚餐有香喷喷的 □ 豆炖牛肉', fullPhrase: '土豆炖牛肉', sceneLabel: '家庭餐桌' },
+      { emoji: '🪴', tint: '#eef4e4', prompt: '给花盆里添一点松软的泥 □', fullPhrase: '松软的泥土', sceneLabel: '阳台种花' },
+    ],
+  },
+
+  // ==================== 区域 5：辽宁朝阳·羽翼谷 ====================
+  红: {
+    char: '红',
+    standardPinyin: 'hóng',
+    basicMeaning: '像红苹果、红灯笼一样鲜艳温暖的红色。',
+    shapeTip: '左边是绞丝旁（像彩色的丝线），右边是一个工整的“工”字。',
+    commonWords: ['红色', '红苹果', '红绿灯'],
+    lifeScene: '过马路要看红绿灯、香甜脆脆的红苹果、过年挂的红灯笼。',
+    dinoScene: '给辽宁朝阳花谷的苹果刷上鲜亮的红色。',
+    learningGoal: '能独立认读“红”，并在红苹果、红灯笼等生活词中快速认出。',
+    evaluationMode: '与“黄/蓝”区分 + 无提示独立认读 + 红绿灯/红苹果迁移。',
+    gentleClue: '左边像扭在一起的彩色丝线（纟），右边是个工整的“工”。',
+    relationCategory: '色彩观察',
+    relatedChars: ['黄', '蓝', '花'],
+    relationNote: '“红、黄、蓝”是三种明亮的基础颜色，组合起来像彩虹。',
+    transferContexts: [
+      { emoji: '🚦', tint: '#ffecea', prompt: '过马路记住：□ 灯停，绿灯行', fullPhrase: '红灯停，绿灯行', sceneLabel: '交通安全' },
+      { emoji: '🏮', tint: '#ffefe6', prompt: '过新年门口挂起圆圆的大 □ 灯笼', fullPhrase: '大红灯笼', sceneLabel: '春节街景' },
+    ],
+  },
+  黄: {
+    char: '黄',
+    standardPinyin: 'huáng',
+    basicMeaning: '像香蕉、向日葵、小鸭子一样明亮的黄色。',
+    shapeTip: '上面有草字头，中间包着“由”字形田格，下面有两条小腿似的撇和点。',
+    commonWords: ['黄色', '黄瓜', '小黄鸭'],
+    lifeScene: '洗澡时浮在水面的小黄鸭、弯弯甜甜的黄香蕉、脆脆的黄瓜。',
+    dinoScene: '点亮朝阳花谷金灿灿的向日葵，引来羽毛小恐龙玩耍。',
+    learningGoal: '能独立认读“黄”，并在小黄鸭、黄瓜等生活词中准确认出。',
+    evaluationMode: '与“红/蓝”区分 + 无提示独立认读 + 小黄鸭/黄瓜迁移。',
+    gentleClue: '上面两竖一长横，中间方田格，底下站着小撇点。',
+    relationCategory: '色彩观察',
+    relatedChars: ['红', '蓝', '花'],
+    relationNote: '“黄”和“红”“蓝”都是颜色词，常用来形容水果、花朵和画笔。',
+    transferContexts: [
+      { emoji: '🦆', tint: '#fff9dc', prompt: '澡盆里浮着一只嘎嘎叫的小 □ 鸭', fullPhrase: '可爱的小黄鸭', sceneLabel: '快乐洗澡' },
+      { emoji: '🥒', tint: '#eef8e4', prompt: '冰箱里拿出脆生生的小 □ 瓜', fullPhrase: '脆生生的黄瓜', sceneLabel: '厨房蔬菜' },
+    ],
+  },
+  蓝: {
+    char: '蓝',
+    standardPinyin: 'lán',
+    basicMeaning: '像晴朗天空和清澈大海一样的蓝色。',
+    shapeTip: '上面是草字头（古代蓝色染料来自蓝草），下面像装着染料的宽口小盆。',
+    commonWords: ['蓝色', '蓝天', '蓝莓'],
+    lifeScene: '酸甜多汁的小蓝莓、抬头看到的蓝天和蔚蓝大海。',
+    dinoScene: '用魔法画笔把朝阳花谷的小溪涂成晶莹剔透的蓝色。',
+    learningGoal: '能独立认读“蓝”，并在蓝天、蓝莓等生活词中准确识别。',
+    evaluationMode: '与“红/黄/草”区分 + 无提示独立认读 + 蓝莓/蓝鲸语境迁移。',
+    gentleClue: '戴着草字头，最下面是一张稳稳的底盘（皿）。',
+    relationCategory: '色彩观察',
+    relatedChars: ['红', '黄', '天'],
+    relationNote: '抬头看“蓝”“天”，吃一口甜甜的“蓝”莓。',
+    transferContexts: [
+      { emoji: '🫐', tint: '#eaefff', prompt: '小碗里装着圆溜溜的紫 □ 莓', fullPhrase: '圆溜溜的蓝莓', sceneLabel: '水果点心' },
+      { emoji: '🐋', tint: '#e2f3ff', prompt: '深海里游着大大的 □ 鲸宝宝', fullPhrase: '大大的蓝鲸', sceneLabel: '海洋绘本' },
+    ],
+  },
+  上: {
+    char: '上',
+    standardPinyin: 'shàng',
+    basicMeaning: '在高处、往高处走，和“下”正好相反。',
+    shapeTip: '底下一条长横像地面，一竖朝上立起，右边伸出小短横指向上方。',
+    commonWords: ['上面', '上学', '楼梯上'],
+    lifeScene: '早上开心去上幼儿园、把玩具放回架子上面。',
+    dinoScene: '帮助小恐龙一步步爬上高高的小山坡看风景。',
+    learningGoal: '能准确区分“上”和“下”，无提示独立认读并理解方位含义。',
+    evaluationMode: '与“下/土”对比区分 + 无提示独立认读 + 上学/楼上迁移。',
+    gentleClue: '长横稳稳在底下，竖和短横朝天指着上方，就是“上”。',
+    relationCategory: '方位关系',
+    relatedChars: ['下', '土'],
+    relationNote: '“上”的长横在底下，“下”的长横在上面，是一对方位反义词。',
+    transferContexts: [
+      { emoji: '🚌', tint: '#fff4df', prompt: '早睡早起，高高兴兴去 □ 幼儿园', fullPhrase: '去上幼儿园', sceneLabel: '早晨出发' },
+      { emoji: '🪜', tint: '#eef6ea', prompt: '小猫咪轻轻跳到了柜子 □ 面', fullPhrase: '跳到柜子上面', sceneLabel: '居家生活' },
+    ],
+  },
+  下: {
+    char: '下',
+    standardPinyin: 'xià',
+    basicMeaning: '在低处、往低处来，和“上”正好相反。',
+    shapeTip: '上面一条长横像天花板或桌面，一竖和一点朝下指着下方。',
+    commonWords: ['下面', '下雨', '滑梯下'],
+    lifeScene: '玩滑梯呼呼滑下来、下雨啦、找找桌子下面有没有掉积木。',
+    dinoScene: '陪小恐龙顺着彩虹滑梯开开心心滑下来。',
+    learningGoal: '能准确区分“下”和“上”，独立认读并在下雨、下面中识别。',
+    evaluationMode: '与“上”对比区分 + 无提示独立认读 + 滑梯/树下语境迁移。',
+    gentleClue: '长横盖在最顶上，一竖一点指向下面，就是“下”。',
+    relationCategory: '方位关系',
+    relatedChars: ['上', '雨'],
+    relationNote: '“上”和“下”方向正好相反，组合起来就是“上下”。',
+    transferContexts: [
+      { emoji: '🛝', tint: '#e6f5ff', prompt: '坐好扶稳，从滑梯上呼呼滑 □ 来', fullPhrase: '从滑梯滑下来', sceneLabel: '游乐场' },
+      { emoji: '🌳', tint: '#e9f6e6', prompt: '天热了，我们到大树 □ 面乘凉', fullPhrase: '大树下面乘凉', sceneLabel: '夏日树荫' },
+    ],
+  },
+
+  // ==================== 区域 6：新疆·五彩部落 ====================
+  人: {
+    char: '人',
+    standardPinyin: 'rén',
+    basicMeaning: '像爸爸、妈妈、老师和小朋友这样的人类。',
+    shapeTip: '一撇一捺相互靠着撑住，像一个人迈开两条腿稳稳走路。',
+    commonWords: ['大人', '人们', '雪人'],
+    lifeScene: '冬天在雪地里堆胖胖的小雪人、逛街时热闹的人群。',
+    dinoScene: '在新疆五彩部落用两根木头搭起稳稳站立的“人”字架。',
+    learningGoal: '能独立认读“人”，区分“人”和“大”，在大人、雪人中认出。',
+    evaluationMode: '与“大”对比 + 无提示独立认读 + 雪人/超人生活迁移。',
+    gentleClue: '只有两笔：一撇一捺迈开腿，没有中间那一横的就是“人”。',
+    relationCategory: '身体与动作',
+    relatedChars: ['大', '口', '手', '足'],
+    relationNote: '“人”有嘴“口”、双“手”和双“足”，张开双臂就像“大”。',
+    transferContexts: [
+      { emoji: '⛄', tint: '#eaf6ff', prompt: '下雪啦，我们在院子里堆小雪 □', fullPhrase: '堆小雪人', sceneLabel: '冬日院子' },
+      { emoji: '👨‍👩‍👧', tint: '#fff2e4', prompt: '拉紧大 □ 的手安全过斑马线', fullPhrase: '拉紧大人的手', sceneLabel: '安全出行' },
+    ],
+  },
+  口: {
+    char: '口',
+    standardPinyin: 'kǒu',
+    basicMeaning: '嘴巴，也表示门口、出口等开口的地方。',
+    shapeTip: '四四方方像张开的嘴巴，三笔围成一个完整小方框。',
+    commonWords: ['张口', '门口', '入口'],
+    lifeScene: '商场电梯和地铁站常见的“入口”“出口”、刷牙时张大口。',
+    dinoScene: '给新疆五彩冠龙喂甜葡萄，它高兴地张开大口。',
+    learningGoal: '能独立认读“口”，并能在生活中的“入口/出口/门口”牌子上认出。',
+    evaluationMode: '与“日”区分 + 无提示独立认读 + 入口/口罩生活迁移。',
+    gentleClue: '方方正正中间空空的，什么横都没有的就是“口”。',
+    relationCategory: '身体与动作',
+    relatedChars: ['人', '手', '足', '日'],
+    relationNote: '“口”里面空空的，“日”里面有一横，注意看中间哦。',
+    transferContexts: [
+      { emoji: '🚪', tint: '#f6eee1', prompt: '爸爸回家啦，快去门 □ 迎接他', fullPhrase: '去门口迎接', sceneLabel: '家里玄关' },
+      { emoji: '😷', tint: '#e9f6f8', prompt: '人多的时候戴好干净的小 □ 罩', fullPhrase: '戴好小口罩', sceneLabel: '日常防护' },
+    ],
+  },
+  手: {
+    char: '手',
+    standardPinyin: 'shǒu',
+    basicMeaning: '能画画、搭积木、抱抱和洗手的小手。',
+    shapeTip: '像伸出手指头的小手掌，上面一撇加两横，中间弯弯竖钩连起来。',
+    commonWords: ['小手', '洗手', '拍手'],
+    lifeScene: '饭前便后用泡泡认真洗手、开心时一起拍拍手。',
+    dinoScene: '在新疆五彩部落印下彩色小手印，和小恐龙击掌。',
+    learningGoal: '能独立认读“手”，并在洗手、手套等生活词中迅速认出。',
+    evaluationMode: '无提示独立认读 + 洗手/手套生活语境迁移。',
+    gentleClue: '一撇两横加弯钩竖，就像张开指头的小手掌。',
+    relationCategory: '身体与动作',
+    relatedChars: ['足', '口', '人'],
+    relationNote: '“手”用来拿东西和画画，“足”用来走路和奔跑。',
+    transferContexts: [
+      { emoji: '🧼', tint: '#e4f7fb', prompt: '吃饭前用香皂把小 □ 洗干净', fullPhrase: '把小手洗干净', sceneLabel: '洗漱台' },
+      { emoji: '🧤', tint: '#fff0e6', prompt: '冬天出门戴上暖暖的小 □ 套', fullPhrase: '暖暖的小手套', sceneLabel: '冬日穿搭' },
+    ],
+  },
+  足: {
+    char: '足',
+    standardPinyin: 'zú',
+    basicMeaning: '脚，用来走路、跑步和踢球。',
+    shapeTip: '上面一个“口”像膝盖，下面像迈开向前走的小腿和脚掌。',
+    commonWords: ['足球', '手足', '足迹'],
+    lifeScene: '操场上黑白花纹的足球、沙滩上留下的小脚印（足迹）。',
+    dinoScene: '跟着五彩部落地面上的大恐龙脚印一步步探险。',
+    learningGoal: '能独立认读“足”，理解“足”就是脚，并在足球、足迹中识别。',
+    evaluationMode: '无提示独立认读 + 足球/足迹生活语境迁移。',
+    gentleClue: '顶着一个小“口”，底下迈开撇和捺大步向前走。',
+    relationCategory: '身体与动作',
+    relatedChars: ['手', '口', '人'],
+    relationNote: '“手”和“足”都是身体好帮手，“足”头顶上还藏着一个“口”。',
+    transferContexts: [
+      { emoji: '⚽', tint: '#eaf7ea', prompt: '草坪上小朋友们开心地踢 □ 球', fullPhrase: '开心地踢足球', sceneLabel: '体育活动' },
+      { emoji: '🐾', tint: '#f6efe4', prompt: '沙滩上留下一串可爱的 □ 迹', fullPhrase: '可爱的足迹', sceneLabel: '海边漫步' },
+    ],
+  },
+  来: {
+    char: '来',
+    standardPinyin: 'lái',
+    basicMeaning: '从远处走到自己身边，比如过来、回来。',
+    shapeTip: '长得像“木”字，但在上面多了一横和一点一撇，像挂着果实向你走来。',
+    commonWords: ['回来', '过来', '原来'],
+    lifeScene: '放学时爸爸妈妈来接我、招呼好朋友快过来一起玩。',
+    dinoScene: '挥挥小手呼唤，新疆五彩部落的小恐龙们欢呼着跑过来。',
+    learningGoal: '能区分“来”和“木”，独立认读“来”并在回来、起来中识别。',
+    evaluationMode: '与“木”对比区分 + 无提示独立认读 + 日常动词语境迁移。',
+    gentleClue: '像“木”字多了顶上一横和左右点撇，记住和“木”不一样哦。',
+    relationCategory: '身体与动作',
+    relatedChars: ['木', '人', '手'],
+    relationNote: '“来”和“木”很像，但“来”有两道横，还多了点、撇两笔。',
+    transferContexts: [
+      { emoji: '🏠', tint: '#fff4e3', prompt: '天黑了，妈妈下班回 □ 啦', fullPhrase: '妈妈下班回来啦', sceneLabel: '温馨回家' },
+      { emoji: '🌞', tint: '#fff8db', prompt: '太阳晒屁股，快起 □ 穿衣服', fullPhrase: '快起来穿衣服', sceneLabel: '清晨起床' },
+    ],
+  },
+
+  // ==================== 区域 7：江西赣州·蛋蛋林 ====================
+  牛: {
+    char: '牛',
+    standardPinyin: 'niú',
+    basicMeaning: '头上长着弯弯大角、会“哞哞”叫的牛。',
+    shapeTip: '上面一撇和短横像牛角，长横像牛脸，一竖稳稳穿到底。',
+    commonWords: ['小牛', '牛奶', '黄牛'],
+    lifeScene: '每天早餐喝的香浓牛奶、牧场里吃草的黑白花奶牛。',
+    dinoScene: '拨开赣州星光林的草丛，露出弯弯大角的小奶牛打招呼。',
+    learningGoal: '能独立认读“牛”，并在牛奶、小牛等高频生活词中一眼认出。',
+    evaluationMode: '与“羊”对比区分 + 无提示独立认读 + 牛奶/牧场语境迁移。',
+    gentleClue: '只有两道横，上面一竖穿出头，就像翘起牛角的小“牛”。',
+    relationCategory: '动物伙伴',
+    relatedChars: ['羊', '马', '草'],
+    relationNote: '“牛、羊、马”都是爱吃青“草”的农场动物朋友。',
+    transferContexts: [
+      { emoji: '🥛', tint: '#eff7ff', prompt: '早餐喝一杯暖暖的鲜 □ 奶', fullPhrase: '暖暖的鲜牛奶', sceneLabel: '营养早餐' },
+      { emoji: '🐄', tint: '#eef7ea', prompt: '牧场上黑白花的奶 □ 哞哞叫', fullPhrase: '黑白花的奶牛', sceneLabel: '农场参观' },
+    ],
+  },
+  羊: {
+    char: '羊',
+    standardPinyin: 'yáng',
+    basicMeaning: '披着卷卷白毛、会“咩咩”叫的小绵羊。',
+    shapeTip: '顶上一点一撇像一对对称小羊角，下面三道横加一竖像长长的羊脸。',
+    commonWords: ['小羊', '绵羊', '山羊'],
+    lifeScene: '冬天暖和的羊毛衣、故事书里乖巧的小绵羊。',
+    dinoScene: '轻轻梳理星光草地上白绒绒的小绵羊，软得像棉花糖。',
+    learningGoal: '能区分“羊”和“牛”，独立认读“羊”并在绵羊、羊毛中识别。',
+    evaluationMode: '与“牛”对比区分 + 无提示独立认读 + 羊毛衣/牧场迁移。',
+    gentleClue: '头顶对称一对小羊角（点、撇），下面整整齐齐三道横！',
+    relationCategory: '动物伙伴',
+    relatedChars: ['牛', '马', '草'],
+    relationNote: '“牛”顶上一竖两道横，“羊”顶上一对小角三道横。',
+    transferContexts: [
+      { emoji: '🐑', tint: '#f7f5ef', prompt: '草地上有一群白绒绒的小绵 □', fullPhrase: '白绒绒的小绵羊', sceneLabel: '绘本牧场' },
+      { emoji: '🧶', tint: '#fff0eb', prompt: '奶奶用软软的 □ 毛线织毛衣', fullPhrase: '软软的羊毛线', sceneLabel: '冬天保暖' },
+    ],
+  },
+  马: {
+    char: '马',
+    standardPinyin: 'mǎ',
+    basicMeaning: '跑得飞快、鬃毛飘逸的骏马。',
+    shapeTip: '上面横折像马头，下面竖折折钩像马背和腿，中间一长横像奔跑的节奏。',
+    commonWords: ['小马', '斑马', '木马'],
+    lifeScene: '游乐场里旋转的木马、过街的斑马线、绘本里的白马。',
+    dinoScene: '点亮星光草地，陪帅气的小马哒哒奔跑。',
+    learningGoal: '能区分“马”和“鸟”，独立认读“马”并在斑马线、木马中识别。',
+    evaluationMode: '与“鸟”对比区分 + 无提示独立认读 + 斑马线/旋转木马迁移。',
+    gentleClue: '简洁干练只有三笔，里面没有小眼睛点的就是“马”。',
+    relationCategory: '动物伙伴',
+    relatedChars: ['牛', '羊', '鸟'],
+    relationNote: '“马”和“鸟”轮廓相近，记住“马”只有三笔、没有小点。',
+    transferContexts: [
+      { emoji: '🦓', tint: '#f2f3f7', prompt: '过马路要走白白齐齐的斑 □ 线', fullPhrase: '走斑马线', sceneLabel: '街头安全' },
+      { emoji: '🎠', tint: '#fff0f7', prompt: '游乐场里我最爱坐旋转木 □', fullPhrase: '坐旋转木马', sceneLabel: '快乐游园' },
+    ],
+  },
+  多: {
+    char: '多',
+    standardPinyin: 'duō',
+    basicMeaning: '数量很丰富、数都数不过来，和“少”相反。',
+    shapeTip: '由上下两个一样的“夕”叠在一起，两个叠起来显得很多很多。',
+    commonWords: ['很多', '多少', '多多'],
+    lifeScene: '玩具箱里好多积木、夜空中数不清的星星。',
+    dinoScene: '点亮星光森林的魔法星云，变出满天好多好多星星。',
+    learningGoal: '能独立认读“多”，理解“多—少”数量对比，在生活语境中认出。',
+    evaluationMode: '与“少”对比 + 无提示独立认读 + 数量比较生活语境迁移。',
+    gentleClue: '上下两个一模一样的“夕”叠罗汉，两个叠在一起就是“多”。',
+    relationCategory: '数量对比',
+    relatedChars: ['少', '大', '小'],
+    relationNote: '“多”和“少”是一对数量反义词，合起来常问“有多少”。',
+    transferContexts: [
+      { emoji: '⭐', tint: '#f1efff', prompt: '夏天的夜空里星星真 □ 呀', fullPhrase: '夜空里星星真多', sceneLabel: '夏夜观星' },
+      { emoji: '🧸', tint: '#fff3e6', prompt: '箱子里收着好 □ 好多可爱的玩具', fullPhrase: '好多可爱的玩具', sceneLabel: '整理房间' },
+    ],
+  },
+  少: {
+    char: '少',
+    standardPinyin: 'shǎo',
+    basicMeaning: '数量不多、只有一点点，和“多”相反。',
+    shapeTip: '上面像“小”字，下面多斜斜划出一道长撇。',
+    commonWords: ['很少', '多少', '少许'],
+    lifeScene: '盘子里吃得只剩很少水果、数一数哪边糖果比较少。',
+    dinoScene: '比一比星光森林的两个篮子，找出星星比较少的那一篮。',
+    learningGoal: '能区分“少”和“小”，理解“多—少”对比，无提示独立认读。',
+    evaluationMode: '与“小/多”对比区分 + 无提示独立认读 + 数量对比语境迁移。',
+    gentleClue: '上面像“小”，下面多了一笔斜斜的长撇，就是“少”。',
+    relationCategory: '数量对比',
+    relatedChars: ['多', '小'],
+    relationNote: '“少”和“多”意思相反，“少”比“小”下面多了一道长撇。',
+    transferContexts: [
+      { emoji: '🍪', tint: '#fff3e2', prompt: '饼干快吃完啦，盘子里只剩很 □ 了', fullPhrase: '只剩很少了', sceneLabel: '下午茶点' },
+      { emoji: '🔢', tint: '#edf4ff', prompt: '数一数桌上一共有多 □ 个苹果', fullPhrase: '一共有多少苹果', sceneLabel: '生活数数' },
+    ],
+  },
+};
+
+export const ALL_35_CHARS = Object.keys(CHAR_LITERACY_META);
