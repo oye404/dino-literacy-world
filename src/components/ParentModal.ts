@@ -2,7 +2,7 @@ import { CHARACTERS, DINO_CARDS, REGIONS } from '../data/gameData';
 import { audio } from '../services/audio';
 import { eyeCare } from '../services/eyeCare';
 import { maskLicenseCode, redeemLicenseCode } from '../services/license';
-import { getPwaStatus, isStandaloneMode, warmCacheAllVoices } from '../services/pwa';
+import { checkForPwaUpdate, getPwaStatus, isStandaloneMode, warmCacheAllVoices } from '../services/pwa';
 import { storage, type EyeCareInterval } from '../services/storage';
 
 const EYECARE_OPTIONS: ReadonlyArray<{ value: EyeCareInterval; label: string }> = [
@@ -244,10 +244,13 @@ export function showParentModal(
         <div class="parent-pwa-box" id="parent-pwa-box">
           <div class="parent-pwa-header">
             <h3 class="parent-pwa-title">📱 iPad 全屏与离线缓存</h3>
-            <span
-              class="pwa-status-badge ${initialStandalone ? 'is-standalone' : 'is-browser'}"
-              id="pwa-display-badge"
-            >${initialStandalone ? '✅ 全屏 App 模式' : '🌐 浏览器模式'}</span>
+            <div class="eyecare-chip-group">
+              <button type="button" class="eyecare-chip" id="pwa-update-btn">🔄 检查更新</button>
+              <span
+                class="pwa-status-badge ${initialStandalone ? 'is-standalone' : 'is-browser'}"
+                id="pwa-display-badge"
+              >${initialStandalone ? '✅ 全屏 App 模式' : '🌐 浏览器模式'}</span>
+            </div>
           </div>
           <div class="parent-pwa-guide">
             <p>iPad Safari 点顶部<strong>「分享」</strong>图标 <span class="pwa-guide-arrow">→</span> 选<strong>「添加到主屏幕」</strong>，即可全屏像原生 App 一样秒开</p>
@@ -387,6 +390,29 @@ export function showParentModal(
         const isDone = status.totalVoices > 0 && status.cachedVoices >= status.totalVoices;
         updatePwaCacheUI(status.cachedVoices, status.totalVoices, isDone ? 'done' : 'idle');
       }
+    });
+
+    const pwaUpdateBtn = overlay.querySelector('#pwa-update-btn') as HTMLButtonElement | null;
+    pwaUpdateBtn?.addEventListener('click', () => {
+      if (!isAlive() || pwaUpdateBtn.disabled) return;
+      audio.sfxPop(1.0);
+      pwaUpdateBtn.disabled = true;
+      pwaUpdateBtn.textContent = '⏳ 检查中…';
+      void checkForPwaUpdate().then((res) => {
+        if (!isAlive()) return;
+        if (res === 'updating') {
+          pwaUpdateBtn.textContent = '✨ 发现新版本，更新中…';
+        } else if (res === 'latest') {
+          pwaUpdateBtn.textContent = '✅ 已是最新版';
+          window.setTimeout(() => {
+            if (!isAlive()) return;
+            pwaUpdateBtn.disabled = false;
+            pwaUpdateBtn.textContent = '🔄 检查更新';
+          }, 2500);
+        } else {
+          window.location.reload();
+        }
+      });
     });
 
     pwaCacheBtn?.addEventListener('click', () => {

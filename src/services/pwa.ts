@@ -70,9 +70,14 @@ export function isIosOrIpadDevice(): boolean {
   return (platform === 'MacIntel' || /Macintosh/i.test(ua)) && maxTouchPoints > 1;
 }
 
+let swRegistrationRef: ServiceWorkerRegistration | null = null;
+let reloadScheduled = false;
+
 /**
- * Registers the Workbox service worker (`./sw.js`) in production builds.
- * Fails silently in development mode, file:// single-file builds, or unsupported browsers.
+ * Registers the Workbox service worker (`./sw.js`) in production builds with
+ * `updateViaCache: 'none'` (bypassing GitHub Pages' 10-min HTTP cache on sw.js),
+ * auto-reloads cleanly on `controllerchange` when a new version activates, and
+ * re-checks for updates whenever the iPad PWA returns to the foreground.
  */
 export async function initPwa(): Promise<void> {
   if (!import.meta.env.PROD) return;
@@ -87,13 +92,56 @@ export async function initPwa(): Promise<void> {
     hostname === '[::1]';
   if (!isSecureContextEligible) return;
 
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloadScheduled) return;
+    reloadScheduled = true;
+    window.location.reload();
+  });
+
   try {
     const registration = await navigator.serviceWorker.register('./sw.js', {
       scope: './',
+      updateViaCache: 'none',
     });
+    swRegistrationRef = registration;
     registration.update().catch(() => {});
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        registration.update().catch(() => {});
+      }
+    });
   } catch {
     // Ignore registration errors silently so gameplay is never interrupted.
+  }
+}
+
+/**
+ * Manually triggers a Service Worker update check (bypasses HTTP cache when registered
+ * with `updateViaCache: 'none'`). If a new SW installs, `controllerchange` will reload.
+ */
+export async function checkForPwaUpdate(): Promise<'updating' | 'latest' | 'unsupported'> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return 'unsupported';
+  }
+  try {
+    const reg =
+      swRegistrationRef ??
+      (await navigator.serviceWorker.getRegistration('./')) ??
+      (await navigator.serviceWorker.getRegistration());
+    if (!reg) return 'unsupported';
+
+    await reg.update();
+    if (reg.installing || reg.waiting) {
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
+      return 'updating';
+    }
+    return 'latest';
+  } catch {
+    return 'unsupported';
   }
 }
 
