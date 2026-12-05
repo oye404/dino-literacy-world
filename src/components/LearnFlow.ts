@@ -14,6 +14,36 @@ const STEPS: Array<{ key: LearnStep; label: string; icon: string }> = [
   { key: 'write', label: '描一描', icon: '✏️' },
 ];
 
+const LOOK_COMPANION_DINOS: Record<string, string> = {
+  forest: './assets/dinos/dino-triceratops.webp',
+  volcano: './assets/dinos/dino-trex.webp',
+  bay: './assets/dinos/dino-mosasaurus.webp',
+  grassland: './assets/dinos/dino-brachiosaurus.webp',
+  rainbow: './assets/dinos/dino-parasaurolophus.webp',
+  tribe: './assets/dinos/dino-velociraptor.webp',
+  starforest: './assets/dinos/dino-frostdragon.webp',
+};
+
+const FIND_COMPANION_DINOS: Record<string, string> = {
+  forest: './assets/dinos/dino-diplodocus.webp',
+  volcano: './assets/dinos/dino-stegosaurus.webp',
+  bay: './assets/dinos/dino-mosasaurus.webp',
+  grassland: './assets/dinos/dino-brachiosaurus.webp',
+  rainbow: './assets/dinos/dino-parasaurolophus.webp',
+  tribe: './assets/dinos/dino-velociraptor.webp',
+  starforest: './assets/dinos/dino-frostdragon.webp',
+};
+
+const DEFAULT_COMPANION_DINO = './assets/dinos/dino-triceratops.webp';
+
+function getLookCompanionDino(regionId: string): string {
+  return LOOK_COMPANION_DINOS[regionId] ?? DEFAULT_COMPANION_DINO;
+}
+
+function getFindCompanionDino(regionId: string): string {
+  return FIND_COMPANION_DINOS[regionId] ?? DEFAULT_COMPANION_DINO;
+}
+
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -158,12 +188,7 @@ export class LearnFlow {
   /** STEP 2: 看一看 (一页一字，大楷体 + 场景图 + 清晰领读，无大段文字) */
   private mountLook(body: HTMLElement) {
     const region = REGIONS.find((r) => r.id === this.charDef.regionId)!;
-    const companionDino =
-      region.id === 'forest'
-        ? './assets/dinos/dino-triceratops.webp'
-        : region.id === 'volcano'
-        ? './assets/dinos/dino-trex.webp'
-        : './assets/dinos/dino-mosasaurus.webp';
+    const companionDino = getLookCompanionDino(region.id);
 
     body.innerHTML = `
       <div class="look-stage">
@@ -295,12 +320,7 @@ export class LearnFlow {
       `;
     }
 
-    const dinoSrc =
-      this.charDef.regionId === 'forest'
-        ? './assets/dinos/dino-diplodocus.webp'
-        : this.charDef.regionId === 'volcano'
-        ? './assets/dinos/dino-stegosaurus.webp'
-        : './assets/dinos/dino-mosasaurus.webp';
+    const dinoSrc = getFindCompanionDino(this.charDef.regionId);
 
     return `
       <div class="story-bridge-wrap" id="find-story-actor">

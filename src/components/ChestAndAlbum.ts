@@ -98,7 +98,9 @@ export function showChestRewardModal(
  */
 export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
   const collected = new Set(storage.getState().collectedDinos);
-  const allCollected = collected.size >= DINO_CARDS.length;
+  const totalCount = DINO_CARDS.length;
+  const allCollected = collected.size >= totalCount;
+  const progressPct = totalCount > 0 ? Math.min(100, Math.round((collected.size / totalCount) * 100)) : 0;
 
   const overlay = document.createElement('div');
   overlay.className = 'modal-backdrop';
@@ -107,14 +109,18 @@ export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
       <header class="album-header">
         <div class="album-title-group">
           <span class="album-title">📖 恐龙图鉴</span>
-          <span class="album-counter">${collected.size} / ${DINO_CARDS.length}</span>
+          <span class="album-counter">${collected.size} / ${totalCount}</span>
         </div>
         <button class="round-nav-btn small" id="album-close-btn" aria-label="关闭图鉴">✕</button>
       </header>
 
+      <div class="album-progress-track" aria-hidden="true">
+        <div class="album-progress-fill" style="width: ${progressPct}%"></div>
+      </div>
+
       ${
         allCollected
-          ? `<div class="all-collected-banner">🏆 恭喜你！恐龙岛的全部恐龙都集齐啦！</div>`
+          ? `<div class="all-collected-banner">🏆 恭喜你！恐龙岛的全部 ${totalCount} 只恐龙都集齐啦！</div>`
           : ''
       }
 

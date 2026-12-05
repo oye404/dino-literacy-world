@@ -205,6 +205,526 @@ function drawLighthouseBuilt(ctx: CanvasRenderingContext2D) {
   ctx.stroke();
 }
 
+function drawFivePointStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number
+) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawFourPointSparkle(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+  ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+  ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+  ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+  ctx.closePath();
+}
+
+function drawWindmillBlades(ctx: CanvasRenderingContext2D) {
+  const cx = 80;
+  const cy = 80;
+  const stripeColors = ['#f4a261', '#6ec492', '#6ab8e8', '#f28b82'];
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.rotate((i * Math.PI) / 2);
+
+    // Sail cloth panel
+    ctx.fillStyle = '#fff9ea';
+    ctx.strokeStyle = '#6b3e1f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(4, -66, 22, 48, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cheerful pastel stripe & wooden lattice on sail
+    ctx.fillStyle = stripeColors[i];
+    ctx.fillRect(6, -54, 18, 8);
+    ctx.strokeStyle = 'rgba(107, 62, 31, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(15, -65);
+    ctx.lineTo(15, -19);
+    ctx.moveTo(5, -42);
+    ctx.lineTo(25, -42);
+    ctx.moveTo(5, -30);
+    ctx.lineTo(25, -30);
+    ctx.stroke();
+
+    // Main wooden spar
+    ctx.fillStyle = '#9c5c2b';
+    ctx.strokeStyle = '#5a3215';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-3.5, -70, 7, 68, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Center golden hub cap
+  ctx.fillStyle = '#ffd166';
+  ctx.strokeStyle = '#5a3215';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#fff5cc';
+  ctx.beginPath();
+  ctx.arc(-2.5, -2.5, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWindmillBuilt(ctx: CanvasRenderingContext2D, includeBlades = true) {
+  // Ground shadow
+  ctx.fillStyle = 'rgba(42, 68, 36, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(90, 182, 54, 13, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Meadow grass base tufts
+  ctx.fillStyle = '#6ec274';
+  ctx.beginPath();
+  ctx.ellipse(54, 176, 18, 9, -0.15, 0, Math.PI * 2);
+  ctx.ellipse(126, 176, 18, 9, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tapered cream & timber tower body
+  ctx.fillStyle = '#fff6df';
+  ctx.strokeStyle = '#623b1e';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(64, 78);
+  ctx.lineTo(116, 78);
+  ctx.lineTo(130, 178);
+  ctx.lineTo(50, 178);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Warm timber crossbeams
+  ctx.fillStyle = '#c88648';
+  ctx.strokeStyle = '#623b1e';
+  ctx.lineWidth = 2.4;
+  ctx.fillRect(60, 108, 60, 9);
+  ctx.strokeRect(60, 108, 60, 9);
+  ctx.fillRect(55, 140, 70, 9);
+  ctx.strokeRect(55, 140, 70, 9);
+
+  // Cozy round upper window
+  ctx.fillStyle = '#ffe585';
+  ctx.strokeStyle = '#623b1e';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(90, 93, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Arched wooden door
+  ctx.fillStyle = '#a7622b';
+  ctx.beginPath();
+  ctx.moveTo(76, 178);
+  ctx.lineTo(76, 156);
+  ctx.arc(90, 156, 14, Math.PI, 0);
+  ctx.lineTo(104, 178);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffd666';
+  ctx.beginPath();
+  ctx.arc(97, 166, 2.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Terracotta conical roof
+  ctx.fillStyle = '#e36c4f';
+  ctx.strokeStyle = '#623b1e';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(56, 80);
+  ctx.quadraticCurveTo(90, 32, 124, 80);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Roof golden finial
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.arc(90, 48, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  if (includeBlades) {
+    ctx.save();
+    ctx.translate(10, -6);
+    ctx.translate(80, 80);
+    ctx.rotate(0.42);
+    ctx.translate(-80, -80);
+    drawWindmillBlades(ctx);
+    ctx.restore();
+  }
+}
+
+function drawRainbowBuilt(ctx: CanvasRenderingContext2D) {
+  // Soft luminous pastel glow
+  const glow = ctx.createRadialGradient(110, 96, 12, 110, 96, 92);
+  glow.addColorStop(0, 'rgba(255, 250, 215, 0.72)');
+  glow.addColorStop(0.65, 'rgba(205, 238, 255, 0.25)');
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(110, 96, 92, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Vibrant pastel rainbow bands
+  const bands: Array<{ r: number; color: string; width: number }> = [
+    { r: 80, color: '#ff8585', width: 11 },
+    { r: 70, color: '#ffb86c', width: 11 },
+    { r: 60, color: '#ffe169', width: 11 },
+    { r: 50, color: '#78d69a', width: 11 },
+    { r: 40, color: '#6ec5f2', width: 11 },
+    { r: 31, color: '#b79ee6', width: 9 },
+  ];
+  ctx.lineCap = 'round';
+  for (const b of bands) {
+    ctx.strokeStyle = b.color;
+    ctx.lineWidth = b.width;
+    ctx.beginPath();
+    ctx.arc(110, 122, b.r, Math.PI, 0, false);
+    ctx.stroke();
+  }
+
+  // Glossy soft highlight rim
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(110, 122, 83, Math.PI * 1.12, Math.PI * 1.88, false);
+  ctx.stroke();
+
+  // Fluffy paper-cut clouds anchoring both feet
+  const drawCloud = (cx: number, cy: number) => {
+    ctx.fillStyle = '#fffef9';
+    ctx.strokeStyle = '#9bbad4';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx - 16, cy + 4, 15, 0, Math.PI * 2);
+    ctx.arc(cx, cy - 4, 19, 0, Math.PI * 2);
+    ctx.arc(cx + 18, cy + 4, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx - 16, cy + 4, 15, Math.PI * 0.65, Math.PI * 1.45);
+    ctx.arc(cx, cy - 4, 19, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.arc(cx + 18, cy + 4, 15, Math.PI * 1.55, Math.PI * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  };
+  drawCloud(36, 118);
+  drawCloud(184, 118);
+
+  // Twinkling pastel golden sparkles
+  ctx.fillStyle = '#fff199';
+  ctx.strokeStyle = '#e0a538';
+  ctx.lineWidth = 1.6;
+  for (const s of [
+    { x: 52, y: 42, r: 9 },
+    { x: 110, y: 20, r: 11 },
+    { x: 168, y: 44, r: 8.5 },
+  ]) {
+    drawFourPointSparkle(ctx, s.x, s.y, s.r);
+    ctx.fill();
+    ctx.stroke();
+  }
+}
+
+function drawTentBuilt(ctx: CanvasRenderingContext2D) {
+  // Ground shadow
+  ctx.fillStyle = 'rgba(46, 34, 22, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(98, 158, 76, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Warm campfire glow halo
+  const fireGlow = ctx.createRadialGradient(154, 138, 6, 154, 138, 44);
+  fireGlow.addColorStop(0, 'rgba(255, 210, 95, 0.85)');
+  fireGlow.addColorStop(0.55, 'rgba(255, 140, 50, 0.32)');
+  fireGlow.addColorStop(1, 'rgba(255, 120, 40, 0)');
+  ctx.fillStyle = fireGlow;
+  ctx.beginPath();
+  ctx.arc(154, 138, 44, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crossed wooden teepee support poles at apex
+  ctx.strokeStyle = '#754422';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(74, 22);
+  ctx.lineTo(94, 58);
+  ctx.moveTo(106, 22);
+  ctx.lineTo(86, 58);
+  ctx.moveTo(90, 18);
+  ctx.lineTo(90, 54);
+  ctx.stroke();
+
+  // Cheerful pennant flag on top pole
+  ctx.fillStyle = '#ff7d66';
+  ctx.strokeStyle = '#62361a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(90, 19);
+  ctx.lineTo(112, 26);
+  ctx.lineTo(90, 33);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Cozy teepee tent body
+  ctx.fillStyle = '#fff2d6';
+  ctx.strokeStyle = '#62361a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(90, 42);
+  ctx.lineTo(148, 154);
+  ctx.quadraticCurveTo(90, 162, 32, 154);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Decorative tribal bands (clipped inside tent)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(90, 42);
+  ctx.lineTo(148, 154);
+  ctx.quadraticCurveTo(90, 162, 32, 154);
+  ctx.closePath();
+  ctx.clip();
+
+  ctx.fillStyle = '#e57249';
+  ctx.fillRect(30, 84, 120, 14);
+  ctx.fillStyle = '#4cb3a7';
+  ctx.fillRect(30, 134, 120, 14);
+
+  // Zigzag pattern along terracotta band
+  ctx.strokeStyle = '#fff5d8';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let x = 44; x <= 136; x += 12) {
+    ctx.lineTo(x, ((x - 44) / 12) % 2 === 0 ? 87 : 95);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Re-stroke tent outline cleanly
+  ctx.strokeStyle = '#62361a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(90, 42);
+  ctx.lineTo(148, 154);
+  ctx.quadraticCurveTo(90, 162, 32, 154);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Open warm tent doorway + folded flaps
+  ctx.fillStyle = '#663a1e';
+  ctx.beginPath();
+  ctx.moveTo(90, 102);
+  ctx.lineTo(110, 156);
+  ctx.lineTo(70, 156);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#f2c889';
+  ctx.beginPath();
+  ctx.moveTo(90, 102);
+  ctx.lineTo(70, 156);
+  ctx.lineTo(62, 146);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(90, 102);
+  ctx.lineTo(110, 156);
+  ctx.lineTo(118, 146);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Warm campfire next to teepee
+  ctx.strokeStyle = '#5c3417';
+  ctx.lineWidth = 2.4;
+  ctx.fillStyle = '#8b5125';
+  ctx.beginPath();
+  ctx.roundRect(136, 144, 36, 8, 3);
+  ctx.fill();
+  ctx.stroke();
+
+  // River stones around campfire
+  ctx.fillStyle = '#8e7f74';
+  for (const sx of [137, 148, 160, 171]) {
+    ctx.beginPath();
+    ctx.ellipse(sx, 153, 6.5, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Dancing campfire flames
+  ctx.fillStyle = '#ff7b2e';
+  ctx.beginPath();
+  ctx.moveTo(142, 146);
+  ctx.quadraticCurveTo(138, 126, 154, 110);
+  ctx.quadraticCurveTo(170, 126, 166, 146);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ffe26a';
+  ctx.beginPath();
+  ctx.moveTo(148, 146);
+  ctx.quadraticCurveTo(146, 132, 154, 122);
+  ctx.quadraticCurveTo(162, 132, 160, 146);
+  ctx.closePath();
+  ctx.fill();
+
+  // Floating embers
+  ctx.fillStyle = '#ffe985';
+  ctx.beginPath();
+  ctx.arc(148, 103, 2.8, 0, Math.PI * 2);
+  ctx.arc(161, 98, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawStarTreeBuilt(ctx: CanvasRenderingContext2D) {
+  // Magical starlight wishing halo
+  const halo = ctx.createRadialGradient(90, 84, 10, 90, 84, 78);
+  halo.addColorStop(0, 'rgba(255, 244, 166, 0.85)');
+  halo.addColorStop(0.55, 'rgba(155, 200, 255, 0.34)');
+  halo.addColorStop(1, 'rgba(140, 170, 255, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(90, 84, 78, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(32, 44, 76, 0.24)';
+  ctx.beginPath();
+  ctx.ellipse(90, 190, 48, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Sturdy storybook trunk with flared roots
+  ctx.fillStyle = '#8e5a34';
+  ctx.strokeStyle = '#4e2f19';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(76, 118);
+  ctx.quadraticCurveTo(78, 164, 58, 188);
+  ctx.quadraticCurveTo(90, 194, 122, 188);
+  ctx.quadraticCurveTo(102, 164, 104, 118);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing tree hollow
+  ctx.fillStyle = '#ffe68c';
+  ctx.strokeStyle = '#4e2f19';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(90, 158, 7.5, 10.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Layered starry twilight canopy
+  const puffs: Array<{ x: number; y: number; r: number; fill: string }> = [
+    { x: 54, y: 106, r: 28, fill: '#4876a8' },
+    { x: 126, y: 106, r: 28, fill: '#4876a8' },
+    { x: 90, y: 112, r: 32, fill: '#5484b8' },
+    { x: 64, y: 78, r: 30, fill: '#6496c9' },
+    { x: 116, y: 78, r: 30, fill: '#6496c9' },
+    { x: 90, y: 66, r: 34, fill: '#7db0e0' },
+  ];
+  for (const p of puffs) {
+    ctx.fillStyle = p.fill;
+    ctx.strokeStyle = '#314f75';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Soft canopy interior fill to unify puffs cleanly
+  ctx.fillStyle = '#6b9ed1';
+  ctx.beginPath();
+  ctx.ellipse(90, 90, 44, 28, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Hanging wishing stars & glowing ribbons
+  const charms = [
+    { x: 50, y: 126, len: 16, color: '#fff08a' },
+    { x: 74, y: 106, len: 14, color: '#ffc4df' },
+    { x: 108, y: 108, len: 14, color: '#a8f0ff' },
+    { x: 130, y: 126, len: 16, color: '#fff08a' },
+  ];
+  for (const ch of charms) {
+    ctx.strokeStyle = 'rgba(255, 245, 195, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ch.x, ch.y - ch.len);
+    ctx.lineTo(ch.x, ch.y);
+    ctx.stroke();
+
+    ctx.fillStyle = ch.color;
+    ctx.strokeStyle = '#c88d28';
+    ctx.lineWidth = 1.6;
+    drawFivePointStar(ctx, ch.x, ch.y + 4, 8, 3.8);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Twinkling dots tucked in foliage
+  ctx.fillStyle = '#fff9c4';
+  for (const dot of [
+    { x: 68, y: 66, r: 3.2 },
+    { x: 112, y: 68, r: 3.2 },
+    { x: 90, y: 84, r: 3.6 },
+    { x: 56, y: 96, r: 2.6 },
+    { x: 124, y: 94, r: 2.6 },
+  ]) {
+    ctx.beginPath();
+    ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Radiant golden wishing star crowning the treetop
+  ctx.fillStyle = '#ffe96b';
+  ctx.strokeStyle = '#c97e16';
+  ctx.lineWidth = 2.6;
+  drawFivePointStar(ctx, 90, 32, 16, 7.5);
+  ctx.fill();
+  ctx.stroke();
+}
+
 /**
  * 2.5D Layered Paper-Cut Dinosaur Island Sandbox
  * Uses Three.js OrthographicCamera WebGLRenderer when available, with a seamless
@@ -220,7 +740,8 @@ export class IslandDiorama {
   private camera: THREE.OrthographicCamera | null = null;
   private worldGroup: THREE.Group | null = null;
   private fgGroup: THREE.Group | null = null;
-  private landmarkMeshes: Partial<Record<RegionId, { built: THREE.Group; unbuilt?: THREE.Group }>> = {};
+  private landmarkMeshes: Record<string, { built: THREE.Group; unbuilt?: THREE.Group }> = {};
+  private windmillBladesMesh: THREE.Mesh | null = null;
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
 
@@ -420,19 +941,82 @@ export class IslandDiorama {
       return g;
     };
 
-    const fL = REGIONS[0].landmarkAnchor;
-    this.landmarkMeshes.forest = {
-      built: addLandmark(1.75, 1.12, 220, 140, drawBridgeBuilt, fL.u, fL.v, 1.8),
-      unbuilt: addLandmark(1.45, 0.88, 180, 110, drawBridgeBroken, fL.u, fL.v, 1.7),
-    };
-    const vL = REGIONS[1].landmarkAnchor;
-    this.landmarkMeshes.volcano = {
-      built: addLandmark(1.15, 1.3, 160, 180, drawLanternBuilt, vL.u, vL.v, 1.8),
-    };
-    const bL = REGIONS[2].landmarkAnchor;
-    this.landmarkMeshes.bay = {
-      built: addLandmark(1.15, 1.5, 160, 210, drawLighthouseBuilt, bL.u, bL.v, 1.8),
-    };
+    const findRegion = (id: string) => REGIONS.find((r) => String(r.id) === id);
+
+    const forestR = findRegion('forest');
+    if (forestR) {
+      const fL = forestR.landmarkAnchor;
+      this.landmarkMeshes.forest = {
+        built: addLandmark(1.75, 1.12, 220, 140, drawBridgeBuilt, fL.u, fL.v, 1.8),
+        unbuilt: addLandmark(1.45, 0.88, 180, 110, drawBridgeBroken, fL.u, fL.v, 1.7),
+      };
+    }
+
+    const volcanoR = findRegion('volcano');
+    if (volcanoR) {
+      const vL = volcanoR.landmarkAnchor;
+      this.landmarkMeshes.volcano = {
+        built: addLandmark(1.15, 1.3, 160, 180, drawLanternBuilt, vL.u, vL.v, 1.8),
+      };
+    }
+
+    const bayR = findRegion('bay');
+    if (bayR) {
+      const bL = bayR.landmarkAnchor;
+      this.landmarkMeshes.bay = {
+        built: addLandmark(1.15, 1.5, 160, 210, drawLighthouseBuilt, bL.u, bL.v, 1.8),
+      };
+    }
+
+    const grasslandR = findRegion('grassland');
+    if (grasslandR) {
+      const gL = grasslandR.landmarkAnchor;
+      const windmillGroup = addLandmark(
+        1.26,
+        1.4,
+        180,
+        200,
+        (c) => drawWindmillBuilt(c, false),
+        gL.u,
+        gL.v,
+        1.8
+      );
+      const bladesMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.12, 1.12),
+        new THREE.MeshBasicMaterial({
+          map: makeCanvasTexture(160, 160, drawWindmillBlades),
+          transparent: true,
+        })
+      );
+      bladesMesh.position.set(0, 1.4 * 0.13, 0.04);
+      windmillGroup.add(bladesMesh);
+      this.windmillBladesMesh = bladesMesh;
+      this.landmarkMeshes.grassland = { built: windmillGroup };
+    }
+
+    const rainbowR = findRegion('rainbow');
+    if (rainbowR) {
+      const rL = rainbowR.landmarkAnchor;
+      this.landmarkMeshes.rainbow = {
+        built: addLandmark(1.76, 1.2, 220, 150, drawRainbowBuilt, rL.u, rL.v, 1.8),
+      };
+    }
+
+    const tribeR = findRegion('tribe');
+    if (tribeR) {
+      const tL = tribeR.landmarkAnchor;
+      this.landmarkMeshes.tribe = {
+        built: addLandmark(1.5, 1.35, 200, 180, drawTentBuilt, tL.u, tL.v, 1.8),
+      };
+    }
+
+    const starforestR = findRegion('starforest');
+    if (starforestR) {
+      const sL = starforestR.landmarkAnchor;
+      this.landmarkMeshes.starforest = {
+        built: addLandmark(1.26, 1.47, 180, 210, drawStarTreeBuilt, sL.u, sL.v, 1.8),
+      };
+    }
 
     // Ambient particle meshes
     const dotTex = makeCanvasTexture(64, 64, (ctx) => {
@@ -585,6 +1169,11 @@ export class IslandDiorama {
       forestBroken: mk(180, 110, drawBridgeBroken),
       volcanoBuilt: mk(160, 180, drawLanternBuilt),
       bayBuilt: mk(160, 210, drawLighthouseBuilt),
+      grasslandBuilt: mk(180, 200, (c) => drawWindmillBuilt(c, false)),
+      grasslandBlades: mk(160, 160, drawWindmillBlades),
+      rainbowBuilt: mk(220, 150, drawRainbowBuilt),
+      tribeBuilt: mk(200, 180, drawTentBuilt),
+      starforestBuilt: mk(180, 210, drawStarTreeBuilt),
     };
   }
 
@@ -778,6 +1367,10 @@ export class IslandDiorama {
     this.fgGroup.position.x = -this.parallaxCurr.x * 0.65;
     this.fgGroup.position.y = -this.parallaxCurr.y * 0.35;
 
+    if (this.windmillBladesMesh) {
+      this.windmillBladesMesh.rotation.z = -t * 0.85;
+    }
+
     for (const p of this.particles) {
       if (!p.mesh) continue;
       const mat = p.mesh.material as THREE.MeshBasicMaterial;
@@ -913,23 +1506,54 @@ export class IslandDiorama {
 
     // Layer 3: Permanent built landmarks
     const built = storage.getState().builtLandmarks;
-    const drawLm = (canvas: HTMLCanvasElement, u: number, v: number, scaleH: number) => {
+    const drawLm = (canvas: HTMLCanvasElement | undefined, u: number, v: number, scaleH: number) => {
+      if (!canvas) return;
       const dh = r.h * scaleH;
       const dw = dh * (canvas.width / canvas.height);
       ctx.drawImage(canvas, r.x + u * r.w - dw / 2, r.y + v * r.h - dh / 2, dw, dh);
     };
-    const fBuilt = !!built.forest || storage.isRegionComplete('forest');
-    drawLm(
-      fBuilt ? this.landmarkCanvases.forestBuilt : this.landmarkCanvases.forestBroken,
-      REGIONS[0].landmarkAnchor.u,
-      REGIONS[0].landmarkAnchor.v,
-      fBuilt ? 0.125 : 0.095
-    );
-    if (built.volcano || storage.isRegionComplete('volcano')) {
-      drawLm(this.landmarkCanvases.volcanoBuilt, REGIONS[1].landmarkAnchor.u, REGIONS[1].landmarkAnchor.v, 0.13);
-    }
-    if (built.bay || storage.isRegionComplete('bay')) {
-      drawLm(this.landmarkCanvases.bayBuilt, REGIONS[2].landmarkAnchor.u, REGIONS[2].landmarkAnchor.v, 0.15);
+
+    for (const region of REGIONS) {
+      const rid = String(region.id);
+      const isBuilt = !!built[rid] || storage.isRegionComplete(region.id);
+      const { u, v } = region.landmarkAnchor;
+
+      if (rid === 'forest') {
+        drawLm(
+          isBuilt ? this.landmarkCanvases.forestBuilt : this.landmarkCanvases.forestBroken,
+          u,
+          v,
+          isBuilt ? 0.125 : 0.095
+        );
+      } else if (isBuilt) {
+        if (rid === 'volcano') {
+          drawLm(this.landmarkCanvases.volcanoBuilt, u, v, 0.13);
+        } else if (rid === 'bay') {
+          drawLm(this.landmarkCanvases.bayBuilt, u, v, 0.15);
+        } else if (rid === 'grassland') {
+          const scaleH = 0.145;
+          drawLm(this.landmarkCanvases.grasslandBuilt, u, v, scaleH);
+          const blades = this.landmarkCanvases.grasslandBlades;
+          if (blades) {
+            const dh = r.h * scaleH;
+            const pxScale = dh / 200;
+            const bladeSize = 160 * pxScale;
+            const hubX = r.x + u * r.w;
+            const hubY = r.y + v * r.h - 26 * pxScale;
+            ctx.save();
+            ctx.translate(hubX, hubY);
+            ctx.rotate(t * 0.85);
+            ctx.drawImage(blades, -bladeSize / 2, -bladeSize / 2, bladeSize, bladeSize);
+            ctx.restore();
+          }
+        } else if (rid === 'rainbow') {
+          drawLm(this.landmarkCanvases.rainbowBuilt, u, v, 0.13);
+        } else if (rid === 'tribe') {
+          drawLm(this.landmarkCanvases.tribeBuilt, u, v, 0.138);
+        } else if (rid === 'starforest') {
+          drawLm(this.landmarkCanvases.starforestBuilt, u, v, 0.15);
+        }
+      }
     }
 
     // Layer 4: Roaming Dinosaurs (depth sorted by v, flyer last)

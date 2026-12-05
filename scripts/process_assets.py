@@ -107,7 +107,16 @@ def remove_white_bg_floodfill(img: Image.Image, threshold: int = 238, soft_band:
 
 def process_scenes():
     OUT_SCENES.mkdir(parents=True, exist_ok=True)
-    for name in ("island-map", "zone-forest", "zone-volcano", "zone-bay"):
+    for name in (
+        "island-map",
+        "zone-forest",
+        "zone-volcano",
+        "zone-bay",
+        "zone-grassland",
+        "zone-rainbow",
+        "zone-tribe",
+        "zone-starforest",
+    ):
         src = RAW_DIR / f"{name}.png"
         if not src.exists():
             print(f"[skip] missing {src}")

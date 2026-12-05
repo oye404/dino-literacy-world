@@ -165,10 +165,14 @@ class DinoLiteracyApp {
 
   private createLandmarkPins() {
     this.pinLayer.innerHTML = '';
-    const icons: Record<RegionId, string> = {
+    const icons: Record<string, string> = {
       forest: '🌲',
       volcano: '🌋',
       bay: '🏖️',
+      grassland: '🪁',
+      rainbow: '🌈',
+      tribe: '⛺',
+      starforest: '🌟',
     };
 
     for (const region of REGIONS) {
@@ -178,7 +182,7 @@ class DinoLiteracyApp {
       btn.dataset.regionId = region.id;
       btn.innerHTML = `
         <span class="pin-chest-dot" aria-hidden="true">🎁</span>
-        <span class="pin-icon">${icons[region.id]}</span>
+        <span class="pin-icon">${icons[region.id] ?? '🦕'}</span>
         <span class="pin-text">
           <span class="pin-name">${region.name}</span>
           <span class="pin-meta"></span>
@@ -207,12 +211,13 @@ class DinoLiteracyApp {
       btn.classList.toggle('is-complete', complete);
 
       const meta = btn.querySelector('.pin-meta') as HTMLElement;
+      const totalChars = region.chars.length;
       if (!unlocked) {
         meta.textContent = '🔒 待解锁';
       } else if (complete) {
-        meta.textContent = `⭐ 5/5 · ${region.landmarkBuiltLabel}`;
+        meta.textContent = `⭐ ${totalChars}/${totalChars} · ${region.landmarkBuiltLabel}`;
       } else {
-        meta.textContent = `⭐ ${learned} / 5`;
+        meta.textContent = `⭐ ${learned} / ${totalChars}`;
       }
     }
   }

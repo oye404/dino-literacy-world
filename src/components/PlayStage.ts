@@ -121,6 +121,66 @@ export class PlayStage {
       case 'xiao-hatch':
         this.buildXiaoHatch(slot);
         break;
+      case 'yun-cloud':
+        this.buildYunCloud(slot);
+        break;
+      case 'yu-rain':
+        this.buildYuRain(slot);
+        break;
+      case 'feng-windmill':
+        this.buildFengWindmill(slot);
+        break;
+      case 'tian-sky':
+        this.buildTianSky(slot);
+        break;
+      case 'tu-soil':
+        this.buildTuSoil(slot);
+        break;
+      case 'hong-apple':
+        this.buildHongApple(slot);
+        break;
+      case 'huang-sunflower':
+        this.buildHuangSunflower(slot);
+        break;
+      case 'lan-stream':
+        this.buildLanStream(slot);
+        break;
+      case 'shang-climb':
+        this.buildShangClimb(slot);
+        break;
+      case 'xia-slide':
+        this.buildXiaSlide(slot);
+        break;
+      case 'ren-walk':
+        this.buildRenWalk(slot);
+        break;
+      case 'kou-eat':
+        this.buildKouEat(slot);
+        break;
+      case 'shou-handprint':
+        this.buildShouHandprint(slot);
+        break;
+      case 'zu-footprint':
+        this.buildZuFootprint(slot);
+        break;
+      case 'lai-wave':
+        this.buildLaiWave(slot);
+        break;
+      case 'niu-horns':
+        this.buildNiuHorns(slot);
+        break;
+      case 'yang-wool':
+        this.buildYangWool(slot);
+        break;
+      case 'ma-gallop':
+        this.buildMaGallop(slot);
+        break;
+      case 'duo-stars':
+        this.buildDuoStars(slot);
+        break;
+      case 'shao-compare':
+        this.buildShaoCompare(slot);
+        break;
     }
   }
 
@@ -928,6 +988,1205 @@ export class PlayStage {
         baby.style.transform = 'scale(1)';
         this.completeDiscovery(550);
       }
+    });
+  }
+
+  /** 云: Tap 3 floating mist puffs to gather them into a big curling storybook cloud forming 云 */
+  private buildYunCloud(slot: HTMLElement) {
+    let gathered = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Soft sky backdrop tint -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#74c0f0" opacity="0.28"/>
+        <!-- Central fluffy smiling cloud that grows as mist puffs merge -->
+        <g id="yun-big-cloud" transform="translate(400, 225) scale(0.35)" opacity="0.25" style="transition: transform 0.7s cubic-bezier(0.34,1.45,0.64,1), opacity 0.6s">
+          <ellipse cx="-95" cy="18" rx="76" ry="56" fill="#ffffff" stroke="#b9def5" stroke-width="6"/>
+          <ellipse cx="95" cy="18" rx="76" ry="56" fill="#ffffff" stroke="#b9def5" stroke-width="6"/>
+          <ellipse cx="0" cy="-22" rx="108" ry="78" fill="#ffffff" stroke="#b9def5" stroke-width="6"/>
+          <rect x="-112" y="-8" width="224" height="82" rx="36" fill="#ffffff"/>
+          <!-- Cute rosy cheeks & smile -->
+          <circle cx="-42" cy="8" r="7" fill="#3c4c63"/>
+          <circle cx="42" cy="8" r="7" fill="#3c4c63"/>
+          <circle cx="-64" cy="24" r="11" fill="#ffb8c8" opacity="0.65"/>
+          <circle cx="64" cy="24" r="11" fill="#ffb8c8" opacity="0.65"/>
+          <path d="M-16 20 Q0 36 16 20" stroke="#3c4c63" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Glowing golden 云 swirl pictograph overlay -->
+        <g id="yun-glow" opacity="0" style="transition: opacity 0.6s">
+          <path d="M315 152 L485 152" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+          <path d="M270 198 L530 198" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+          <path d="M390 202 L326 286 L465 268" stroke="#ffe173" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M448 242 L488 290" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+        </g>
+        <!-- 3 interactive mist puffs -->
+        <g class="yun-puff pulse-target" data-p="1" style="cursor:pointer; transition: transform 0.65s ease, opacity 0.6s">
+          <ellipse cx="170" cy="145" rx="68" ry="42" fill="#ffffff" stroke="#a6d5f2" stroke-width="5"/>
+          <circle cx="170" cy="145" r="22" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g class="yun-puff pulse-target" data-p="2" style="cursor:pointer; transition: transform 0.65s ease, opacity 0.6s">
+          <ellipse cx="635" cy="155" rx="68" ry="42" fill="#ffffff" stroke="#a6d5f2" stroke-width="5"/>
+          <circle cx="635" cy="155" r="22" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g class="yun-puff pulse-target" data-p="3" style="cursor:pointer; transition: transform 0.65s ease, opacity 0.6s">
+          <ellipse cx="400" cy="365" rx="74" ry="40" fill="#ffffff" stroke="#a6d5f2" stroke-width="5"/>
+          <circle cx="400" cy="365" r="22" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const bigCloud = slot.querySelector('#yun-big-cloud') as SVGGElement;
+    const glow = slot.querySelector('#yun-glow') as SVGGElement;
+    slot.querySelectorAll<SVGGElement>('.yun-puff').forEach((puff) => {
+      puff.addEventListener('click', () => {
+        const key = puff.dataset.p!;
+        if (done.has(key)) return;
+        done.add(key);
+        gathered += 1;
+        audio.sfxPop(0.95 + gathered * 0.16);
+        puff.classList.remove('pulse-target');
+        const move = key === '1' ? 'translate(210px, 70px) scale(0.4)' : key === '2' ? 'translate(-210px, 65px) scale(0.4)' : 'translate(0px, -135px) scale(0.4)';
+        puff.style.transform = move;
+        puff.style.opacity = '0';
+        const scales = [0.35, 0.62, 0.86, 1.12];
+        bigCloud.setAttribute('opacity', gathered >= 3 ? '1' : '0.82');
+        bigCloud.setAttribute('transform', `translate(400, 225) scale(${scales[gathered]})`);
+        this.spawnSparkle(slot, 50, 48);
+        if (gathered >= 3) {
+          glow.setAttribute('opacity', '0.92');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 雨: Tap plump cloud 3 times -> sparkling rain droplets fall in symmetrical 雨 pattern & meadow flowers bloom */
+  private buildYuRain(slot: HTMLElement) {
+    let taps = 0;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Meadow ground -->
+        <ellipse cx="400" cy="410" rx="320" ry="44" fill="#6dc068" opacity="0.82"/>
+        <!-- Rain curtain lines & 4 iconic drops (雨) -->
+        <g id="yu-drops-1" opacity="0" style="transition: opacity 0.45s, transform 0.6s">
+          <path d="M295 225 Q282 252 295 268 Q308 252 295 225 Z" fill="#52c4f7" stroke="#2388b8" stroke-width="3"/>
+          <path d="M505 225 Q492 252 505 268 Q518 252 505 225 Z" fill="#52c4f7" stroke="#2388b8" stroke-width="3"/>
+        </g>
+        <g id="yu-drops-2" opacity="0" style="transition: opacity 0.45s, transform 0.6s">
+          <path d="M348 258 Q335 285 348 302 Q361 285 348 258 Z" fill="#69d2ff" stroke="#2388b8" stroke-width="3"/>
+          <path d="M452 258 Q439 285 452 302 Q465 285 452 258 Z" fill="#69d2ff" stroke="#2388b8" stroke-width="3"/>
+        </g>
+        <g id="yu-drops-3" opacity="0" style="transition: opacity 0.45s">
+          <path d="M295 305 Q282 332 295 348 Q308 332 295 305 Z" fill="#52c4f7" stroke="#2388b8" stroke-width="3"/>
+          <path d="M505 305 Q492 332 505 348 Q518 332 505 305 Z" fill="#52c4f7" stroke="#2388b8" stroke-width="3"/>
+          <line x1="400" y1="210" x2="400" y2="355" stroke="#85dcff" stroke-width="8" stroke-dasharray="14 14" stroke-linecap="round" class="water-dash-flow"/>
+        </g>
+        <!-- Blooming meadow flowers fed by rain -->
+        <g id="yu-flowers" transform="translate(400, 395) scale(0.2)" opacity="0.2" style="transition: transform 0.65s cubic-bezier(0.34,1.45,0.64,1), opacity 0.5s">
+          <circle cx="-130" cy="-12" r="20" fill="#ff94b2" stroke="#c84b6e" stroke-width="4"/>
+          <circle cx="-130" cy="-12" r="8" fill="#ffe169"/>
+          <circle cx="0" cy="-18" r="24" fill="#ffd166" stroke="#c98c1e" stroke-width="4"/>
+          <circle cx="0" cy="-18" r="9" fill="#ff7d54"/>
+          <circle cx="130" cy="-12" r="20" fill="#9c89ff" stroke="#5b47b8" stroke-width="4"/>
+          <circle cx="130" cy="-12" r="8" fill="#ffe169"/>
+        </g>
+        <!-- Interactive plump rain cloud -->
+        <g id="yu-cloud" class="pulse-target" transform="translate(400, 140)" style="cursor:pointer; transition: transform 0.22s ease">
+          <ellipse cx="-95" cy="18" rx="68" ry="48" fill="#dcecf7" stroke="#6d9bbf" stroke-width="6"/>
+          <ellipse cx="95" cy="18" rx="68" ry="48" fill="#dcecf7" stroke="#6d9bbf" stroke-width="6"/>
+          <ellipse cx="0" cy="-14" rx="102" ry="68" fill="#e8f4fc" stroke="#6d9bbf" stroke-width="6"/>
+          <rect x="-105" y="-4" width="210" height="70" rx="30" fill="#e8f4fc"/>
+          <circle cx="0" cy="12" r="28" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const cloud = slot.querySelector('#yu-cloud') as SVGGElement;
+    const flowers = slot.querySelector('#yu-flowers') as SVGGElement;
+    cloud.addEventListener('click', () => {
+      if (taps >= 3) return;
+      taps += 1;
+      audio.sfxPop(1.0 + taps * 0.16);
+      cloud.setAttribute('transform', 'translate(400, 152) scale(1.04, 0.92)');
+      const t = window.setTimeout(() => {
+        cloud.setAttribute('transform', 'translate(400, 140) scale(1)');
+      }, 180);
+      this.cleanupFns.push(() => clearTimeout(t));
+      slot.querySelector(`#yu-drops-${taps}`)?.setAttribute('opacity', '1');
+      const fScale = [0.2, 0.55, 0.85, 1.1][taps];
+      flowers.setAttribute('opacity', '1');
+      flowers.setAttribute('transform', `translate(400, 395) scale(${fScale})`);
+      this.spawnSparkle(slot, 50, 58);
+      if (taps >= 3) {
+        cloud.classList.remove('pulse-target');
+        this.completeDiscovery(550);
+      }
+    });
+  }
+
+  /** 风: Tap swirling breeze puffs twice -> ribbons dance & grassland windmill spins fast */
+  private buildFengWindmill(slot: HTMLElement) {
+    let taps = 0;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Rolling hill -->
+        <ellipse cx="480" cy="420" rx="360" ry="75" fill="#77c368" opacity="0.86"/>
+        <!-- Windmill tower -->
+        <polygon points="445,395 478,195 542,195 575,395" fill="#fff4e0" stroke="#9e6d3d" stroke-width="6" stroke-linejoin="round"/>
+        <rect x="492" y="325" width="36" height="68" rx="16" fill="#a86834" stroke="#633a18" stroke-width="5"/>
+        <circle cx="510" cy="252" r="18" fill="#82ccf2" stroke="#9e6d3d" stroke-width="5"/>
+        <!-- Windmill spinning blades -->
+        <g transform="translate(510, 195)">
+          <g id="feng-blades">
+            <rect x="-14" y="-128" width="28" height="118" rx="12" fill="#f79256" stroke="#a64b1c" stroke-width="5"/>
+            <rect x="-14" y="10" width="28" height="118" rx="12" fill="#ffd166" stroke="#a6721c" stroke-width="5"/>
+            <rect x="-128" y="-14" width="118" height="28" rx="12" fill="#5cc2f2" stroke="#1e729c" stroke-width="5"/>
+            <rect x="10" y="-14" width="118" height="28" rx="12" fill="#7ed975" stroke="#2c7a30" stroke-width="5"/>
+            <circle cx="0" cy="0" r="22" fill="#fff6d6" stroke="#8a5220" stroke-width="5"/>
+          </g>
+        </g>
+        <!-- Flying wind ribbons (visible on tap) -->
+        <g id="feng-ribbons" opacity="0.25" style="transition: opacity 0.5s">
+          <path d="M90 155 Q210 115 335 155 Q375 168 355 130" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-dasharray="28 18" class="water-dash-flow"/>
+          <path d="M75 235 Q220 200 360 230 Q405 242 385 275" fill="none" stroke="#dff5ff" stroke-width="11" stroke-linecap="round" stroke-dasharray="24 18" class="water-dash-flow"/>
+          <path d="M120 305 Q245 275 365 300" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-dasharray="20 16" class="water-dash-flow"/>
+        </g>
+        <!-- Interactive Breeze Cloud on left -->
+        <g id="feng-gust" class="pulse-target" transform="translate(215, 220)" style="cursor:pointer; transition: transform 0.35s ease">
+          <circle cx="0" cy="0" r="66" fill="#e8f7ff" stroke="#5da8d8" stroke-width="6"/>
+          <path d="M-32 -16 Q4 -26 24 -8 Q34 4 20 14" fill="none" stroke="#3b8cc4" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-36 12 Q8 2 34 16" fill="none" stroke="#5da8d8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="30" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const gust = slot.querySelector('#feng-gust') as SVGGElement;
+    const blades = slot.querySelector('#feng-blades') as SVGGElement;
+    const ribbons = slot.querySelector('#feng-ribbons') as SVGGElement;
+
+    gust.addEventListener('click', () => {
+      if (taps >= 2) return;
+      taps += 1;
+      audio.sfxPop(1.0 + taps * 0.2);
+      gust.setAttribute('transform', 'translate(250, 220) scale(1.12)');
+      const t = window.setTimeout(() => {
+        gust.setAttribute('transform', 'translate(215, 220) scale(1)');
+      }, 260);
+      this.cleanupFns.push(() => clearTimeout(t));
+      this.spawnSparkle(slot, 64, 42);
+      if (taps === 1) {
+        ribbons.setAttribute('opacity', '0.7');
+        blades.style.transition = 'transform 0.9s ease';
+        blades.style.transform = 'rotate(180deg)';
+      } else {
+        gust.classList.remove('pulse-target');
+        ribbons.setAttribute('opacity', '1');
+        blades.style.transform = '';
+        blades.classList.add('spin-wheel');
+        this.completeDiscovery(650);
+      }
+    });
+  }
+
+  /** 天: Part 2 mist curtains above a joyful outstretched figure (大) -> bright arch of sky (一) reveals 天 */
+  private buildTianSky(slot: HTMLElement) {
+    let parted = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Clear blue sky dome revealed above -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#64c0f4" opacity="0.32"/>
+        <!-- Meadow -->
+        <ellipse cx="400" cy="408" rx="300" ry="40" fill="#77c46a" opacity="0.8"/>
+        <!-- High bright sky arch + radiant sunbeams (top 横 of 天) -->
+        <g id="tian-arch" opacity="0.18" style="transition: opacity 0.65s ease">
+          <path d="M175 112 Q400 58 625 112" stroke="#ffe173" stroke-width="26" stroke-linecap="round" fill="none"/>
+          <circle cx="620" cy="96" r="36" fill="#ffd954" stroke="#e59a1a" stroke-width="5"/>
+          <path d="M235 84 Q252 68 268 84" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M268 84 Q284 68 300 84" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Joyful outstretched figure forming 大 below the sky -->
+        <g id="tian-person">
+          <circle cx="400" cy="180" r="34" fill="#ffd6a5" stroke="#8a5528" stroke-width="5"/>
+          <circle cx="388" cy="175" r="4.5" fill="#3a2413"/>
+          <circle cx="412" cy="175" r="4.5" fill="#3a2413"/>
+          <path d="M390 192 Q400 202 410 192" stroke="#8a5528" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Outstretched arms (横) -->
+          <path d="M278 242 L522 242" stroke="#ff8855" stroke-width="24" stroke-linecap="round"/>
+          <!-- Torso & legs (撇 & 捺) -->
+          <path d="M400 218 L400 292" stroke="#ff8855" stroke-width="26" stroke-linecap="round"/>
+          <path d="M396 290 Q348 345 302 388" stroke="#4d88c8" stroke-width="24" stroke-linecap="round" fill="none"/>
+          <path d="M404 290 Q452 345 498 388" stroke="#4d88c8" stroke-width="24" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- Glowing 天 overlay -->
+        <g id="tian-glow" opacity="0" style="transition: opacity 0.6s">
+          <path d="M250 112 L550 112" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+          <path d="M278 242 L522 242" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+          <path d="M400 118 Q392 275 302 388" stroke="#ffe173" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M404 242 Q445 322 498 388" stroke="#ffe173" stroke-width="12" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- 2 mist curtains covering the sky overhead -->
+        <g class="tian-mist pulse-target" data-m="1" style="cursor:pointer; transition: transform 0.7s, opacity 0.7s">
+          <ellipse cx="290" cy="112" rx="130" ry="56" fill="#eef6fc" stroke="#b8d6eb" stroke-width="5"/>
+          <circle cx="290" cy="112" r="24" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g class="tian-mist pulse-target" data-m="2" style="cursor:pointer; transition: transform 0.7s, opacity 0.7s">
+          <ellipse cx="510" cy="112" rx="130" ry="56" fill="#eef6fc" stroke="#b8d6eb" stroke-width="5"/>
+          <circle cx="510" cy="112" r="24" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const arch = slot.querySelector('#tian-arch') as SVGGElement;
+    const glow = slot.querySelector('#tian-glow') as SVGGElement;
+    slot.querySelectorAll<SVGGElement>('.tian-mist').forEach((m) => {
+      m.addEventListener('click', () => {
+        const key = m.dataset.m!;
+        if (done.has(key)) return;
+        done.add(key);
+        parted += 1;
+        audio.sfxPop(1 + parted * 0.18);
+        m.classList.remove('pulse-target');
+        m.style.transform = `translate(${key === '1' ? -220 : 220}px, -45px)`;
+        m.style.opacity = '0';
+        this.spawnSparkle(slot, key === '1' ? 35 : 65, 25);
+        if (parted >= 2) {
+          arch.setAttribute('opacity', '1');
+          glow.setAttribute('opacity', '0.92');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 土: Tap earth layer 3 times -> soil mound rises with a sprout stem right through it forming 土 */
+  private buildTuSoil(slot: HTMLElement) {
+    let taps = 0;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Flat rich ground base (bottom long 横 of 土) -->
+        <rect x="135" y="346" width="530" height="46" rx="22" fill="#9a6334" stroke="#5e3919" stroke-width="6"/>
+        <!-- Rising soil hill + green sprout -->
+        <g id="tu-mound" transform="translate(400, 350) scale(0.35)" style="transition: transform 0.6s cubic-bezier(0.34,1.45,0.64,1)">
+          <path d="M-155 0 Q-125 -140 0 -150 Q125 -140 155 0 Z" fill="#b47942" stroke="#5e3919" stroke-width="6"/>
+          <!-- Sprout growing straight up (竖) -->
+          <path d="M0 -145 L0 -238" stroke="#47a854" stroke-width="14" stroke-linecap="round"/>
+          <path d="M0 -215 Q-56 -248 -68 -204 Q-32 -184 0 -206 Z" fill="#63c76c" stroke="#2d7536" stroke-width="4"/>
+          <path d="M0 -225 Q56 -258 68 -214 Q32 -194 0 -216 Z" fill="#63c76c" stroke="#2d7536" stroke-width="4"/>
+        </g>
+        <!-- Glowing 土 pictograph strokes -->
+        <g id="tu-glow" opacity="0" style="transition: opacity 0.6s">
+          <path d="M275 235 L525 235" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+          <path d="M400 120 L400 368" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+          <path d="M185 368 L615 368" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+        </g>
+        <!-- Interactive tap zone with cute trowel -->
+        <g id="tu-tap" class="pulse-target" style="cursor:pointer">
+          <ellipse cx="400" cy="340" rx="125" ry="52" fill="#d1985c" opacity="0.22"/>
+          <circle cx="400" cy="315" r="30" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const tap = slot.querySelector('#tu-tap') as SVGGElement;
+    const mound = slot.querySelector('#tu-mound') as SVGGElement;
+    const glow = slot.querySelector('#tu-glow') as SVGGElement;
+    tap.addEventListener('click', () => {
+      if (taps >= 3) return;
+      taps += 1;
+      audio.sfxPop(0.95 + taps * 0.18);
+      const s = [0.35, 0.64, 0.88, 1.08][taps];
+      mound.setAttribute('transform', `translate(400, 350) scale(${s})`);
+      this.spawnSparkle(slot, 50, 56);
+      if (taps >= 3) {
+        tap.style.display = 'none';
+        glow.setAttribute('opacity', '0.95');
+        this.completeDiscovery(550);
+      }
+    });
+  }
+
+  /** 红: Tap 3 pale apples on the orchard tree -> each ripens glossy bright crimson red! */
+  private buildHongApple(slot: HTMLElement) {
+    let painted = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Apple tree trunk & lush canopy -->
+        <rect x="366" y="265" width="68" height="155" rx="16" fill="#8b5526" stroke="#573212" stroke-width="6"/>
+        <circle cx="290" cy="185" r="105" fill="#54b362" stroke="#2d763a" stroke-width="6"/>
+        <circle cx="510" cy="185" r="105" fill="#54b362" stroke="#2d763a" stroke-width="6"/>
+        <circle cx="400" cy="130" r="118" fill="#64c470" stroke="#2d763a" stroke-width="6"/>
+        <!-- 3 interactive apples -->
+        ${[
+          { id: '1', cx: 280, cy: 195 },
+          { id: '2', cx: 405, cy: 130 },
+          { id: '3', cx: 520, cy: 195 },
+        ]
+          .map(
+            (a) => `
+          <g class="hong-apple pulse-target" data-a="${a.id}" transform="translate(${a.cx}, ${a.cy})" style="cursor:pointer; transition: transform 0.45s cubic-bezier(0.34,1.5,0.64,1)">
+            <path d="M0 -42 Q14 -60 28 -48 Q14 -34 0 -42 Z" fill="#3a9648" stroke="#23612d" stroke-width="3"/>
+            <line x1="0" y1="-48" x2="0" y2="-32" stroke="#633a18" stroke-width="6" stroke-linecap="round"/>
+            <circle class="apple-body" cx="0" cy="0" r="42" fill="#f7dfd8" stroke="#c99c92" stroke-width="5" style="transition: fill 0.45s, stroke 0.45s"/>
+            <ellipse cx="-14" cy="-14" rx="10" ry="16" transform="rotate(-22 -14 -14)" fill="#ffffff" opacity="0.45"/>
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#ff5c5c" stroke-width="4" class="hint-ring"/>
+          </g>
+        `
+          )
+          .join('')}
+      </svg>
+    `;
+    slot.querySelectorAll<SVGGElement>('.hong-apple').forEach((apple) => {
+      apple.addEventListener('click', () => {
+        const key = apple.dataset.a!;
+        if (done.has(key)) return;
+        done.add(key);
+        painted += 1;
+        audio.sfxPop(1 + painted * 0.16);
+        apple.classList.remove('pulse-target');
+        const body = apple.querySelector('.apple-body') as SVGCircleElement;
+        body.setAttribute('fill', '#ef3b4a');
+        body.setAttribute('stroke', '#9e1726');
+        const ring = apple.querySelector('.hint-ring') as SVGCircleElement | null;
+        if (ring) ring.style.display = 'none';
+        const coords = key === '1' ? [280, 195] : key === '2' ? [405, 130] : [520, 195];
+        apple.setAttribute('transform', `translate(${coords[0]}, ${coords[1]}) scale(1.18)`);
+        this.spawnSparkle(slot, Math.round((coords[0] / 800) * 100), Math.round((coords[1] / 460) * 100));
+        if (painted >= 3) {
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 黄: Tap sunflower center 3 times -> radiant golden-yellow petals unfold wide! */
+  private buildHuangSunflower(slot: HTMLElement) {
+    let taps = 0;
+    const petalAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Stem & leaves -->
+        <path d="M400 435 Q394 335 400 230" stroke="#48a352" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <path d="M398 355 Q318 320 296 284 Q362 290 398 334 Z" fill="#5fc269" stroke="#2f763c" stroke-width="5"/>
+        <path d="M402 340 Q482 305 504 268 Q438 274 402 318 Z" fill="#5fc269" stroke="#2f763c" stroke-width="5"/>
+        <!-- Golden Sunflower Petals -->
+        <g id="huang-petals" transform="translate(400, 195) scale(0.28)" style="transition: transform 0.6s cubic-bezier(0.34,1.45,0.64,1)">
+          ${petalAngles
+            .map(
+              (deg) => `
+            <ellipse cx="0" cy="-98" rx="26" ry="58" transform="rotate(${deg})" fill="${deg % 60 === 0 ? '#ffd838' : '#ffbf24'}" stroke="#cc8510" stroke-width="4"/>
+          `
+            )
+            .join('')}
+        </g>
+        <!-- Smiling sunflower face (tap target) -->
+        <g id="huang-center" class="pulse-target" transform="translate(400, 195)" style="cursor:pointer">
+          <circle cx="0" cy="0" r="64" fill="#8f5425" stroke="#593010" stroke-width="6"/>
+          <circle cx="0" cy="0" r="50" fill="#a86832"/>
+          <circle cx="-18" cy="-8" r="6.5" fill="#2e1808"/>
+          <circle cx="18" cy="-8" r="6.5" fill="#2e1808"/>
+          <path d="M-16 14 Q0 28 16 14" stroke="#2e1808" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="0" cy="0" r="32" fill="none" stroke="#fff3a8" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const center = slot.querySelector('#huang-center') as SVGGElement;
+    const petals = slot.querySelector('#huang-petals') as SVGGElement;
+    center.addEventListener('click', () => {
+      if (taps >= 3) return;
+      taps += 1;
+      audio.sfxPop(0.95 + taps * 0.18);
+      const s = [0.28, 0.58, 0.86, 1.12][taps];
+      petals.setAttribute('transform', `translate(400, 195) scale(${s}) rotate(${taps * 15})`);
+      this.spawnSparkle(slot, 50, 40);
+      if (taps >= 3) {
+        center.classList.remove('pulse-target');
+        const ring = center.querySelector('.hint-ring') as SVGCircleElement | null;
+        if (ring) ring.style.display = 'none';
+        this.completeDiscovery(550);
+      }
+    });
+  }
+
+  /** 蓝: Tap 3 sparkling blue magic pearls along a winding riverbed -> shimmering sky-blue stream flows! */
+  private buildLanStream(slot: HTMLElement) {
+    let lit = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Green valley banks -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#a6dc8c" opacity="0.55"/>
+        <!-- Dry sandy riverbed -->
+        <path d="M75 340 Q210 210 390 250 T725 140" fill="none" stroke="#e4cda3" stroke-width="92" stroke-linecap="round"/>
+        <!-- Glowing sky-blue water stream (fills progressively) -->
+        <path id="lan-water-1" d="M75 340 Q180 240 285 242" fill="none" stroke="#3aa8f2" stroke-width="74" stroke-linecap="round" opacity="0" style="transition: opacity 0.5s"/>
+        <path id="lan-water-2" d="M270 242 Q370 248 485 228" fill="none" stroke="#2c98e8" stroke-width="74" stroke-linecap="round" opacity="0" style="transition: opacity 0.5s"/>
+        <path id="lan-water-3" d="M475 230 Q600 205 725 140" fill="none" stroke="#3aa8f2" stroke-width="74" stroke-linecap="round" opacity="0" style="transition: opacity 0.5s"/>
+        <!-- Animated sparkle stream dashes -->
+        <path id="lan-sparkle-flow" d="M75 340 Q210 210 390 250 T725 140" fill="none" stroke="#cceeff" stroke-width="14" stroke-linecap="round" stroke-dasharray="22 26" class="water-dash-flow" opacity="0" style="transition: opacity 0.5s"/>
+        <!-- 3 interactive blue water pearls -->
+        ${[
+          { id: '1', x: 185, y: 278 },
+          { id: '2', x: 395, y: 244 },
+          { id: '3', x: 615, y: 186 },
+        ]
+          .map(
+            (p) => `
+          <g class="lan-pearl pulse-target" data-idx="${p.id}" transform="translate(${p.x}, ${p.y})" style="cursor:pointer; transition: transform 0.45s, opacity 0.45s">
+            <circle cx="0" cy="0" r="32" fill="#47b8ff" stroke="#1b6fb8" stroke-width="5"/>
+            <circle cx="-10" cy="-10" r="9" fill="#d9f4ff"/>
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#ffffff" stroke-width="4" class="hint-ring"/>
+          </g>
+        `
+          )
+          .join('')}
+      </svg>
+    `;
+    slot.querySelectorAll<SVGGElement>('.lan-pearl').forEach((pearl) => {
+      pearl.addEventListener('click', () => {
+        const idx = pearl.dataset.idx!;
+        if (done.has(idx)) return;
+        done.add(idx);
+        lit += 1;
+        audio.sfxPop(0.95 + lit * 0.18);
+        pearl.classList.remove('pulse-target');
+        pearl.style.opacity = '0';
+        slot.querySelector(`#lan-water-${idx}`)?.setAttribute('opacity', '1');
+        const px = idx === '1' ? 23 : idx === '2' ? 49 : 77;
+        const py = idx === '1' ? 60 : idx === '2' ? 53 : 40;
+        this.spawnSparkle(slot, px, py);
+        if (lit >= 3) {
+          slot.querySelector('#lan-sparkle-flow')?.setAttribute('opacity', '0.95');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 上: Tap ascending hill steps 1 -> 2 -> 3 so little Triceratops hops UP to the summit forming 上 */
+  private buildShangClimb(slot: HTMLElement) {
+    let step = 0;
+    slot.innerHTML = `
+      <div class="shui-scene-box">
+        <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+          <!-- Ascending 3-tier rainbow hill steps -->
+          <rect x="90" y="340" width="620" height="58" rx="18" fill="#82c972" stroke="#45853b" stroke-width="5"/>
+          <rect x="255" y="255" width="440" height="86" rx="18" fill="#6dc068" stroke="#3c7a35" stroke-width="5"/>
+          <rect x="435" y="165" width="250" height="92" rx="18" fill="#58b35c" stroke="#2f6e30" stroke-width="5"/>
+          <!-- Golden star flag at top -->
+          <line x1="620" y1="72" x2="620" y2="168" stroke="#9e632b" stroke-width="8" stroke-linecap="round"/>
+          <polygon points="620,76 680,98 620,120" fill="#ffd166" stroke="#c78314" stroke-width="4"/>
+          <!-- Glowing 上 direction indicator on completion -->
+          <g id="shang-glow" opacity="0" style="transition: opacity 0.6s">
+            <path d="M180 285 L310 285" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <path d="M245 140 L245 285" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <path d="M245 208 L295 208" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <polygon points="245,112 222,150 268,150" fill="#ffe173"/>
+          </g>
+          <!-- Interactive step pads -->
+          <g id="shang-pad-1" class="pulse-target" style="cursor:pointer">
+            <ellipse cx="345" cy="255" rx="46" ry="18" fill="#ffe89e" stroke="#d4901a" stroke-width="4"/>
+            <circle cx="345" cy="240" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
+          </g>
+          <g id="shang-pad-2" opacity="0.35" style="cursor:pointer">
+            <ellipse cx="520" cy="165" rx="48" ry="18" fill="#ffe89e" stroke="#d4901a" stroke-width="4"/>
+            <circle cx="520" cy="150" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring" style="display:none"/>
+          </g>
+        </svg>
+        <img id="shang-dino" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="小三角龙"
+          style="left: 11%; bottom: 21%; width: 20%; transition: left 0.6s cubic-bezier(0.34,1.35,0.64,1), bottom 0.6s cubic-bezier(0.34,1.35,0.64,1);" />
+      </div>
+    `;
+    const dino = slot.querySelector('#shang-dino') as HTMLImageElement;
+    const pad1 = slot.querySelector('#shang-pad-1') as SVGGElement;
+    const pad2 = slot.querySelector('#shang-pad-2') as SVGGElement;
+    const glow = slot.querySelector('#shang-glow') as SVGGElement;
+
+    pad1.addEventListener('click', () => {
+      if (step !== 0) return;
+      step = 1;
+      audio.sfxPop(1.1);
+      pad1.classList.remove('pulse-target');
+      pad1.setAttribute('opacity', '0.25');
+      dino.style.left = '34%';
+      dino.style.bottom = '41%';
+      this.spawnSparkle(slot, 43, 52);
+      pad2.setAttribute('opacity', '1');
+      pad2.classList.add('pulse-target');
+      const ring2 = pad2.querySelector('.hint-ring') as SVGCircleElement | null;
+      if (ring2) ring2.style.display = '';
+    });
+
+    pad2.addEventListener('click', () => {
+      if (step !== 1) return;
+      step = 2;
+      audio.sfxPop(1.32);
+      pad2.classList.remove('pulse-target');
+      pad2.setAttribute('opacity', '0.25');
+      dino.style.left = '56%';
+      dino.style.bottom = '61%';
+      this.spawnSparkle(slot, 65, 34);
+      glow.setAttribute('opacity', '1');
+      this.completeDiscovery(600);
+    });
+  }
+
+  /** 下: Tap rainbow slide twice -> cheerful dino swooshes all the way DOWN to the flower cushion forming 下 */
+  private buildXiaSlide(slot: HTMLElement) {
+    let stage = 0;
+    slot.innerHTML = `
+      <div class="shui-scene-box">
+        <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+          <!-- High platform on left -->
+          <rect x="88" y="148" width="160" height="24" rx="10" fill="#d98a4a" stroke="#854b1c" stroke-width="5"/>
+          <line x1="115" y1="172" x2="115" y2="390" stroke="#9e5d28" stroke-width="14" stroke-linecap="round"/>
+          <line x1="222" y1="172" x2="222" y2="390" stroke="#9e5d28" stroke-width="14" stroke-linecap="round"/>
+          <!-- Colorful rainbow curved slide -->
+          <path d="M238 160 Q385 190 480 295 T620 370" fill="none" stroke="#ff7a98" stroke-width="38" stroke-linecap="round"/>
+          <path d="M238 160 Q385 190 480 295 T620 370" fill="none" stroke="#ffd85a" stroke-width="22" stroke-linecap="round"/>
+          <path d="M238 160 Q385 190 480 295 T620 370" fill="none" stroke="#68d2ff" stroke-width="10" stroke-linecap="round"/>
+          <!-- Soft flower cushion at bottom -->
+          <ellipse cx="645" cy="390" rx="105" ry="34" fill="#7dd170" stroke="#3c8a3a" stroke-width="5"/>
+          <!-- Glowing 下 downward pictograph indicator -->
+          <g id="xia-glow" opacity="0" style="transition: opacity 0.6s">
+            <path d="M510 105 L660 105" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <path d="M585 105 L585 245" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <path d="M590 165 L638 195" stroke="#ffe173" stroke-width="14" stroke-linecap="round"/>
+            <polygon points="585,274 562,236 608,236" fill="#ffe173"/>
+          </g>
+          <!-- Interactive tap target on slide -->
+          <g id="xia-slide-btn" class="pulse-target" style="cursor:pointer">
+            <circle cx="430" cy="255" r="46" fill="#ffffff" opacity="0.22"/>
+            <circle cx="430" cy="255" r="28" fill="none" stroke="#fff6b8" stroke-width="5" class="hint-ring"/>
+          </g>
+        </svg>
+        <img id="xia-dino" class="stage-dino-actor" src="./assets/dinos/dino-parasaurolophus.webp" alt="副栉龙"
+          style="left: 11%; bottom: 64%; width: 20%; transition: left 0.75s cubic-bezier(0.22,1,0.36,1), bottom 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.5s ease;" />
+      </div>
+    `;
+    const btn = slot.querySelector('#xia-slide-btn') as SVGGElement;
+    const dino = slot.querySelector('#xia-dino') as HTMLImageElement;
+    const glow = slot.querySelector('#xia-glow') as SVGGElement;
+
+    btn.addEventListener('click', () => {
+      if (stage >= 2) return;
+      stage += 1;
+      audio.sfxPop(1.0 + stage * 0.2);
+      if (stage === 1) {
+        dino.style.left = '41%';
+        dino.style.bottom = '41%';
+        dino.style.transform = 'rotate(16deg)';
+        this.spawnSparkle(slot, 50, 52);
+      } else {
+        btn.classList.remove('pulse-target');
+        btn.style.display = 'none';
+        dino.style.left = '70%';
+        dino.style.bottom = '15%';
+        dino.style.transform = 'rotate(0deg)';
+        this.spawnSparkle(slot, 78, 76);
+        glow.setAttribute('opacity', '1');
+        this.completeDiscovery(600);
+      }
+    });
+  }
+
+  /** 人: Tap 2 glowing stepping stones -> cheerful explorer strides forward revealing two legs forming 人 */
+  private buildRenWalk(slot: HTMLElement) {
+    let steps = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Warm tribal trail -->
+        <ellipse cx="400" cy="396" rx="330" ry="46" fill="#d9b17c" opacity="0.72"/>
+        <!-- Cheerful walking explorer silhouette forming 人 -->
+        <g id="ren-walker" transform="translate(230, 235)" style="transition: transform 0.75s cubic-bezier(0.34,1.3,0.64,1)">
+          <!-- Head -->
+          <circle cx="0" cy="-118" r="38" fill="#ffd9a8" stroke="#7c4b23" stroke-width="5"/>
+          <circle cx="14" cy="-124" r="5.5" fill="#3a2413"/>
+          <path d="M6 -104 Q18 -96 26 -106" stroke="#7c4b23" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- Leaf explorer hat -->
+          <path d="M-36 -136 Q0 -174 38 -136 Z" fill="#54b362" stroke="#2f7039" stroke-width="5"/>
+          <!-- Striding body & two supporting legs (撇 & 捺 = 人) -->
+          <path d="M0 -80 Q-16 32 -88 142" stroke="#d97236" stroke-width="30" stroke-linecap="round" fill="none"/>
+          <path d="M-6 8 Q40 82 92 142" stroke="#b85424" stroke-width="30" stroke-linecap="round" fill="none"/>
+          <!-- Glowing 人 outline appears on final step -->
+          <g id="ren-glow" opacity="0" style="transition: opacity 0.6s">
+            <path d="M0 -72 Q-16 32 -88 142" stroke="#ffe173" stroke-width="14" stroke-linecap="round" fill="none"/>
+            <path d="M-6 8 Q40 82 92 142" stroke="#ffe173" stroke-width="14" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+        <!-- 2 interactive stepping stones -->
+        <g class="ren-stone pulse-target" data-s="1" style="cursor:pointer">
+          <ellipse cx="400" cy="382" rx="54" ry="22" fill="#fff2cf" stroke="#b58342" stroke-width="5"/>
+          <circle cx="400" cy="382" r="22" fill="none" stroke="#ffae38" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g class="ren-stone pulse-target" data-s="2" style="cursor:pointer">
+          <ellipse cx="565" cy="382" rx="54" ry="22" fill="#fff2cf" stroke="#b58342" stroke-width="5"/>
+          <circle cx="565" cy="382" r="22" fill="none" stroke="#ffae38" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const walker = slot.querySelector('#ren-walker') as SVGGElement;
+    const glow = slot.querySelector('#ren-glow') as SVGGElement;
+    slot.querySelectorAll<SVGGElement>('.ren-stone').forEach((st) => {
+      st.addEventListener('click', () => {
+        const key = st.dataset.s!;
+        if (done.has(key)) return;
+        done.add(key);
+        steps += 1;
+        audio.sfxPop(1 + steps * 0.18);
+        st.classList.remove('pulse-target');
+        st.setAttribute('opacity', '0.4');
+        walker.setAttribute('transform', `translate(${steps === 1 ? 395 : 465}, 235)`);
+        this.spawnSparkle(slot, steps === 1 ? 50 : 62, 62);
+        if (steps >= 2) {
+          glow.setAttribute('opacity', '1');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 口: Feed 3 sweet berries into a smiling cute dino face whose open square mouth lights up as 口! */
+  private buildKouEat(slot: HTMLElement) {
+    let eaten = 0;
+    slot.innerHTML = `
+      <div class="shui-scene-box">
+        <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+          <!-- Cute friendly dino face -->
+          <ellipse cx="400" cy="268" rx="185" ry="152" fill="#77c772" stroke="#3c7d3c" stroke-width="7"/>
+          <!-- Cute crest bumps -->
+          <circle cx="325" cy="126" r="24" fill="#ffb84d" stroke="#b56c18" stroke-width="5"/>
+          <circle cx="400" cy="112" r="28" fill="#ffb84d" stroke="#b56c18" stroke-width="5"/>
+          <circle cx="475" cy="126" r="24" fill="#ffb84d" stroke="#b56c18" stroke-width="5"/>
+          <!-- Bright happy eyes -->
+          <circle cx="326" cy="212" r="18" fill="#2c241b"/>
+          <circle cx="321" cy="206" r="6" fill="#ffffff"/>
+          <circle cx="474" cy="212" r="18" fill="#2c241b"/>
+          <circle cx="469" cy="206" r="6" fill="#ffffff"/>
+          <!-- Rosy cheeks -->
+          <ellipse cx="272" cy="252" rx="24" ry="14" fill="#ff9eb5" opacity="0.72"/>
+          <ellipse cx="528" cy="252" rx="24" ry="14" fill="#ff9eb5" opacity="0.72"/>
+          <!-- Rounded square open mouth forming 口! -->
+          <g id="kou-mouth" transform="translate(400, 305) scale(0.85)" style="transition: transform 0.35s cubic-bezier(0.34,1.5,0.64,1)">
+            <rect x="-78" y="-54" width="156" height="108" rx="22" fill="#c93b4b" stroke="#6e1622" stroke-width="8"/>
+            <ellipse cx="0" cy="26" rx="52" ry="22" fill="#ff8496"/>
+            <rect id="kou-glow" x="-78" y="-54" width="156" height="108" rx="22" fill="none" stroke="#ffe173" stroke-width="12" opacity="0" style="transition: opacity 0.5s"/>
+          </g>
+        </svg>
+        <div class="fruit-tray" style="top: 8%;">
+          <button class="fruit-btn pulse-target" data-b="1">🍓</button>
+          <button class="fruit-btn pulse-target" data-b="2">🍇</button>
+          <button class="fruit-btn pulse-target" data-b="3">🍊</button>
+        </div>
+      </div>
+    `;
+    const mouth = slot.querySelector('#kou-mouth') as SVGGElement;
+    const glow = slot.querySelector('#kou-glow') as SVGRectElement;
+    slot.querySelectorAll<HTMLButtonElement>('.fruit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.style.opacity = '0';
+        btn.style.transform = 'translateY(115px) scale(0.3)';
+        eaten += 1;
+        audio.sfxPop(0.95 + eaten * 0.18);
+        mouth.setAttribute('transform', 'translate(400, 305) scale(1.16)');
+        const t = window.setTimeout(() => {
+          mouth.setAttribute('transform', `translate(400, 305) scale(${eaten >= 3 ? 1.06 : 0.92})`);
+        }, 260);
+        this.cleanupFns.push(() => clearTimeout(t));
+        this.spawnSparkle(slot, 50, 65);
+        if (eaten >= 3) {
+          glow.setAttribute('opacity', '1');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 手: Tap tribal clay tablet 3 times -> colorful five-fingered handprint stamps vividly forming 手 */
+  private buildShouHandprint(slot: HTMLElement) {
+    let taps = 0;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Warm tribal sandstone tablet -->
+        <rect x="200" y="42" width="400" height="376" rx="44" fill="#f5e2c4" stroke="#b38352" stroke-width="8"/>
+        <rect x="224" y="66" width="352" height="328" rx="30" fill="#fbf0dc" stroke="#d9b489" stroke-width="4" stroke-dasharray="12 10"/>
+        <!-- Handprint stamp (reveals across 3 joyful presses) -->
+        <g id="shou-print" transform="translate(400, 245) scale(0.35)" opacity="0.2" style="transition: transform 0.55s cubic-bezier(0.34,1.45,0.64,1), opacity 0.45s">
+          <!-- Palm -->
+          <rect x="-56" y="-26" width="112" height="104" rx="42" fill="#f27a44" stroke="#a64319" stroke-width="5"/>
+          <!-- Five spread fingers -->
+          <rect x="-102" y="-12" width="32" height="72" rx="16" transform="rotate(-38 -86 24)" fill="#f27a44" stroke="#a64319" stroke-width="5"/>
+          <rect x="-60" y="-114" width="28" height="94" rx="14" transform="rotate(-12 -46 -67)" fill="#ff9452" stroke="#a64319" stroke-width="5"/>
+          <rect x="-15" y="-134" width="30" height="112" rx="15" fill="#ff9452" stroke="#a64319" stroke-width="5"/>
+          <rect x="30" y="-114" width="28" height="94" rx="14" transform="rotate(12 44 -67)" fill="#ff9452" stroke="#a64319" stroke-width="5"/>
+          <rect x="66" y="-76" width="26" height="78" rx="13" transform="rotate(26 79 -37)" fill="#f27a44" stroke="#a64319" stroke-width="5"/>
+          <!-- Wrist hook hint -->
+          <path d="M0 72 L0 128 Q0 144 -20 138" stroke="#f27a44" stroke-width="22" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- Glowing 手 strokes overlay -->
+        <g id="shou-glow" opacity="0" style="transition: opacity 0.6s">
+          <path d="M465 132 Q405 148 335 154" stroke="#ffe173" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M312 204 L488 204" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+          <path d="M292 258 L508 258" stroke="#ffe173" stroke-width="12" stroke-linecap="round"/>
+          <path d="M400 148 L400 354 Q400 376 368 362" stroke="#ffe173" stroke-width="12" stroke-linecap="round" fill="none"/>
+        </g>
+        <!-- Tap target on tablet -->
+        <g id="shou-tap" class="pulse-target" style="cursor:pointer">
+          <circle cx="400" cy="238" r="95" fill="#f27a44" opacity="0.1"/>
+          <circle cx="400" cy="238" r="34" fill="none" stroke="#ff9452" stroke-width="5" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const tap = slot.querySelector('#shou-tap') as SVGGElement;
+    const print = slot.querySelector('#shou-print') as SVGGElement;
+    const glow = slot.querySelector('#shou-glow') as SVGGElement;
+
+    tap.addEventListener('click', () => {
+      if (taps >= 3) return;
+      taps += 1;
+      audio.sfxPop(0.95 + taps * 0.18);
+      const s = [0.35, 0.68, 0.92, 1.06][taps];
+      print.setAttribute('opacity', taps >= 2 ? '0.96' : '0.68');
+      print.setAttribute('transform', `translate(400, 245) scale(${s})`);
+      this.spawnSparkle(slot, 50, 52);
+      if (taps >= 3) {
+        tap.style.display = 'none';
+        glow.setAttribute('opacity', '0.95');
+        this.completeDiscovery(550);
+      }
+    });
+  }
+
+  /** 足: Tap 3 glowing sand rings -> golden explorer footprints stamp along the path forming 足 */
+  private buildZuFootprint(slot: HTMLElement) {
+    let stamped = 0;
+    const done = new Set<string>();
+    const prints = [
+      { id: '1', x: 210, y: 315, rot: -16 },
+      { id: '2', x: 400, y: 235, rot: 12 },
+      { id: '3', x: 590, y: 165, rot: -10 },
+    ];
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Warm sandy beach / tribal path -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#f4dbb0" opacity="0.88"/>
+        <path d="M90 360 Q320 265 690 125" fill="none" stroke="#e2be86" stroke-width="110" stroke-linecap="round" opacity="0.65"/>
+        <!-- 3 Footprint slots -->
+        ${prints
+          .map(
+            (p) => `
+          <g class="zu-spot pulse-target" data-idx="${p.id}" transform="translate(${p.x}, ${p.y}) rotate(${p.rot})" style="cursor:pointer">
+            <!-- Stamped cute footprint (hidden until tapped) -->
+            <g class="zu-print-mark" opacity="0" style="transition: opacity 0.45s, transform 0.5s">
+              <ellipse cx="0" cy="14" rx="28" ry="42" fill="#c77e38" stroke="#7d4a1b" stroke-width="4"/>
+              <circle cx="-26" cy="-36" r="10" fill="#c77e38" stroke="#7d4a1b" stroke-width="3"/>
+              <circle cx="-8" cy="-46" r="11" fill="#c77e38" stroke="#7d4a1b" stroke-width="3"/>
+              <circle cx="12" cy="-42" r="10" fill="#c77e38" stroke="#7d4a1b" stroke-width="3"/>
+              <circle cx="28" cy="-30" r="8" fill="#c77e38" stroke="#7d4a1b" stroke-width="3"/>
+            </g>
+            <!-- Target glow ring -->
+            <circle class="zu-ring-bg" cx="0" cy="0" r="46" fill="#fff7dc" opacity="0.45"/>
+            <circle cx="0" cy="0" r="28" fill="none" stroke="#e89424" stroke-width="5" class="hint-ring"/>
+          </g>
+        `
+          )
+          .join('')}
+      </svg>
+    `;
+    slot.querySelectorAll<SVGGElement>('.zu-spot').forEach((spot) => {
+      spot.addEventListener('click', () => {
+        const idx = spot.dataset.idx!;
+        if (done.has(idx)) return;
+        done.add(idx);
+        stamped += 1;
+        audio.sfxPop(0.95 + stamped * 0.18);
+        spot.classList.remove('pulse-target');
+        spot.querySelector('.zu-print-mark')?.setAttribute('opacity', '1');
+        const bg = spot.querySelector('.zu-ring-bg') as SVGCircleElement | null;
+        const ring = spot.querySelector('.hint-ring') as SVGCircleElement | null;
+        if (bg) bg.style.display = 'none';
+        if (ring) ring.style.display = 'none';
+        const px = idx === '1' ? 26 : idx === '2' ? 50 : 74;
+        const py = idx === '1' ? 68 : idx === '2' ? 51 : 36;
+        this.spawnSparkle(slot, px, py);
+        if (stamped >= 3) {
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 来: Tap waving beckoning hand 3 times -> distant dino buddies run eagerly closer ("快来!") */
+  private buildLaiWave(slot: HTMLElement) {
+    let waves = 0;
+    slot.innerHTML = `
+      <div class="shui-scene-box">
+        <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+          <!-- Meadow clearing -->
+          <ellipse cx="400" cy="395" rx="340" ry="50" fill="#82c96d" opacity="0.72"/>
+          <!-- Motion trails behind running dinos -->
+          <g id="lai-hearts" opacity="0" style="transition: opacity 0.5s">
+            <text x="415" y="150" font-size="44">💛</text>
+            <text x="515" y="130" font-size="38">✨</text>
+          </g>
+          <!-- Interactive waving beckoning badge on left -->
+          <g id="lai-wave-btn" class="pulse-target" transform="translate(175, 255)" style="cursor:pointer; transition: transform 0.22s ease">
+            <circle cx="0" cy="0" r="64" fill="#fff7dc" stroke="#e89424" stroke-width="6"/>
+            <text x="0" y="18" text-anchor="middle" font-size="56">👋</text>
+            <circle cx="0" cy="0" r="36" fill="none" stroke="#ffae38" stroke-width="4" class="hint-ring"/>
+          </g>
+        </svg>
+        <img id="lai-dino-1" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="三角龙"
+          style="right: 3%; bottom: 26%; width: 15%; transform: scaleX(-1); transition: right 0.65s cubic-bezier(0.34,1.35,0.64,1), width 0.65s ease, bottom 0.65s ease;" />
+        <img id="lai-dino-2" class="stage-dino-actor" src="./assets/dinos/dino-stegosaurus.webp" alt="剑龙"
+          style="right: 12%; bottom: 34%; width: 13%; transform: scaleX(-1); transition: right 0.72s cubic-bezier(0.34,1.35,0.64,1), width 0.72s ease, bottom 0.72s ease;" />
+      </div>
+    `;
+    const btn = slot.querySelector('#lai-wave-btn') as SVGGElement;
+    const d1 = slot.querySelector('#lai-dino-1') as HTMLImageElement;
+    const d2 = slot.querySelector('#lai-dino-2') as HTMLImageElement;
+    const hearts = slot.querySelector('#lai-hearts') as SVGGElement;
+
+    btn.addEventListener('click', () => {
+      if (waves >= 3) return;
+      waves += 1;
+      audio.sfxPop(1.0 + waves * 0.16);
+      btn.setAttribute('transform', 'translate(175, 255) rotate(-18)');
+      const t = window.setTimeout(() => {
+        btn.setAttribute('transform', 'translate(175, 255) rotate(0)');
+      }, 220);
+      this.cleanupFns.push(() => clearTimeout(t));
+      const pos1 = [3, 18, 34, 46][waves];
+      const size1 = [15, 19, 23, 27][waves];
+      const pos2 = [12, 24, 32, 24][waves];
+      const size2 = [13, 16, 20, 23][waves];
+      d1.style.right = `${pos1}%`;
+      d1.style.width = `${size1}%`;
+      d1.style.bottom = `${26 - waves * 3}%`;
+      d2.style.right = `${pos2}%`;
+      d2.style.width = `${size2}%`;
+      d2.style.bottom = `${34 - waves * 4}%`;
+      this.spawnSparkle(slot, 22, 52);
+      if (waves >= 3) {
+        btn.classList.remove('pulse-target');
+        hearts.setAttribute('opacity', '1');
+        this.completeDiscovery(600);
+      }
+    });
+  }
+
+  /** 牛: Part 2 meadow bushes -> cute spotted calf pops up with curved horns forming 牛! */
+  private buildNiuHorns(slot: HTMLElement) {
+    let parted = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Cute Calf with iconic curved horns -->
+        <g id="niu-calf" transform="translate(400, 245) scale(0.88)" style="transition: transform 0.65s cubic-bezier(0.34,1.45,0.64,1)">
+          <!-- Big curved horns (pictograph top of 牛) -->
+          <path d="M-76 -84 Q-132 -140 -95 -186 Q-74 -138 -42 -100 Z" fill="#fff5d6" stroke="#a68046" stroke-width="5"/>
+          <path d="M76 -84 Q132 -140 95 -186 Q74 -138 42 -100 Z" fill="#fff5d6" stroke="#a68046" stroke-width="5"/>
+          <!-- Ears -->
+          <ellipse cx="-106" cy="-58" rx="34" ry="18" transform="rotate(-18 -106 -58)" fill="#fffdf8" stroke="#5e493a" stroke-width="5"/>
+          <ellipse cx="106" cy="-58" rx="34" ry="18" transform="rotate(18 106 -58)" fill="#fffdf8" stroke="#5e493a" stroke-width="5"/>
+          <!-- Head -->
+          <rect x="-92" y="-102" width="184" height="176" rx="64" fill="#fffdf8" stroke="#5e493a" stroke-width="6"/>
+          <!-- Cow spots -->
+          <ellipse cx="-52" cy="-58" rx="32" ry="26" fill="#5c493e"/>
+          <ellipse cx="56" cy="-22" rx="26" ry="22" fill="#5c493e"/>
+          <!-- Eyes -->
+          <circle cx="-38" cy="-28" r="10" fill="#29201a"/>
+          <circle cx="-41" cy="-31" r="3.5" fill="#fff"/>
+          <circle cx="38" cy="-28" r="10" fill="#29201a"/>
+          <circle cx="35" cy="-31" r="3.5" fill="#fff"/>
+          <!-- Cute pink muzzle -->
+          <ellipse cx="0" cy="40" rx="74" ry="44" fill="#ffccd5" stroke="#c98594" stroke-width="5"/>
+          <circle cx="-24" cy="34" r="7" fill="#9c5664"/>
+          <circle cx="24" cy="34" r="7" fill="#9c5664"/>
+          <path d="M-18 58 Q0 70 18 58" stroke="#9c5664" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- 2 bushes hiding calf face (horns already peek above!) -->
+        <g class="niu-bush pulse-target" data-b="1" style="cursor:pointer; transition: transform 0.65s, opacity 0.65s">
+          <ellipse cx="305" cy="295" rx="120" ry="76" fill="#4fa85a" stroke="#2c6e35" stroke-width="6"/>
+          <circle cx="305" cy="295" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g class="niu-bush pulse-target" data-b="2" style="cursor:pointer; transition: transform 0.65s, opacity 0.65s">
+          <ellipse cx="495" cy="295" rx="120" ry="76" fill="#5cb866" stroke="#2c6e35" stroke-width="6"/>
+          <circle cx="495" cy="295" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const calf = slot.querySelector('#niu-calf') as SVGGElement;
+    slot.querySelectorAll<SVGGElement>('.niu-bush').forEach((bush) => {
+      bush.addEventListener('click', () => {
+        const key = bush.dataset.b!;
+        if (done.has(key)) return;
+        done.add(key);
+        parted += 1;
+        audio.sfxPop(1 + parted * 0.18);
+        bush.classList.remove('pulse-target');
+        bush.style.transform = `translate(${key === '1' ? -185 : 185}px, 50px)`;
+        bush.style.opacity = '0.2';
+        this.spawnSparkle(slot, key === '1' ? 38 : 62, 62);
+        if (parted >= 2) {
+          calf.setAttribute('transform', 'translate(400, 238) scale(1.06)');
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 羊: Tap 3 tangled wool puffs on cute little lamb -> fluffs into snowy cloud wool + curved horns forming 羊! */
+  private buildYangWool(slot: HTMLElement) {
+    let fluffed = 0;
+    const done = new Set<string>();
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Starry meadow ground -->
+        <ellipse cx="400" cy="400" rx="280" ry="42" fill="#639686" opacity="0.65"/>
+        <!-- Cute Lamb body -->
+        <g id="yang-lamb" transform="translate(400, 245)">
+          <!-- Legs -->
+          <rect x="-78" y="68" width="24" height="74" rx="12" fill="#4f4459"/>
+          <rect x="-26" y="72" width="24" height="72" rx="12" fill="#4f4459"/>
+          <rect x="26" y="72" width="24" height="72" rx="12" fill="#4f4459"/>
+          <rect x="68" y="68" width="24" height="74" rx="12" fill="#4f4459"/>
+          <!-- Fluffy cloud wool body -->
+          <ellipse cx="0" cy="24" rx="126" ry="86" fill="#fffdf8" stroke="#c8c2d9" stroke-width="6"/>
+          <!-- Lamb head with two cute horns (top of 羊) -->
+          <g transform="translate(-112, -26)">
+            <path d="M-22 -42 Q-46 -78 -14 -72" fill="none" stroke="#e8c37e" stroke-width="11" stroke-linecap="round"/>
+            <path d="M22 -42 Q46 -78 14 -72" fill="none" stroke="#e8c37e" stroke-width="11" stroke-linecap="round"/>
+            <ellipse cx="0" cy="0" rx="52" ry="46" fill="#ffebd6" stroke="#8c7263" stroke-width="5"/>
+            <circle cx="-16" cy="-6" r="6" fill="#2c241b"/>
+            <circle cx="16" cy="-6" r="6" fill="#2c241b"/>
+            <path d="M-10 14 Q0 24 10 14" stroke="#8c7263" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 3 interactive wool puffs to fluff up -->
+          ${[
+            { id: '1', cx: -40, cy: -14 },
+            { id: '2', cx: 28, cy: -22 },
+            { id: '3', cx: 66, cy: 36 },
+          ]
+            .map(
+              (w) => `
+            <g class="yang-puff pulse-target" data-w="${w.id}" transform="translate(${w.cx}, ${w.cy}) scale(0.76)" style="cursor:pointer; transition: transform 0.5s cubic-bezier(0.34,1.5,0.64,1)">
+              <circle cx="0" cy="0" r="46" fill="#e6e2f2" stroke="#9e95b8" stroke-width="4" class="wool-ball"/>
+              <circle cx="0" cy="0" r="22" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
+            </g>
+          `
+            )
+            .join('')}
+        </g>
+      </svg>
+    `;
+    slot.querySelectorAll<SVGGElement>('.yang-puff').forEach((puff) => {
+      puff.addEventListener('click', () => {
+        const key = puff.dataset.w!;
+        if (done.has(key)) return;
+        done.add(key);
+        fluffed += 1;
+        audio.sfxPop(1 + fluffed * 0.16);
+        puff.classList.remove('pulse-target');
+        const ball = puff.querySelector('.wool-ball') as SVGCircleElement;
+        ball.setAttribute('fill', '#ffffff');
+        ball.setAttribute('stroke', '#dcd6ed');
+        const ring = puff.querySelector('.hint-ring') as SVGCircleElement | null;
+        if (ring) ring.style.display = 'none';
+        const coords = key === '1' ? [-40, -14] : key === '2' ? [28, -22] : [66, 36];
+        puff.setAttribute('transform', `translate(${coords[0]}, ${coords[1]}) scale(1.22)`);
+        this.spawnSparkle(slot, Math.round(((400 + coords[0]) / 800) * 100), Math.round(((245 + coords[1]) / 460) * 100));
+        if (fluffed >= 3) {
+          this.completeDiscovery(550);
+        }
+      });
+    });
+  }
+
+  /** 马: Tap 3 glowing star markers on the meadow track -> lively pony gallops joyfully across! */
+  private buildMaGallop(slot: HTMLElement) {
+    let stage = 0;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Starry forest track -->
+        <ellipse cx="400" cy="392" rx="345" ry="48" fill="#5e9678" opacity="0.72"/>
+        <path d="M100 375 Q400 345 700 375" stroke="#d9c08c" stroke-width="18" stroke-dasharray="22 18" stroke-linecap="round" fill="none"/>
+        <!-- Cute galloping storybook pony -->
+        <g id="ma-pony" transform="translate(175, 278)" style="transition: transform 0.65s cubic-bezier(0.34,1.35,0.64,1)">
+          <!-- Flowing tail -->
+          <path d="M-78 -14 Q-132 -32 -128 24 Q-102 8 -74 12 Z" fill="#6e3d1e" stroke="#45230e" stroke-width="4"/>
+          <!-- Body -->
+          <ellipse cx="0" cy="0" rx="82" ry="48" fill="#c97d42" stroke="#75411a" stroke-width="6"/>
+          <!-- Legs -->
+          <path d="M-50 32 L-72 96" stroke="#a6602d" stroke-width="18" stroke-linecap="round"/>
+          <path d="M-20 38 L-10 98" stroke="#c97d42" stroke-width="18" stroke-linecap="round"/>
+          <path d="M32 36 L68 92" stroke="#a6602d" stroke-width="18" stroke-linecap="round"/>
+          <path d="M56 26 L98 74" stroke="#c97d42" stroke-width="18" stroke-linecap="round"/>
+          <!-- Proud neck & head -->
+          <path d="M48 -24 L82 -98 L128 -78 L112 -46 L76 -16 Z" fill="#c97d42" stroke="#75411a" stroke-width="6" stroke-linejoin="round"/>
+          <!-- Mane -->
+          <path d="M46 -32 Q52 -78 76 -104 Q66 -66 64 -26 Z" fill="#6e3d1e"/>
+          <!-- Eye -->
+          <circle cx="96" cy="-78" r="6" fill="#21160d"/>
+          <circle cx="94" cy="-80" r="2.2" fill="#fff"/>
+        </g>
+        <!-- 3 clickable star boost points along track -->
+        <g id="ma-star-1" class="pulse-target" transform="translate(350, 315)" style="cursor:pointer">
+          <text x="0" y="16" text-anchor="middle" font-size="46">⭐</text>
+          <circle cx="0" cy="0" r="28" fill="none" stroke="#ffe173" stroke-width="4" class="hint-ring"/>
+        </g>
+        <g id="ma-star-2" opacity="0.35" transform="translate(500, 305)" style="cursor:pointer">
+          <text x="0" y="16" text-anchor="middle" font-size="46">⭐</text>
+          <circle cx="0" cy="0" r="28" fill="none" stroke="#ffe173" stroke-width="4" class="hint-ring" style="display:none"/>
+        </g>
+        <g id="ma-star-3" opacity="0.35" transform="translate(650, 312)" style="cursor:pointer">
+          <text x="0" y="16" text-anchor="middle" font-size="46">🌟</text>
+          <circle cx="0" cy="0" r="28" fill="none" stroke="#ffe173" stroke-width="4" class="hint-ring" style="display:none"/>
+        </g>
+      </svg>
+    `;
+    const pony = slot.querySelector('#ma-pony') as SVGGElement;
+    const s1 = slot.querySelector('#ma-star-1') as SVGGElement;
+    const s2 = slot.querySelector('#ma-star-2') as SVGGElement;
+    const s3 = slot.querySelector('#ma-star-3') as SVGGElement;
+
+    const advance = (targetStage: number, el: SVGGElement, nextEl: SVGGElement | null, x: number, y: number, spX: number) => {
+      if (stage !== targetStage - 1) return;
+      stage = targetStage;
+      audio.sfxPop(1.0 + stage * 0.16);
+      el.classList.remove('pulse-target');
+      el.style.opacity = '0';
+      pony.setAttribute('transform', `translate(${x}, ${y}) rotate(${stage % 2 === 1 ? -8 : 0})`);
+      this.spawnSparkle(slot, spX, 62);
+      if (nextEl) {
+        nextEl.setAttribute('opacity', '1');
+        nextEl.classList.add('pulse-target');
+        const ring = nextEl.querySelector('.hint-ring') as SVGCircleElement | null;
+        if (ring) ring.style.display = '';
+      } else {
+        this.completeDiscovery(550);
+      }
+    };
+
+    s1.addEventListener('click', () => advance(1, s1, s2, 330, 260, 44));
+    s2.addEventListener('click', () => advance(2, s2, s3, 480, 268, 62));
+    s3.addEventListener('click', () => advance(3, s3, null, 605, 258, 78));
+  }
+
+  /** 多: Tap the magic wishing cloud 3 times -> starry sky explodes from 1 star into dozens of twinkling stars (多!) */
+  private buildDuoStars(slot: HTMLElement) {
+    let taps = 0;
+    const wave1 = [
+      [180, 125], [610, 130], [260, 265], [540, 275],
+    ];
+    const wave2 = [
+      [135, 215], [310, 105], [490, 105], [670, 225], [220, 345], [585, 345],
+    ];
+    const wave3 = [
+      [120, 320], [190, 185], [295, 190], [400, 92], [505, 190], [610, 185], [685, 320], [345, 355], [455, 355],
+    ];
+    const renderStars = (pts: number[][], size: number) =>
+      pts.map(([x, y]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}">⭐</text>`).join('');
+
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Deep starry sky -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#232252" opacity="0.9"/>
+        <!-- Initial single lone star -->
+        <text x="400" y="138" text-anchor="middle" font-size="40">⭐</text>
+        <!-- Star waves -->
+        <g id="duo-wave-1" opacity="0" style="transition: opacity 0.55s">${renderStars(wave1, 38)}</g>
+        <g id="duo-wave-2" opacity="0" style="transition: opacity 0.55s">${renderStars(wave2, 34)}</g>
+        <g id="duo-wave-3" opacity="0" style="transition: opacity 0.55s">${renderStars(wave3, 32)}</g>
+        <!-- Interactive magic wishing cloud in center -->
+        <g id="duo-magic" class="pulse-target" transform="translate(400, 255)" style="cursor:pointer; transition: transform 0.25s">
+          <circle cx="0" cy="0" r="64" fill="#5e4fb8" stroke="#c8b8ff" stroke-width="6"/>
+          <text x="0" y="18" text-anchor="middle" font-size="52">✨</text>
+          <circle cx="0" cy="0" r="34" fill="none" stroke="#ffe173" stroke-width="4" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const magic = slot.querySelector('#duo-magic') as SVGGElement;
+    magic.addEventListener('click', () => {
+      if (taps >= 3) return;
+      taps += 1;
+      audio.sfxPop(1.0 + taps * 0.18);
+      magic.setAttribute('transform', 'translate(400, 255) scale(1.14)');
+      const t = window.setTimeout(() => {
+        magic.setAttribute('transform', 'translate(400, 255) scale(1)');
+      }, 180);
+      this.cleanupFns.push(() => clearTimeout(t));
+      slot.querySelector(`#duo-wave-${taps}`)?.setAttribute('opacity', '1');
+      this.spawnSparkle(slot, 30 + taps * 12, 34 + taps * 8);
+      this.spawnSparkle(slot, 70 - taps * 10, 44);
+      if (taps >= 3) {
+        magic.classList.remove('pulse-target');
+        this.completeDiscovery(550);
+      }
+    });
+  }
+
+  /** 少: Two woven star baskets side-by-side (8 stars vs 2 stars) -> tap the FEWER basket to celebrate 少! */
+  private buildShaoCompare(slot: HTMLElement) {
+    let solved = false;
+    slot.innerHTML = `
+      <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
+        <!-- Starry forest backdrop -->
+        <rect x="40" y="20" width="720" height="420" rx="34" fill="#2c2d61" opacity="0.86"/>
+        <!-- Left Basket: MANY stars (8 stars) -->
+        <g id="shao-many" style="cursor:pointer; transition: transform 0.25s, opacity 0.5s">
+          <!-- Pile of 8 glowing stars -->
+          <text x="190" y="250" font-size="38">⭐</text>
+          <text x="232" y="242" font-size="38">⭐</text>
+          <text x="274" y="250" font-size="38">⭐</text>
+          <text x="206" y="210" font-size="36">⭐</text>
+          <text x="252" y="206" font-size="36">⭐</text>
+          <text x="228" y="172" font-size="34">⭐</text>
+          <text x="172" y="275" font-size="34">⭐</text>
+          <text x="292" y="275" font-size="34">⭐</text>
+          <!-- Woven basket -->
+          <path d="M148 272 L352 272 L322 372 L178 372 Z" fill="#c98948" stroke="#75471c" stroke-width="6" stroke-linejoin="round"/>
+          <line x1="164" y1="312" x2="336" y2="312" stroke="#8f5824" stroke-width="5"/>
+          <line x1="172" y1="344" x2="328" y2="344" stroke="#8f5824" stroke-width="5"/>
+        </g>
+
+        <!-- Right Basket: FEW stars (only 2 stars) — target! -->
+        <g id="shao-few" class="pulse-target" style="cursor:pointer; transition: transform 0.5s cubic-bezier(0.34,1.45,0.64,1)">
+          <!-- Just 2 gentle stars -->
+          <text x="518" y="264" font-size="40">⭐</text>
+          <text x="562" y="264" font-size="40">⭐</text>
+          <!-- Woven basket -->
+          <path d="M458 272 L652 272 L624 372 L486 372 Z" fill="#d99a54" stroke="#75471c" stroke-width="6" stroke-linejoin="round"/>
+          <line x1="472" y1="312" x2="638" y2="312" stroke="#8f5824" stroke-width="5"/>
+          <line x1="480" y1="344" x2="630" y2="344" stroke="#8f5824" stroke-width="5"/>
+          <circle cx="555" cy="248" r="34" fill="none" stroke="#ffe173" stroke-width="5" class="hint-ring"/>
+        </g>
+      </svg>
+    `;
+    const manyBasket = slot.querySelector('#shao-many') as SVGGElement;
+    const fewBasket = slot.querySelector('#shao-few') as SVGGElement;
+
+    manyBasket.addEventListener('click', () => {
+      if (solved) return;
+      audio.sfxGentleNudge();
+      manyBasket.style.transform = 'translateX(-8px)';
+      const t = window.setTimeout(() => {
+        manyBasket.style.transform = 'translateX(0)';
+      }, 200);
+      this.cleanupFns.push(() => clearTimeout(t));
+    });
+
+    fewBasket.addEventListener('click', () => {
+      if (solved) return;
+      solved = true;
+      audio.sfxPop(1.25);
+      fewBasket.classList.remove('pulse-target');
+      const ring = fewBasket.querySelector('.hint-ring') as SVGCircleElement | null;
+      if (ring) ring.style.display = 'none';
+      manyBasket.style.opacity = '0.35';
+      fewBasket.style.transform = 'translateY(-16px) scale(1.06)';
+      this.spawnSparkle(slot, 69, 54);
+      this.completeDiscovery(550);
     });
   }
 
