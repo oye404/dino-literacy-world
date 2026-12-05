@@ -3,6 +3,7 @@ import './styles/eyeCare.css';
 import './styles/pwa.css';
 import './styles/license.css';
 import './styles/literacy.css';
+import './styles/parentReport.css';
 import { DINO_CARDS, REGIONS, type RegionId } from './data/gameData';
 import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
