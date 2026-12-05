@@ -1,0 +1,24 @@
+{
+  "name": "dino-literacy-world",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:single": "SINGLE_FILE=1 tsc && SINGLE_FILE=1 vite build",
+    "preview": "vite preview",
+    "gen:voice": "uv run --with edge-tts python scripts/generate_voices.py"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.5.0",
+    "hanzi-writer-data": "^2.0.1",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.2.0"
+  }
+}

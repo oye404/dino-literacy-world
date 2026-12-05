@@ -1,0 +1,277 @@
+import { CHARACTERS, DINO_CARDS, REGIONS } from '../data/gameData';
+import { audio } from '../services/audio';
+import { eyeCare } from '../services/eyeCare';
+import { storage, type EyeCareInterval } from '../services/storage';
+
+const EYECARE_OPTIONS: ReadonlyArray<{ value: EyeCareInterval; label: string }> = [
+  { value: 0, label: '关闭 (0)' },
+  { value: 10, label: '10 分钟' },
+  { value: 12, label: '12 分钟（推荐）' },
+  { value: 15, label: '15 分钟' },
+];
+
+function formatElapsedPlaytime(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `本次已玩：${mins} 分 ${secs} 秒`;
+}
+
+/**
+ * Parent Dashboard with a lightweight adult-gate (simple arithmetic)
+ * displaying true 3-tier character mastery:
+ *   1. 见过 (Seen in Play / Look)
+ *   2. 提示后完成 (Completed Find + Write with or without hints)
+ *   3. 换场景独立认出 (Passed Independent Review on first try without scene hints)
+ */
+export function showParentModal(
+  host: HTMLElement,
+  onChanged: () => void,
+  onClose?: () => void
+) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-backdrop';
+
+  let closed = false;
+  let unsubscribeEyeCare: (() => void) | null = null;
+
+  const closeModal = (notifyChanged: boolean) => {
+    if (closed) return;
+    closed = true;
+    unsubscribeEyeCare?.();
+    unsubscribeEyeCare = null;
+    overlay.remove();
+    if (notifyChanged) {
+      onChanged();
+    }
+    onClose?.();
+  };
+
+  const a = 3 + Math.floor(Math.random() * 5);
+  const b = 2 + Math.floor(Math.random() * 5);
+  const ans = a + b;
+  const options = [ans, ans + 2, Math.max(1, ans - 1)].sort(() => Math.random() - 0.5);
+
+  const renderGate = () => {
+    overlay.innerHTML = `
+      <div class="parent-dialog gate-mode pop-in">
+        <header class="parent-header">
+          <h2>👩‍👧 家长入口验证</h2>
+          <button class="round-nav-btn small" id="parent-close-btn">✕</button>
+        </header>
+        <p class="parent-gate-desc">为防止小朋友误触设置，请先选出正确答案：</p>
+        <div class="parent-math-q">${a} + ${b} = ?</div>
+        <div class="parent-math-opts">
+          ${options.map((n) => `<button class="math-opt-btn" data-val="${n}">${n}</button>`).join('')}
+        </div>
+      </div>
+    `;
+    overlay.querySelector('#parent-close-btn')?.addEventListener('click', () => closeModal(false));
+    overlay.querySelectorAll<HTMLButtonElement>('.math-opt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (Number(btn.dataset.val) === ans) {
+          audio.sfxPop(1.15);
+          renderDashboard();
+        } else {
+          audio.sfxGentleNudge();
+          btn.classList.add('plaque-wobble');
+        }
+      });
+    });
+  };
+
+  const renderDashboard = () => {
+    unsubscribeEyeCare?.();
+    unsubscribeEyeCare = null;
+
+    const state = storage.getState();
+    const allChars = Object.keys(CHARACTERS);
+    const seenCount = allChars.filter((c) => storage.getCharProgress(c).seen).length;
+    const guidedCount = allChars.filter((c) => storage.getCharProgress(c).guided).length;
+    const indepCount = allChars.filter((c) => storage.getCharProgress(c).independent).length;
+    const currentEyeCareMinutes = state.settings.eyeCareMinutes;
+
+    overlay.innerHTML = `
+      <div class="parent-dialog pop-in">
+        <header class="parent-header">
+          <h2>📊 家长识字记录</h2>
+          <button class="round-nav-btn small" id="parent-close-btn">✕</button>
+        </header>
+
+        <div class="parent-summary-cards">
+          <div class="summary-stat">
+            <div class="stat-num">${seenCount} / ${allChars.length}</div>
+            <div class="stat-label">见过</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-num">${guidedCount} / ${allChars.length}</div>
+            <div class="stat-label">提示后完成</div>
+          </div>
+          <div class="summary-stat highlight">
+            <div class="stat-num">${indepCount} / ${allChars.length}</div>
+            <div class="stat-label">换场景独立认出</div>
+          </div>
+          <div class="summary-stat">
+            <div class="stat-num">${state.collectedDinos.length} / ${DINO_CARDS.length}</div>
+            <div class="stat-label">恐龙图鉴</div>
+          </div>
+        </div>
+
+        <div class="parent-mastery-list">
+          ${REGIONS.map(
+            (region) => `
+            <div class="parent-region-block">
+              <h3>${region.name}（${region.subtitle}）</h3>
+              <table class="mastery-table">
+                <thead>
+                  <tr>
+                    <th>汉字</th>
+                    <th>见过</th>
+                    <th>提示后完成</th>
+                    <th>换场景独立认出</th>
+                    <th>练习次数</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${region.chars
+                    .map((ch) => {
+                      const p = storage.getCharProgress(ch);
+                      return `
+                        <tr>
+                          <td class="kaiti-font mastery-char-cell">${ch} <small>${CHARACTERS[ch].pinyin}</small></td>
+                          <td>${p.seen ? '<span class="dot-yes">✓</span>' : '<span class="dot-no">—</span>'}</td>
+                          <td>${p.guided ? '<span class="dot-yes">✓</span>' : '<span class="dot-no">—</span>'}</td>
+                          <td>${p.independent ? '<span class="dot-gold">★</span>' : '<span class="dot-no">—</span>'}</td>
+                          <td>${p.learnCount}</td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+          ).join('')}
+        </div>
+
+        <div class="parent-eyecare-box">
+          <div class="parent-eyecare-header">
+            <h3 class="parent-eyecare-title">🌿 护眼小憩提醒</h3>
+            <span class="parent-eyecare-desc" id="eyecare-elapsed-text">${formatElapsedPlaytime(eyeCare.getElapsedSeconds())}</span>
+          </div>
+          <div class="parent-eyecare-row">
+            <span class="parent-eyecare-label">提醒间隔</span>
+            <div class="eyecare-chip-group" role="group" aria-label="护眼提醒间隔">
+              ${EYECARE_OPTIONS.map((opt) => {
+                const isActive = currentEyeCareMinutes === opt.value;
+                return `<button type="button" class="eyecare-chip${isActive ? ' active' : ''}" data-eyecare-minutes="${opt.value}" aria-pressed="${isActive ? 'true' : 'false'}">${opt.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="parent-eyecare-row">
+            <span class="parent-eyecare-desc">定时温柔提醒，不打断描红与答题</span>
+            <div class="eyecare-chip-group">
+              <button type="button" class="eyecare-chip" id="eyecare-reset-btn">重置计时</button>
+              <button type="button" class="eyecare-preview-btn" id="eyecare-preview-btn">🌿 立即试看小憩提醒</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="parent-settings-bar">
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-voice" ${state.settings.voiceEnabled ? 'checked' : ''} />
+            <span>中文语音领读</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-sfx" ${state.settings.sfxEnabled ? 'checked' : ''} />
+            <span>互动音效</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-bgm" ${state.settings.bgmEnabled ? 'checked' : ''} />
+            <span>轻柔八音盒背景音</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="opt-unlock-all" ${state.settings.unlockAllRegions ? 'checked' : ''} />
+            <span>自由探索模式（解锁全部区域）</span>
+          </label>
+        </div>
+
+        <div class="parent-danger-bar">
+          <button class="danger-reset-btn" id="parent-reset-btn">清空所有学习进度</button>
+        </div>
+      </div>
+    `;
+
+    const elapsedEl = overlay.querySelector('#eyecare-elapsed-text') as HTMLElement | null;
+    const syncElapsed = () => {
+      if (elapsedEl) {
+        elapsedEl.textContent = formatElapsedPlaytime(eyeCare.getElapsedSeconds());
+      }
+    };
+    unsubscribeEyeCare = eyeCare.subscribe(syncElapsed);
+
+    const intervalChips = overlay.querySelectorAll<HTMLButtonElement>('[data-eyecare-minutes]');
+    intervalChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const minutes = Number(chip.dataset.eyecareMinutes) as EyeCareInterval;
+        audio.sfxPop(1.0);
+        storage.updateSettings({ eyeCareMinutes: minutes });
+        intervalChips.forEach((btn) => {
+          const active = Number(btn.dataset.eyecareMinutes) === minutes;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      });
+    });
+
+    overlay.querySelector('#eyecare-reset-btn')?.addEventListener('click', () => {
+      audio.sfxPop(0.95);
+      eyeCare.reset();
+      syncElapsed();
+    });
+
+    overlay.querySelector('#eyecare-preview-btn')?.addEventListener('click', () => {
+      audio.sfxPop(1.05);
+      closeModal(true);
+      eyeCare.triggerNow();
+    });
+
+    overlay.querySelector('#parent-close-btn')?.addEventListener('click', () => {
+      closeModal(true);
+    });
+
+    overlay.querySelector('#opt-voice')?.addEventListener('change', (e) => {
+      storage.updateSettings({ voiceEnabled: (e.target as HTMLInputElement).checked });
+    });
+    overlay.querySelector('#opt-sfx')?.addEventListener('change', (e) => {
+      storage.updateSettings({ sfxEnabled: (e.target as HTMLInputElement).checked });
+    });
+    overlay.querySelector('#opt-bgm')?.addEventListener('change', (e) => {
+      const enabled = (e.target as HTMLInputElement).checked;
+      storage.updateSettings({ bgmEnabled: enabled });
+      if (enabled) audio.startBgm();
+      else audio.stopBgm();
+    });
+    overlay.querySelector('#opt-unlock-all')?.addEventListener('change', (e) => {
+      storage.updateSettings({ unlockAllRegions: (e.target as HTMLInputElement).checked });
+      onChanged();
+    });
+
+    overlay.querySelector('#parent-reset-btn')?.addEventListener('click', () => {
+      if (window.confirm('确定要清空所有识字记录和已收集的恐龙图鉴吗？')) {
+        storage.resetAll();
+        renderDashboard();
+        onChanged();
+      }
+    });
+  };
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      closeModal(true);
+    }
+  });
+
+  host.appendChild(overlay);
+  renderGate();
+}
