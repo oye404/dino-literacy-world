@@ -923,6 +923,43 @@ class StorageService {
     this.save();
   }
 
+  /**
+   * 仅限开发阶段使用：一键解锁完整版授权、全部 7 大区域、7 座永久地标、全部路线与 14 张中国恐龙图鉴。
+   */
+  devUnlockEverything() {
+    const now = Date.now();
+    this.state.license = {
+      unlocked: true,
+      code: 'DEV-LOCAL-UNLOCK',
+      unlockedAt: now,
+    };
+    this.state.settings.unlockAllRegions = true;
+
+    for (const ch of Object.keys(CHARACTERS)) {
+      const prev = this.getCharProgress(ch);
+      if (!this.isCharLearned(ch)) {
+        this.state.chars[ch] = {
+          ...prev,
+          seen: true,
+          guided: true,
+          stepsDone: { ...prev.stepsDone, play: true, look: true, find: true },
+          mastery: promoteMastery(prev.mastery, 'prompted'),
+          firstSeenAt: prev.firstSeenAt > 0 ? prev.firstSeenAt : now,
+          lastPracticedAt: now,
+          nextReviewAt: now + DAY_MS,
+          lastObservation: '开发模式一键全解锁',
+        };
+      }
+    }
+
+    for (const region of REGIONS) {
+      this.state.builtLandmarks[region.id] = true;
+    }
+
+    this.state.collectedDinos = DINO_CARDS.map((d) => d.id);
+    this.save();
+  }
+
   resetAll(preserveLicense = true) {
     const prevLicense: LicenseState = preserveLicense
       ? { ...this.getLicense() }

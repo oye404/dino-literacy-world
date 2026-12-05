@@ -92,6 +92,14 @@ class DinoLiteracyApp {
             </div>
 
             <div class="hud-actions">
+              ${
+                import.meta.env.DEV
+                  ? `<button class="hud-pill-btn dev-unlock-btn" id="hud-dev-unlock-btn" title="仅开发模式可见：一键解锁全部区域与恐龙图鉴">
+                      <span>🛠️</span>
+                      <span class="hud-label">一键全解锁</span>
+                    </button>`
+                  : ''
+              }
               <button class="hud-pill-btn review-hud-btn hidden" id="hud-review-btn" aria-label="恐龙脚印复习站">
                 <span>🐾</span>
                 <span class="hud-label">复习</span>
@@ -138,6 +146,20 @@ class DinoLiteracyApp {
         this.enterSpacedReview(recs, '恐龙脚印间隔复习');
       }
     });
+
+    if (import.meta.env.DEV) {
+      const devUnlockBtn = this.root.querySelector('#hud-dev-unlock-btn') as HTMLButtonElement | null;
+      devUnlockBtn?.addEventListener('click', () => {
+        audio.unlock();
+        audio.sfxChestOpen();
+        storage.devUnlockEverything();
+        this.diorama?.syncLandmarks();
+        this.diorama?.syncRoutes(true);
+        this.refreshMapUI();
+        devUnlockBtn.innerHTML = '<span>✅</span><span class="hud-label">已全解锁</span>';
+        devUnlockBtn.classList.add('is-done');
+      });
+    }
 
     this.root.querySelector('#hud-guide-btn')?.addEventListener('click', () => {
       audio.unlock();

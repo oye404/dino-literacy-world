@@ -425,6 +425,19 @@
   background: #3fa360;
 }
 
+/* Dev-only quick unlock button (stripped in production builds) */
+.dev-unlock-btn {
+  border-color: #c5a8f0;
+  background: rgba(246, 240, 255, 0.96);
+  color: #5b379e;
+}
+
+.dev-unlock-btn.is-done {
+  border-color: #7cc994;
+  background: rgba(235, 251, 240, 0.96);
+  color: #287542;
+}
+
 /* ==================== PARENT LEARNING REPORT UPGRADE ==================== */
 .parent-summary-cards.six-grid {
   grid-template-columns: repeat(6, 1fr);
