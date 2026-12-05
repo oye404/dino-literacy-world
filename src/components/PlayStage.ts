@@ -317,7 +317,7 @@ export class PlayStage {
             <circle cx="248" cy="148" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
           </g>
         </svg>
-        <img id="shui-dino" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="小三角龙"
+        <img id="shui-dino" class="stage-dino-actor" src="./assets/dinos/dino-huayangosaurus.webp" alt="太白华阳龙"
           style="right: 3%; bottom: 14%; width: 22%; transform: scaleX(-1); transition: transform 1.2s ease, right 1.2s ease;" />
       </div>
     `;
@@ -446,7 +446,7 @@ export class PlayStage {
             <circle cx="0" cy="4" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring"/>
           </g>
         </svg>
-        <img id="cao-dino" class="stage-dino-actor" src="./assets/dinos/dino-diplodocus.webp" alt="梁龙"
+        <img id="cao-dino" class="stage-dino-actor" src="./assets/dinos/dino-mamenchisaurus.webp" alt="马门溪龙"
           style="right: 4%; bottom: 13%; width: 26%; transform: scaleX(-1); transition: transform 0.8s ease;" />
       </div>
     `;
@@ -565,7 +565,7 @@ export class PlayStage {
             <circle cx="560" cy="245" r="22" fill="none" stroke="#ffd866" stroke-width="4" class="hint-ring"/>
           </g>
         </svg>
-        <img id="shan-ptero" class="stage-dino-actor" src="./assets/dinos/dino-pterosaur.webp" alt="翼龙"
+        <img id="shan-ptero" class="stage-dino-actor" src="./assets/dinos/dino-microraptor.webp" alt="四翼小盗龙"
           style="left: -22%; top: 8%; width: 20%; transition: left 1.4s ease;" />
       </div>
     `;
@@ -910,7 +910,7 @@ export class PlayStage {
     let fed = 0;
     slot.innerHTML = `
       <div class="shui-scene-box">
-        <img id="da-dino" class="stage-dino-actor" src="./assets/dinos/dino-trex.webp" alt="霸王龙"
+        <img id="da-dino" class="stage-dino-actor" src="./assets/dinos/dino-zhuchengtyrannus.webp" alt="诸城暴龙"
           style="left: 50%; bottom: 16%; width: 22%; transform: translateX(-50%) scale(0.68); transition: transform 0.65s cubic-bezier(0.34,1.45,0.64,1);" />
         <div class="fruit-tray">
           <button class="fruit-btn pulse-target" data-f="1">🍎</button>
@@ -944,11 +944,11 @@ export class PlayStage {
     slot.innerHTML = `
       <div class="shui-scene-box">
         <!-- Big Diplodocus on left for size contrast -->
-        <img class="stage-dino-actor" src="./assets/dinos/dino-diplodocus.webp" alt="大梁龙"
+        <img class="stage-dino-actor" src="./assets/dinos/dino-mamenchisaurus.webp" alt="马门溪龙"
           style="left: 12%; bottom: 14%; width: 34%;" />
 
-        <!-- Tiny hatched baby Triceratops (hidden until egg hatches) -->
-        <img id="xiao-baby" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="小恐龙"
+        <!-- Tiny hatched baby Beibeilong (hidden until egg hatches) -->
+        <img id="xiao-baby" class="stage-dino-actor" src="./assets/dinos/dino-beibeilong.webp" alt="中华贝贝龙"
           style="right: 22%; bottom: 17%; width: 15%; opacity: 0; transform: scale(0.2); transition: opacity 0.5s, transform 0.65s cubic-bezier(0.34,1.5,0.64,1);" />
 
         <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
@@ -1490,7 +1490,7 @@ export class PlayStage {
             <circle cx="520" cy="150" r="24" fill="none" stroke="#fff6b8" stroke-width="4" class="hint-ring" style="display:none"/>
           </g>
         </svg>
-        <img id="shang-dino" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="小三角龙"
+        <img id="shang-dino" class="stage-dino-actor" src="./assets/dinos/dino-sinosauropteryx.webp" alt="中华龙鸟"
           style="left: 11%; bottom: 21%; width: 20%; transition: left 0.6s cubic-bezier(0.34,1.35,0.64,1), bottom 0.6s cubic-bezier(0.34,1.35,0.64,1);" />
       </div>
     `;
@@ -1557,7 +1557,7 @@ export class PlayStage {
             <circle cx="430" cy="255" r="28" fill="none" stroke="#fff6b8" stroke-width="5" class="hint-ring"/>
           </g>
         </svg>
-        <img id="xia-dino" class="stage-dino-actor" src="./assets/dinos/dino-parasaurolophus.webp" alt="副栉龙"
+        <img id="xia-dino" class="stage-dino-actor" src="./assets/dinos/dino-shantungosaurus.webp" alt="巨型山东龙"
           style="left: 11%; bottom: 64%; width: 20%; transition: left 0.75s cubic-bezier(0.22,1,0.36,1), bottom 0.75s cubic-bezier(0.22,1,0.36,1), transform 0.5s ease;" />
       </div>
     `;
@@ -1836,9 +1836,9 @@ export class PlayStage {
             <circle cx="0" cy="0" r="36" fill="none" stroke="#ffae38" stroke-width="4" class="hint-ring"/>
           </g>
         </svg>
-        <img id="lai-dino-1" class="stage-dino-actor" src="./assets/dinos/dino-triceratops.webp" alt="三角龙"
+        <img id="lai-dino-1" class="stage-dino-actor" src="./assets/dinos/dino-guanlong.webp" alt="五彩冠龙"
           style="right: 3%; bottom: 26%; width: 15%; transform: scaleX(-1); transition: right 0.65s cubic-bezier(0.34,1.35,0.64,1), width 0.65s ease, bottom 0.65s ease;" />
-        <img id="lai-dino-2" class="stage-dino-actor" src="./assets/dinos/dino-stegosaurus.webp" alt="剑龙"
+        <img id="lai-dino-2" class="stage-dino-actor" src="./assets/dinos/dino-tuojiangosaurus.webp" alt="沱江龙"
           style="right: 12%; bottom: 34%; width: 13%; transform: scaleX(-1); transition: right 0.72s cubic-bezier(0.34,1.35,0.64,1), width 0.72s ease, bottom 0.72s ease;" />
       </div>
     `;

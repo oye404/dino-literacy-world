@@ -106,8 +106,8 @@ export function showEyeCareModal(
         >
           <span class="eyecare-dino-glow" aria-hidden="true"></span>
           <img
-            src="./assets/dinos/dino-triceratops.webp"
-            alt="休息中的小三角龙"
+            src="./assets/dinos/dino-mamenchisaurus.webp"
+            alt="休息中的马门溪龙"
             class="eyecare-dino-img"
             draggable="false"
           />

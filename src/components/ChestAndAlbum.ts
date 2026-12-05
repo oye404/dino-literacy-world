@@ -66,10 +66,10 @@ export function showChestRewardModal(
       </div>
       ${
         result.allCollected
-          ? `<div class="all-collected-banner pop-in">🎉 太棒了！你集齐了全部 ${DINO_CARDS.length} 只恐龙！</div>`
+          ? `<div class="all-collected-banner pop-in">🎉 太棒了！你集齐了全部 ${DINO_CARDS.length} 只中国恐龙！</div>`
           : ''
       }
-      <button class="big-next-btn pop-in" id="chest-claim-close">收入恐龙图鉴</button>
+      <button class="big-next-btn pop-in" id="chest-claim-close">收入中国恐龙图鉴</button>
     `;
 
     audio.playVoice(card.voiceId).then(() => {
@@ -108,7 +108,7 @@ export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
     <div class="album-dialog pop-in">
       <header class="album-header">
         <div class="album-title-group">
-          <span class="album-title">📖 恐龙图鉴</span>
+          <span class="album-title">📖 中国恐龙图鉴</span>
           <span class="album-counter">${collected.size} / ${totalCount}</span>
         </div>
         <button class="round-nav-btn small" id="album-close-btn" aria-label="关闭图鉴">✕</button>
@@ -120,7 +120,7 @@ export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
 
       ${
         allCollected
-          ? `<div class="all-collected-banner">🏆 恭喜你！恐龙岛的全部 ${totalCount} 只恐龙都集齐啦！</div>`
+          ? `<div class="all-collected-banner">🏆 恭喜你！全部 ${totalCount} 只中国恐龙都集齐啦！</div>`
           : ''
       }
 
@@ -179,6 +179,7 @@ export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
 
 function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
   const r = RARITY_CONFIG[card.rarity];
+  const { science } = card;
   const zoom = document.createElement('div');
   zoom.className = 'modal-backdrop zoom-backdrop';
   zoom.innerHTML = `
@@ -190,24 +191,74 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
       </div>
       <div class="revealed-dino-name">${card.name}</div>
       <div class="revealed-dino-fact">${card.fact}</div>
-      <button class="big-speaker-btn compact" id="zoom-voice-btn">🔊 听恐龙介绍</button>
+      <button class="big-speaker-btn compact" id="zoom-voice-btn" aria-expanded="false" aria-controls="dino-science-panel">🔊 听恐龙介绍</button>
+      <section class="dino-science-panel" id="dino-science-panel" hidden>
+        <div class="dino-science-header">
+          <span class="dino-science-title">🦕 中国恐龙科普小档案</span>
+          <span class="dino-science-speaking-dot" id="dino-science-badge" hidden>讲解中…</span>
+        </div>
+        <div class="dino-science-tags">
+          <span class="dino-science-tag">⏳ ${science.era}</span>
+          <span class="dino-science-tag">🍽️ ${science.diet}</span>
+          <span class="dino-science-tag">📏 ${science.size}</span>
+        </div>
+        <div class="dino-science-feature">✨ 拿手本领：${science.feature}</div>
+        <p class="dino-science-intro">${science.intro}</p>
+      </section>
     </div>
   `;
   parentOverlay.appendChild(zoom);
 
-  audio.playVoice(card.voiceId);
+  audio.stopVoice();
 
-  zoom.querySelector('#zoom-voice-btn')?.addEventListener('click', () => {
-    audio.playVoice(card.voiceId);
-  });
-  zoom.querySelector('#zoom-close-btn')?.addEventListener('click', () => {
+  const cardEl = zoom.querySelector('.zoom-card') as HTMLElement;
+  const voiceBtn = zoom.querySelector('#zoom-voice-btn') as HTMLButtonElement;
+  const sciencePanel = zoom.querySelector('#dino-science-panel') as HTMLElement;
+  const speakingBadge = zoom.querySelector('#dino-science-badge') as HTMLElement;
+
+  let closed = false;
+  let playSeq = 0;
+
+  const closeZoom = () => {
+    closed = true;
     audio.stopVoice();
     zoom.remove();
+  };
+
+  voiceBtn.addEventListener('click', () => {
+    const firstReveal = sciencePanel.hidden;
+    if (firstReveal) {
+      sciencePanel.hidden = false;
+      cardEl.classList.add('has-science');
+      voiceBtn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        sciencePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    const mySeq = ++playSeq;
+    const voiceEnabled = storage.getState().settings.voiceEnabled;
+    if (voiceEnabled) {
+      voiceBtn.classList.add('speaking');
+      voiceBtn.textContent = '🔊 正在科普讲解…';
+      speakingBadge.hidden = false;
+    } else {
+      voiceBtn.textContent = '🔊 再听恐龙科普';
+      speakingBadge.hidden = true;
+    }
+
+    audio.playVoice(science.voiceId).finally(() => {
+      if (closed || mySeq !== playSeq) return;
+      voiceBtn.classList.remove('speaking');
+      speakingBadge.hidden = true;
+      voiceBtn.textContent = '🔊 再听恐龙科普';
+    });
   });
+
+  zoom.querySelector('#zoom-close-btn')?.addEventListener('click', closeZoom);
   zoom.addEventListener('click', (e) => {
     if (e.target === zoom) {
-      audio.stopVoice();
-      zoom.remove();
+      closeZoom();
     }
   });
 }

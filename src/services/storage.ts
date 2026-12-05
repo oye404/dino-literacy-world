@@ -38,6 +38,8 @@ export interface SaveState {
   collectedDinos: string[];
   /** Regions where permanent landmark is built (all 5 chars learned) */
   builtLandmarks: Record<string, boolean>;
+  /** Progressive map route segments whose unlock reveal animation has already been shown */
+  seenUnlockedRoutes: string[];
   license: LicenseState;
   settings: {
     voiceEnabled: boolean;
@@ -49,6 +51,42 @@ export interface SaveState {
 }
 
 const STORAGE_KEY = 'dino_literacy_world_v1';
+
+/**
+ * Backward-compatible migration from legacy global dinosaur IDs to the 14 real Chinese dinosaur IDs
+ * so existing players never lose collected encyclopedia cards after upgrading.
+ */
+const LEGACY_DINO_ID_MAP: Record<string, string> = {
+  triceratops: 'huayangosaurus',
+  parasaurolophus: 'shantungosaurus',
+  stegosaurus: 'tuojiangosaurus',
+  pterosaur: 'microraptor',
+  trex: 'zhuchengtyrannus',
+  mosasaurus: 'guanling_ichthyosaur',
+  diplodocus: 'mamenchisaurus',
+  ankylosaurus: 'psittacosaurus',
+  brachiosaurus: 'lufengosaurus',
+  pachycephalosaurus: 'guanlong',
+  velociraptor: 'sinosauropteryx',
+  spinosaurus: 'yangchuanosaurus',
+  plesiosaurus: 'beibeilong',
+  frostdragon: 'yutyrannus',
+};
+
+const VALID_DINO_IDS = new Set(DINO_CARDS.map((d) => d.id));
+
+function migrateCollectedDinos(rawIds: unknown): string[] {
+  if (!Array.isArray(rawIds)) return [];
+  const migrated: string[] = [];
+  for (const entry of rawIds) {
+    if (typeof entry !== 'string') continue;
+    const mapped = LEGACY_DINO_ID_MAP[entry] ?? entry;
+    if (VALID_DINO_IDS.has(mapped) && !migrated.includes(mapped)) {
+      migrated.push(mapped);
+    }
+  }
+  return migrated;
+}
 
 function createDefaultCharProgress(): CharProgress {
   return {
@@ -70,6 +108,7 @@ function createDefaultState(): SaveState {
     claimedReviewChests: {},
     collectedDinos: [],
     builtLandmarks: {},
+    seenUnlockedRoutes: [],
     license: { unlocked: false },
     settings: {
       voiceEnabled: true,
@@ -106,10 +145,11 @@ class StorageService {
         chars: parsed.chars ?? {},
         claimedRegionChests: parsed.claimedRegionChests ?? {},
         claimedReviewChests: parsed.claimedReviewChests ?? {},
-        collectedDinos: Array.isArray(parsed.collectedDinos)
-          ? Array.from(new Set(parsed.collectedDinos))
-          : [],
+        collectedDinos: migrateCollectedDinos(parsed.collectedDinos),
         builtLandmarks: parsed.builtLandmarks ?? {},
+        seenUnlockedRoutes: Array.isArray(parsed.seenUnlockedRoutes)
+          ? Array.from(new Set(parsed.seenUnlockedRoutes.filter((r): r is string => typeof r === 'string')))
+          : [],
         license: {
           unlocked: Boolean(parsed.license?.unlocked),
           ...(parsed.license?.code ? { code: parsed.license.code } : {}),
@@ -262,6 +302,17 @@ class StorageService {
 
   canOpenRegionChest(regionId: RegionId): boolean {
     return this.isRegionComplete(regionId) && !this.isRegionChestClaimed(regionId);
+  }
+
+  hasSeenUnlockedRoute(routeKey: string): boolean {
+    return this.state.seenUnlockedRoutes.includes(routeKey);
+  }
+
+  markUnlockedRouteSeen(routeKey: string) {
+    if (!this.state.seenUnlockedRoutes.includes(routeKey)) {
+      this.state.seenUnlockedRoutes.push(routeKey);
+      this.save();
+    }
   }
 
   /**

@@ -133,7 +133,7 @@ export function showParentModal(
           </div>
           <div class="summary-stat">
             <div class="stat-num">${state.collectedDinos.length} / ${DINO_CARDS.length}</div>
-            <div class="stat-label">恐龙图鉴</div>
+            <div class="stat-label">中国恐龙图鉴</div>
           </div>
         </div>
 
@@ -149,7 +149,7 @@ export function showParentModal(
               ? `
             ${
               justActivatedNotice
-                ? '<div class="parent-license-banner">🎉 激活成功！全部 7 大区域（35 个中班高频字）与 14 只恐龙图鉴已永久解锁</div>'
+                ? '<div class="parent-license-banner">🎉 激活成功！全部 7 大中国恐龙区域（35 个中班高频字）与 14 只中国恐龙图鉴已永久解锁</div>'
                 : ''
             }
             <div class="parent-license-meta-row">
@@ -161,7 +161,7 @@ export function showParentModal(
             </div>
           `
               : `
-            <p class="parent-license-desc">前 2 大区域（青翠木桥谷、赤岩火山崖 · 10 字）永久免费；输入激活码即可离线永久解锁全部 7 大区域（35 字）与 14 只恐龙图鉴。</p>
+            <p class="parent-license-desc">前 2 大区域（四川自贡·木桥岛、云南禄丰·红岩岛 · 10 字）永久免费；输入激活码即可离线永久解锁全部 7 大中国恐龙区域（35 字）与 14 只中国恐龙图鉴。</p>
             <form class="parent-license-form" id="parent-license-form" novalidate>
               <input
                 type="text"
@@ -257,8 +257,8 @@ export function showParentModal(
           </div>
           <div class="parent-pwa-cache-row">
             <div class="pwa-cache-meta">
-              <span id="pwa-cache-status-text">已离线缓存 0 / 261 条语音</span>
-              <div class="pwa-cache-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="261" aria-valuenow="0" id="pwa-cache-progress-track">
+              <span id="pwa-cache-status-text">已离线缓存 0 / 276 条语音</span>
+              <div class="pwa-cache-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="276" aria-valuenow="0" id="pwa-cache-progress-track">
                 <div class="pwa-cache-progress-fill" id="pwa-cache-progress-fill"></div>
               </div>
             </div>
@@ -333,7 +333,7 @@ export function showParentModal(
 
     let isWarmingCache = false;
     let latestCached = 0;
-    let latestTotal = 261;
+    let latestTotal = 276;
     const isAlive = () => !closed && currentToken === dashboardToken;
 
     const updatePwaCacheUI = (
@@ -342,7 +342,7 @@ export function showParentModal(
       mode: 'idle' | 'loading' | 'done'
     ) => {
       if (!isAlive()) return;
-      const safeTotal = total > 0 ? total : 261;
+      const safeTotal = total > 0 ? total : 276;
       const safeCached = Math.max(0, Math.min(cached, safeTotal));
       latestCached = safeCached;
       latestTotal = safeTotal;

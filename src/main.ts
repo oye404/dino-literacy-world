@@ -83,7 +83,7 @@ class DinoLiteracyApp {
           <header class="map-hud">
             <div class="brand-pill">
               <span class="brand-emoji">🦕</span>
-              <span class="brand-title">恐龙世界识字岛</span>
+              <span class="brand-title">中国恐龙识字地图</span>
             </div>
 
             <div class="hud-actions">
@@ -140,6 +140,7 @@ class DinoLiteracyApp {
         this.modalLayer,
         () => {
           this.diorama?.syncLandmarks();
+          this.diorama?.syncRoutes(false);
           this.refreshMapUI();
           if (this.mode === 'region') {
             this.regionHub?.render(false);
@@ -172,13 +173,13 @@ class DinoLiteracyApp {
   private createLandmarkPins() {
     this.pinLayer.innerHTML = '';
     const icons: Record<string, string> = {
-      forest: '🌲',
-      volcano: '🌋',
+      forest: '🎋',
+      volcano: '🪨',
       bay: '🏖️',
       grassland: '🪁',
-      rainbow: '🌈',
-      tribe: '⛺',
-      starforest: '🌟',
+      rainbow: '🪶',
+      tribe: '🏔️',
+      starforest: '🥚',
     };
 
     for (const region of REGIONS) {
@@ -252,7 +253,21 @@ class DinoLiteracyApp {
         this.pinLayer.appendChild(toast);
         setTimeout(() => toast.remove(), 1100);
       },
+      onRouteUnlocked: (_fromId, toId) => {
+        this.highlightNextRegionPin(toId);
+      },
     });
+  }
+
+  private highlightNextRegionPin(regionId: RegionId) {
+    const pin = this.pinEls.get(regionId);
+    if (!pin) return;
+    pin.classList.remove('pin-route-highlight');
+    void pin.offsetWidth;
+    pin.classList.add('pin-route-highlight');
+    window.setTimeout(() => {
+      pin.classList.remove('pin-route-highlight');
+    }, 3800);
   }
 
   private handleSelectRegion(regionId: RegionId) {

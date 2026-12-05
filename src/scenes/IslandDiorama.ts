@@ -41,6 +41,90 @@ interface AmbientParticle {
   mesh?: THREE.Mesh;
 }
 
+interface RouteSegmentDef {
+  key: string;
+  fromId: RegionId;
+  toId: RegionId;
+  from: { u: number; v: number };
+  to: { u: number; v: number };
+  ctrl: { u: number; v: number };
+}
+
+interface RouteSegmentState {
+  def: RouteSegmentDef;
+  visible: boolean;
+  animating: boolean;
+  progress: number; // 0..1
+}
+
+const ROUTE_CANVAS_W = 1280;
+const ROUTE_CANVAS_H = 720;
+const ROUTE_REVEAL_DURATION = 1.4; // seconds
+
+const ROUTE_CTRL_POINTS: Record<string, { u: number; v: number }> = {
+  'forest->volcano': { u: 0.36, v: 0.66 },
+  'volcano->bay': { u: 0.62, v: 0.73 },
+  'bay->grassland': { u: 0.67, v: 0.36 },
+  'grassland->rainbow': { u: 0.68, v: 0.25 },
+  'rainbow->tribe': { u: 0.52, v: 0.16 },
+  'tribe->starforest': { u: 0.39, v: 0.65 },
+};
+
+function easeOutCubic(t: number): number {
+  const k = 1 - Math.max(0, Math.min(1, t));
+  return 1 - k * k * k;
+}
+
+function evalQuadBezier(
+  p0: { x: number; y: number },
+  pc: { x: number; y: number },
+  p1: { x: number; y: number },
+  t: number
+): { x: number; y: number; angle: number } {
+  const u = 1 - t;
+  const x = u * u * p0.x + 2 * u * t * pc.x + t * t * p1.x;
+  const y = u * u * p0.y + 2 * u * t * pc.y + t * t * p1.y;
+  const dx = 2 * u * (pc.x - p0.x) + 2 * t * (p1.x - pc.x);
+  const dy = 2 * u * (pc.y - p0.y) + 2 * t * (p1.y - pc.y);
+  return { x, y, angle: Math.atan2(dy, dx) };
+}
+
+function drawMiniDinoPaw(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, scale = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(scale, scale);
+
+  // Subtle golden halo behind pawprint
+  ctx.fillStyle = 'rgba(138, 76, 18, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(-2.5, 0, 5.2, 4.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Heel pad
+  ctx.fillStyle = 'rgba(255, 241, 184, 0.96)';
+  ctx.strokeStyle = 'rgba(154, 88, 22, 0.85)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.ellipse(-3, 0, 3.8, 3.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Three cute dinosaur toes pointing forward (+x)
+  const toes = [
+    { x: 3.4, y: -3.2, r: 1.75 },
+    { x: 5.0, y: 0, r: 1.95 },
+    { x: 3.4, y: 3.2, r: 1.75 },
+  ];
+  for (const toe of toes) {
+    ctx.beginPath();
+    ctx.arc(toe.x, toe.y, toe.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 const MAP_W = 16;
 const MAP_H = 9;
 
@@ -723,6 +807,39 @@ function drawStarTreeBuilt(ctx: CanvasRenderingContext2D) {
   drawFivePointStar(ctx, 90, 32, 16, 7.5);
   ctx.fill();
   ctx.stroke();
+
+  // Cozy speckled dinosaur egg nest tucked warmly at the tree roots (江西赣州·星光蛋巢树)
+  ctx.fillStyle = '#b47438';
+  ctx.strokeStyle = '#5c3416';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.ellipse(90, 184, 24, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  const eggs = [
+    { x: 81, y: 179, rot: -0.22 },
+    { x: 99, y: 179, rot: 0.22 },
+    { x: 90, y: 176, rot: 0 },
+  ];
+  for (const e of eggs) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.rot);
+    ctx.fillStyle = '#fff9ea';
+    ctx.strokeStyle = '#7b532c';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 6.2, 8.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#73bf94';
+    ctx.beginPath();
+    ctx.arc(-1.8, -1.6, 1.5, 0, Math.PI * 2);
+    ctx.arc(2.1, 1.8, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 /**
@@ -742,6 +859,11 @@ export class IslandDiorama {
   private fgGroup: THREE.Group | null = null;
   private landmarkMeshes: Record<string, { built: THREE.Group; unbuilt?: THREE.Group }> = {};
   private windmillBladesMesh: THREE.Mesh | null = null;
+  private routeCanvas: HTMLCanvasElement;
+  private routeCtx: CanvasRenderingContext2D;
+  private routeTexture: THREE.CanvasTexture | null = null;
+  private routeMesh: THREE.Mesh | null = null;
+  private routeDirty = true;
   private raycaster = new THREE.Raycaster();
   private pointer = new THREE.Vector2();
 
@@ -755,6 +877,7 @@ export class IslandDiorama {
   // Shared simulation state
   private actors: RoamingState[] = [];
   private particles: AmbientParticle[] = [];
+  private routes: RouteSegmentState[] = [];
   private parallaxTarget = { x: 0, y: 0 };
   private parallaxCurr = { x: 0, y: 0 };
 
@@ -764,6 +887,7 @@ export class IslandDiorama {
   private elapsed = 0;
   private onProjectLandmarks?: (positions: LandmarkScreenPos[]) => void;
   private onDinoTap?: (dinoName: string, screenX: number, screenY: number) => void;
+  private onRouteUnlocked?: (fromId: RegionId, toId: RegionId) => void;
   private resizeObserver: ResizeObserver;
 
   constructor(
@@ -771,15 +895,23 @@ export class IslandDiorama {
     callbacks: {
       onProjectLandmarks?: (positions: LandmarkScreenPos[]) => void;
       onDinoTap?: (dinoName: string, screenX: number, screenY: number) => void;
+      onRouteUnlocked?: (fromId: RegionId, toId: RegionId) => void;
     }
   ) {
     this.container = container;
     this.onProjectLandmarks = callbacks.onProjectLandmarks;
     this.onDinoTap = callbacks.onDinoTap;
+    this.onRouteUnlocked = callbacks.onRouteUnlocked;
     this.useWebGL = supportsWebGL();
+
+    this.routeCanvas = document.createElement('canvas');
+    this.routeCanvas.width = ROUTE_CANVAS_W;
+    this.routeCanvas.height = ROUTE_CANVAS_H;
+    this.routeCtx = this.routeCanvas.getContext('2d')!;
 
     this.initSharedParticles();
     this.initSharedActors();
+    this.initSharedRoutes();
 
     if (this.useWebGL) {
       try {
@@ -791,6 +923,8 @@ export class IslandDiorama {
     } else {
       this.initCanvas2DEngine();
     }
+
+    this.syncRoutes(true);
 
     this.handleResize();
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -808,58 +942,249 @@ export class IslandDiorama {
   }
 
   private initSharedParticles() {
-    for (let i = 0; i < 12; i++) {
+    // Gentle river shimmer along Sichuan's winding turquoise river
+    for (let i = 0; i < 10; i++) {
       this.particles.push({
         kind: 'waterfall',
         phase: Math.random(),
-        speed: 0.45 + Math.random() * 0.25,
-        baseU: 0.355 + (Math.random() - 0.5) * 0.032,
-        baseV: 0.23,
-        driftX: 0.015,
-        driftY: 0.145,
+        speed: 0.34 + Math.random() * 0.2,
+        baseU: 0.445 + (Math.random() - 0.5) * 0.03,
+        baseV: 0.48,
+        driftX: 0.032,
+        driftY: 0.14,
         color: '#e8fbff',
-        size: 0.24,
+        size: 0.2,
       });
     }
-    for (let i = 0; i < 8; i++) {
+    // Soft warm glow motes near Yunnan red-rock valley
+    for (let i = 0; i < 6; i++) {
       const isEmber = i % 2 === 0;
       this.particles.push({
         kind: 'volcano',
         phase: Math.random(),
-        speed: 0.22 + Math.random() * 0.16,
-        baseU: 0.708 + (Math.random() - 0.5) * 0.025,
-        baseV: 0.17,
-        driftX: (Math.random() - 0.3) * 0.04,
-        driftY: -0.11,
-        color: isEmber ? '#ffb85c' : '#ffe3c4',
-        size: isEmber ? 0.16 : 0.42,
+        speed: 0.2 + Math.random() * 0.14,
+        baseU: 0.44 + (Math.random() - 0.5) * 0.03,
+        baseV: 0.72,
+        driftX: (Math.random() - 0.3) * 0.03,
+        driftY: -0.07,
+        color: isEmber ? '#ffd07d' : '#ffe9cc',
+        size: isEmber ? 0.14 : 0.28,
       });
     }
+    // Calm gliding seabirds across northern & eastern skies
     for (let i = 0; i < 4; i++) {
       this.particles.push({
         kind: 'bird',
         phase: i * 0.25 + Math.random() * 0.1,
-        speed: 0.045 + Math.random() * 0.015,
-        baseU: 0.05,
-        baseV: 0.12 + i * 0.04,
-        driftX: 0.9,
-        driftY: 0.03,
+        speed: 0.042 + Math.random() * 0.014,
+        baseU: 0.06,
+        baseV: 0.10 + i * 0.04,
+        driftX: 0.88,
+        driftY: 0.025,
         color: '#ffffff',
-        size: 0.36,
+        size: 0.34,
       });
     }
+    // Subtle sparkles over East China Sea & Shandong coast
     for (let i = 0; i < 6; i++) {
       this.particles.push({
         kind: 'sparkle',
         phase: Math.random() * Math.PI * 2,
-        speed: 1.8 + Math.random() * 1.2,
-        baseU: 0.62 + Math.random() * 0.13,
-        baseV: 0.63 + Math.random() * 0.11,
+        speed: 1.6 + Math.random() * 1.1,
+        baseU: 0.76 + Math.random() * 0.14,
+        baseV: 0.46 + Math.random() * 0.18,
         driftX: 0,
         driftY: 0,
         color: '#ffffff',
-        size: 0.18,
+        size: 0.16,
       });
+    }
+  }
+
+  private initSharedRoutes() {
+    this.routes = [];
+    for (let i = 0; i < REGIONS.length - 1; i++) {
+      const fromRegion = REGIONS[i];
+      const toRegion = REGIONS[i + 1];
+      const key = `${fromRegion.id}->${toRegion.id}`;
+      const fallbackCtrl = {
+        u: (fromRegion.mapAnchor.u + toRegion.mapAnchor.u) / 2,
+        v: (fromRegion.mapAnchor.v + toRegion.mapAnchor.v) / 2 - 0.06,
+      };
+      this.routes.push({
+        def: {
+          key,
+          fromId: fromRegion.id,
+          toId: toRegion.id,
+          from: fromRegion.mapAnchor,
+          to: toRegion.mapAnchor,
+          ctrl: ROUTE_CTRL_POINTS[key] ?? fallbackCtrl,
+        },
+        visible: false,
+        animating: false,
+        progress: 0,
+      });
+    }
+  }
+
+  /**
+   * Syncs progressive exploration routes with region completion state.
+   * Segment i (REGIONS[i] -> REGIONS[i+1]) stays hidden until REGIONS[i] is complete.
+   * The first time a newly unlocked route is viewed on the map, it draws smoothly along
+   * its curved storybook trail, plays discovery chime + voiceover, and highlights the next pin.
+   */
+  public syncRoutes(allowRevealAnimation = true) {
+    const newlyUnlocked: Array<{ fromId: RegionId; toId: RegionId }> = [];
+
+    for (const seg of this.routes) {
+      const unlocked = storage.isRegionComplete(seg.def.fromId);
+      if (unlocked) {
+        const alreadySeen = storage.hasSeenUnlockedRoute(seg.def.key);
+        if (!alreadySeen && allowRevealAnimation) {
+          storage.markUnlockedRouteSeen(seg.def.key);
+          seg.visible = true;
+          seg.animating = true;
+          seg.progress = 0;
+          newlyUnlocked.push({ fromId: seg.def.fromId, toId: seg.def.toId });
+        } else {
+          seg.visible = true;
+          if (!seg.animating) {
+            seg.progress = 1;
+          }
+        }
+      } else {
+        seg.visible = false;
+        seg.animating = false;
+        seg.progress = 0;
+      }
+    }
+
+    this.routeDirty = true;
+
+    if (newlyUnlocked.length > 0) {
+      audio.sfxDiscovery();
+      void audio.playVoice('route_unlocked');
+      for (const item of newlyUnlocked) {
+        this.onRouteUnlocked?.(item.fromId, item.toId);
+      }
+    }
+  }
+
+  private redrawRouteCanvas(t: number) {
+    const hasVisible = this.routes.some((r) => r.visible);
+    if (!hasVisible && !this.routeDirty) return;
+
+    const ctx = this.routeCtx;
+    const W = ROUTE_CANVAS_W;
+    const H = ROUTE_CANVAS_H;
+    ctx.clearRect(0, 0, W, H);
+
+    if (!hasVisible) {
+      this.routeDirty = false;
+      if (this.routeTexture) this.routeTexture.needsUpdate = true;
+      return;
+    }
+
+    for (const seg of this.routes) {
+      if (!seg.visible || seg.progress <= 0.002) continue;
+
+      const drawnT = seg.animating ? easeOutCubic(seg.progress) : 1;
+      const p0 = { x: seg.def.from.u * W, y: seg.def.from.v * H };
+      const pc = { x: seg.def.ctrl.u * W, y: seg.def.ctrl.v * H };
+      const p1 = { x: seg.def.to.u * W, y: seg.def.to.v * H };
+
+      const steps = Math.max(8, Math.round(48 * drawnT));
+      const pts: Array<{ x: number; y: number }> = [];
+      for (let s = 0; s <= steps; s++) {
+        const u = (s / steps) * drawnT;
+        const pt = evalQuadBezier(p0, pc, p1, u);
+        pts.push({ x: pt.x, y: pt.y });
+      }
+
+      if (pts.length >= 2) {
+        const tracePath = () => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x, pts[i].y);
+          }
+        };
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Soft warm amber-brown shadow outline underneath dashed trail
+        ctx.setLineDash([12, 11]);
+        ctx.lineDashOffset = -t * 14;
+        ctx.strokeStyle = 'rgba(138, 82, 24, 0.38)';
+        ctx.lineWidth = 8.5;
+        tracePath();
+        ctx.stroke();
+
+        // Warm golden-cream storybook dashed trail
+        ctx.strokeStyle = 'rgba(255, 245, 204, 0.94)';
+        ctx.lineWidth = 4.6;
+        tracePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Subtle miniature dinosaur pawprints stepping along the curved route
+      const pawPositions = [0.24, 0.5, 0.76];
+      for (const pf of pawPositions) {
+        if (pf <= drawnT - 0.04) {
+          const pt = evalQuadBezier(p0, pc, p1, pf);
+          drawMiniDinoPaw(ctx, pt.x, pt.y, pt.angle, 0.95);
+        }
+      }
+
+      // Gentle flowing golden sparkle dots moving from Region i -> Region i+1
+      const flowCount = seg.animating ? 1 : 2;
+      for (let k = 0; k < flowCount; k++) {
+        const flowT = ((t * 0.24 + k * 0.5) % 1) * drawnT;
+        if (flowT < 0.06 || flowT > drawnT - 0.04) continue;
+        const pt = evalQuadBezier(p0, pc, p1, flowT);
+        const alpha = Math.sin((flowT / drawnT) * Math.PI) * 0.88;
+        const glow = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, 10);
+        glow.addColorStop(0, `rgba(255, 248, 185, ${alpha.toFixed(2)})`);
+        glow.addColorStop(0.5, `rgba(255, 206, 86, ${(alpha * 0.55).toFixed(2)})`);
+        glow.addColorStop(1, 'rgba(255, 206, 86, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 253, 232, ${alpha.toFixed(2)})`;
+        drawFourPointSparkle(ctx, pt.x, pt.y, 4.8);
+        ctx.fill();
+      }
+
+      // Glowing golden comet head while the newly-unlocked route is drawing itself
+      if (seg.animating && drawnT < 0.995) {
+        const tip = evalQuadBezier(p0, pc, p1, drawnT);
+        const halo = ctx.createRadialGradient(tip.x, tip.y, 2, tip.x, tip.y, 20);
+        halo.addColorStop(0, 'rgba(255, 252, 215, 0.98)');
+        halo.addColorStop(0.5, 'rgba(255, 208, 88, 0.65)');
+        halo.addColorStop(1, 'rgba(255, 208, 88, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(tip.x, tip.y, 20, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff9d6';
+        ctx.strokeStyle = '#d98a1c';
+        ctx.lineWidth = 1.6;
+        drawFourPointSparkle(ctx, tip.x, tip.y, 9.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    this.routeDirty = false;
+    if (this.routeTexture) {
+      this.routeTexture.needsUpdate = true;
     }
   }
 
@@ -883,7 +1208,7 @@ export class IslandDiorama {
   // ==================== THREE.JS WEBGL ENGINE ====================
   private initThreeEngine() {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#97dce0');
+    this.scene.background = new THREE.Color('#6ecad3');
 
     this.camera = new THREE.OrthographicCamera(-8, 8, 4.5, -4.5, -50, 50);
     this.camera.position.set(0, 0, 20);
@@ -900,12 +1225,12 @@ export class IslandDiorama {
     this.fgGroup = new THREE.Group();
     this.scene.add(this.fgGroup);
 
-    // Backdrop + island map
+    // Backdrop + China 2.5D paper-cut map
     const oceanTex = makeCanvasTexture(256, 256, (ctx) => {
       const g = ctx.createLinearGradient(0, 0, 0, 256);
-      g.addColorStop(0, '#9bdcd9');
-      g.addColorStop(0.5, '#86d1d4');
-      g.addColorStop(1, '#75c5cd');
+      g.addColorStop(0, '#89d9df');
+      g.addColorStop(0.5, '#62beca');
+      g.addColorStop(1, '#3a9ca9');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 256, 256);
     });
@@ -925,6 +1250,21 @@ export class IslandDiorama {
       new THREE.MeshBasicMaterial({ map: mapTex })
     );
     this.worldGroup.add(mapMesh);
+
+    // Progressive exploration route overlay plane (shared CanvasTexture for 100% WebGL/2D parity)
+    this.routeTexture = new THREE.CanvasTexture(this.routeCanvas);
+    this.routeTexture.colorSpace = THREE.SRGBColorSpace;
+    this.routeTexture.minFilter = THREE.LinearFilter;
+    this.routeMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(MAP_W, MAP_H),
+      new THREE.MeshBasicMaterial({
+        map: this.routeTexture,
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    this.routeMesh.position.z = 1.45;
+    this.worldGroup.add(this.routeMesh);
 
     // Permanent landmarks
     const addLandmark = (w: number, h: number, texW: number, texH: number, draw: (c: CanvasRenderingContext2D) => void, u: number, v: number, z: number) => {
@@ -1330,6 +1670,16 @@ export class IslandDiorama {
       }
     }
 
+    for (const seg of this.routes) {
+      if (seg.visible && seg.animating) {
+        seg.progress = Math.min(1, seg.progress + dt / ROUTE_REVEAL_DURATION);
+        if (seg.progress >= 1) {
+          seg.progress = 1;
+          seg.animating = false;
+        }
+      }
+    }
+
     for (const a of this.actors) {
       a.phase += dt * a.def.yBobFreq;
       if (a.hopBoost > 0) a.hopBoost = Math.max(0, a.hopBoost - dt * 2.4);
@@ -1370,6 +1720,8 @@ export class IslandDiorama {
     if (this.windmillBladesMesh) {
       this.windmillBladesMesh.rotation.z = -t * 0.85;
     }
+
+    this.redrawRouteCanvas(t);
 
     for (const p of this.particles) {
       if (!p.mesh) continue;
@@ -1455,11 +1807,11 @@ export class IslandDiorama {
     const h = this.container.clientHeight || window.innerHeight;
     const r = this.mapRect2d;
 
-    // Layer 0: Seamless turquoise ocean gradient matching island-map edges
+    // Layer 0: Seamless turquoise ocean gradient matching China map edges
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#9bdcd9');
-    grad.addColorStop(0.5, '#86d1d4');
-    grad.addColorStop(1, '#75c5cd');
+    grad.addColorStop(0, '#89d9df');
+    grad.addColorStop(0.5, '#62beca');
+    grad.addColorStop(1, '#3a9ca9');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
@@ -1469,10 +1821,14 @@ export class IslandDiorama {
     ctx.save();
     ctx.translate(pxOff, pyOff);
 
-    // Layer 1: Island 2.5D diorama map
+    // Layer 1: China 2.5D paper-cut diorama map
     if (this.mapImg?.complete && this.mapImg.naturalWidth > 0) {
       ctx.drawImage(this.mapImg, r.x, r.y, r.w, r.h);
     }
+
+    // Layer 1.5: Progressive curved exploration routes (100% parity with WebGL)
+    this.redrawRouteCanvas(t);
+    ctx.drawImage(this.routeCanvas, r.x, r.y, r.w, r.h);
 
     // Layer 2: Ambient particles (waterfall, volcano, ocean sparkles)
     for (const p of this.particles) {
@@ -1685,6 +2041,7 @@ export class IslandDiorama {
 
   public resume() {
     this.syncLandmarks();
+    this.syncRoutes(true);
     if (!this.paused) return;
     this.paused = false;
     this.lastTime = 0;

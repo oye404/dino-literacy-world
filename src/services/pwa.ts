@@ -8,7 +8,7 @@ export interface PwaStatus {
   totalVoices: number;
 }
 
-export const VOICE_CACHE_NAME = 'dino-voice-cache-v1';
+export const VOICE_CACHE_NAME = 'dino-voice-cache-v2';
 
 const VOICE_MANIFEST_URL = './audio/voice/manifest.json';
 const WARM_CACHE_BATCH_SIZE = 6;

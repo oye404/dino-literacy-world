@@ -14,15 +14,15 @@ export default defineConfig({
           injectRegister: null,
           manifestFilename: 'manifest.webmanifest',
           manifest: {
-            name: '恐龙世界识字游戏',
-            short_name: '恐龙识字岛',
-            description: '适合 3～6 岁儿童的 2.5D 立体绘本恐龙岛识字游戏',
+            name: '中国恐龙识字地图',
+            short_name: '中国恐龙岛',
+            description: '适合 3～6 岁儿童的 2.5D 纸雕中国恐龙识字地图游戏',
             start_url: './',
             scope: './',
             display: 'standalone',
             orientation: 'any',
-            background_color: '#97dce0',
-            theme_color: '#97dce0',
+            background_color: '#89d9df',
+            theme_color: '#89d9df',
             lang: 'zh-CN',
             icons: [
               {
@@ -56,7 +56,7 @@ export default defineConfig({
                 urlPattern: /audio\/voice\/.*\.mp3$/,
                 handler: 'CacheFirst',
                 options: {
-                  cacheName: 'dino-voice-cache-v1',
+                  cacheName: 'dino-voice-cache-v2',
                   rangeRequests: true,
                   cacheableResponse: {
                     statuses: [0, 200],

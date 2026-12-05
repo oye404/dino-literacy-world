@@ -35,7 +35,7 @@ export function showUnlockModal(host: HTMLElement, options: UnlockModalOptions =
 
   const titleText = options.regionName
     ? `「${options.regionName}」属于完整版区域`
-    : '解锁完整版恐龙识字岛';
+    : '解锁完整版中国恐龙识字地图';
 
   const perksHtml = `
     <div class="unlock-perks">
@@ -43,14 +43,14 @@ export function showUnlockModal(host: HTMLElement, options: UnlockModalOptions =
         <span class="unlock-perk-icon" aria-hidden="true">🎁</span>
         <div class="unlock-perk-copy">
           <strong>免费试玩区（永久免费）</strong>
-          <span>前 2 大区域（青翠木桥谷、赤岩火山崖 · 10 字），含宝箱抽卡与独立认字复习</span>
+          <span>前 2 大区域（四川自贡、云南禄丰 · 10 字），含宝箱抽卡与独立认字复习</span>
         </div>
       </div>
       <div class="unlock-perk-item is-full">
         <span class="unlock-perk-icon" aria-hidden="true">👑</span>
         <div class="unlock-perk-copy">
           <strong>完整版一次激活 · 永久解锁</strong>
-          <span>解锁全部 7 大区域（35 个中班高频字）与 14 只五档恐龙图鉴</span>
+          <span>解锁全部 7 大中国恐龙区域（35 个中班高频字）与 14 只中国恐龙图鉴</span>
         </div>
       </div>
     </div>
@@ -176,7 +176,7 @@ export function showUnlockModal(host: HTMLElement, options: UnlockModalOptions =
       <div class="unlock-dialog unlock-success-dialog pop-in" role="dialog" aria-modal="true" aria-label="完整版解锁成功">
         <div class="unlock-success-medal" aria-hidden="true">🎉</div>
         <h2 class="unlock-success-title">完整版已永久解锁！</h2>
-        <p class="unlock-success-desc">全部 7 大区域（35 个中班高频字）与 14 只五档恐龙图鉴已全部敞开，快来和恐龙一起探索吧！</p>
+        <p class="unlock-success-desc">全部 7 大中国恐龙区域（35 个中班高频字）与 14 只中国恐龙图鉴已全部敞开，快来开启中国恐龙探险吧！</p>
         <div class="unlock-success-code">👑 授权码：${maskLicenseCode(normalizedCode)}</div>
         <button type="button" class="license-activate-btn full-width" id="unlock-done-btn">
           🦕 开始探索完整版

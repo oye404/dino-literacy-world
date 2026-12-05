@@ -15,26 +15,26 @@ const STEPS: Array<{ key: LearnStep; label: string; icon: string }> = [
 ];
 
 const LOOK_COMPANION_DINOS: Record<string, string> = {
-  forest: './assets/dinos/dino-triceratops.webp',
-  volcano: './assets/dinos/dino-trex.webp',
-  bay: './assets/dinos/dino-mosasaurus.webp',
-  grassland: './assets/dinos/dino-brachiosaurus.webp',
-  rainbow: './assets/dinos/dino-parasaurolophus.webp',
-  tribe: './assets/dinos/dino-velociraptor.webp',
-  starforest: './assets/dinos/dino-frostdragon.webp',
+  forest: './assets/dinos/dino-huayangosaurus.webp',
+  volcano: './assets/dinos/dino-lufengosaurus.webp',
+  bay: './assets/dinos/dino-shantungosaurus.webp',
+  grassland: './assets/dinos/dino-psittacosaurus.webp',
+  rainbow: './assets/dinos/dino-microraptor.webp',
+  tribe: './assets/dinos/dino-guanlong.webp',
+  starforest: './assets/dinos/dino-beibeilong.webp',
 };
 
 const FIND_COMPANION_DINOS: Record<string, string> = {
-  forest: './assets/dinos/dino-diplodocus.webp',
-  volcano: './assets/dinos/dino-stegosaurus.webp',
-  bay: './assets/dinos/dino-mosasaurus.webp',
-  grassland: './assets/dinos/dino-brachiosaurus.webp',
-  rainbow: './assets/dinos/dino-parasaurolophus.webp',
-  tribe: './assets/dinos/dino-velociraptor.webp',
-  starforest: './assets/dinos/dino-frostdragon.webp',
+  forest: './assets/dinos/dino-mamenchisaurus.webp',
+  volcano: './assets/dinos/dino-tuojiangosaurus.webp',
+  bay: './assets/dinos/dino-guanling_ichthyosaur.webp',
+  grassland: './assets/dinos/dino-psittacosaurus.webp',
+  rainbow: './assets/dinos/dino-sinosauropteryx.webp',
+  tribe: './assets/dinos/dino-guanlong.webp',
+  starforest: './assets/dinos/dino-beibeilong.webp',
 };
 
-const DEFAULT_COMPANION_DINO = './assets/dinos/dino-triceratops.webp';
+const DEFAULT_COMPANION_DINO = './assets/dinos/dino-mamenchisaurus.webp';
 
 function getLookCompanionDino(regionId: string): string {
   return LOOK_COMPANION_DINOS[regionId] ?? DEFAULT_COMPANION_DINO;
@@ -314,7 +314,7 @@ export class LearnFlow {
             <!-- Fitting plank (slides down into place on correct answer) -->
             <rect x="215" y="20" width="170" height="26" rx="6" fill="#d9944e" stroke="#663d18" stroke-width="4" opacity="0" id="bridge-plank" style="transition: transform 0.7s cubic-bezier(0.34,1.35,0.64,1), opacity 0.4s"/>
           </svg>
-          <img id="story-dino" class="story-dino-img" src="./assets/dinos/dino-triceratops.webp" alt="小恐龙"
+          <img id="story-dino" class="story-dino-img" src="./assets/dinos/dino-huayangosaurus.webp" alt="太白华阳龙"
             style="left: 10%; bottom: 26%;" />
         </div>
       `;
