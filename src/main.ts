@@ -1,6 +1,7 @@
 import './style.css';
 import './styles/eyeCare.css';
 import './styles/pwa.css';
+import './styles/license.css';
 import { DINO_CARDS, REGIONS, type RegionId } from './data/gameData';
 import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
@@ -8,8 +9,10 @@ import { LearnFlow } from './components/LearnFlow';
 import { showChestRewardModal, showDinoAlbumModal } from './components/ChestAndAlbum';
 import { showEyeCareModal } from './components/EyeCareModal';
 import { showParentModal } from './components/ParentModal';
+import { showUnlockModal } from './components/UnlockModal';
 import { audio } from './services/audio';
 import { eyeCare } from './services/eyeCare';
+import { isFreeRegion, isRegionPaywalled } from './services/license';
 import { initPwa } from './services/pwa';
 import { storage } from './services/storage';
 
@@ -32,6 +35,7 @@ class DinoLiteracyApp {
   private hasWelcomed = false;
   private isEyeCareOpen = false;
   private isParentModalOpen = false;
+  private isUnlockModalOpen = false;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -58,7 +62,7 @@ class DinoLiteracyApp {
       onResume: () => {
         this.isEyeCareOpen = false;
         eyeCare.reset();
-        if (!this.isParentModalOpen) {
+        if (!this.isParentModalOpen && !this.isUnlockModalOpen) {
           eyeCare.setPaused(false);
         }
         if (this.mode === 'map') {
@@ -127,7 +131,7 @@ class DinoLiteracyApp {
     });
 
     this.root.querySelector('#hud-parent-btn')?.addEventListener('click', () => {
-      if (this.isParentModalOpen || this.isEyeCareOpen) return;
+      if (this.isParentModalOpen || this.isEyeCareOpen || this.isUnlockModalOpen) return;
       audio.unlock();
       audio.sfxPop(0.95);
       this.isParentModalOpen = true;
@@ -143,7 +147,7 @@ class DinoLiteracyApp {
         },
         () => {
           this.isParentModalOpen = false;
-          if (!this.isEyeCareOpen) {
+          if (!this.isEyeCareOpen && !this.isUnlockModalOpen) {
             eyeCare.setPaused(false);
           }
         }
@@ -203,19 +207,23 @@ class DinoLiteracyApp {
     for (const region of REGIONS) {
       const btn = this.pinEls.get(region.id);
       if (!btn) continue;
+      const paywalled = isRegionPaywalled(region.id);
       const unlocked = storage.isRegionUnlocked(region.id);
       const learned = storage.getRegionLearnedCount(region.id);
       const chestReady = storage.canOpenRegionChest(region.id);
       const complete = storage.isRegionComplete(region.id);
 
       btn.classList.toggle('is-locked', !unlocked);
+      btn.classList.toggle('is-paywalled', paywalled);
       btn.classList.toggle('has-chest', chestReady);
       btn.classList.toggle('is-complete', complete);
 
       const meta = btn.querySelector('.pin-meta') as HTMLElement;
       const totalChars = region.chars.length;
-      if (!unlocked) {
-        meta.textContent = '🔒 待解锁';
+      if (paywalled) {
+        meta.textContent = '👑 完整版解锁';
+      } else if (!unlocked) {
+        meta.textContent = isFreeRegion(region.id) ? '🔒 免费·通关上关解锁' : '🔒 通关上关解锁';
       } else if (complete) {
         meta.textContent = `⭐ ${totalChars}/${totalChars} · ${region.landmarkBuiltLabel}`;
       } else {
@@ -249,6 +257,27 @@ class DinoLiteracyApp {
 
   private handleSelectRegion(regionId: RegionId) {
     audio.unlock();
+    if (isRegionPaywalled(regionId)) {
+      if (this.isUnlockModalOpen || this.isParentModalOpen || this.isEyeCareOpen) return;
+      audio.sfxPop(1.05);
+      const regionName = REGIONS.find((r) => r.id === regionId)?.name;
+      this.isUnlockModalOpen = true;
+      eyeCare.setPaused(true);
+      showUnlockModal(this.modalLayer, {
+        regionName,
+        onUnlocked: () => {
+          this.refreshMapUI();
+        },
+        onClose: () => {
+          this.isUnlockModalOpen = false;
+          if (!this.isParentModalOpen && !this.isEyeCareOpen) {
+            eyeCare.setPaused(false);
+          }
+        },
+      });
+      return;
+    }
+
     if (!storage.isRegionUnlocked(regionId)) {
       audio.sfxGentleNudge();
       audio.playVoice('map_locked');

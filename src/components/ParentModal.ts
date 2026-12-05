@@ -1,6 +1,7 @@
 import { CHARACTERS, DINO_CARDS, REGIONS } from '../data/gameData';
 import { audio } from '../services/audio';
 import { eyeCare } from '../services/eyeCare';
+import { maskLicenseCode, redeemLicenseCode } from '../services/license';
 import { getPwaStatus, isStandaloneMode, warmCacheAllVoices } from '../services/pwa';
 import { storage, type EyeCareInterval } from '../services/storage';
 
@@ -16,6 +17,16 @@ function formatElapsedPlaytime(totalSeconds: number): string {
   const mins = Math.floor(safe / 60);
   const secs = safe % 60;
   return `本次已玩：${mins} 分 ${secs} 秒`;
+}
+
+function formatUnlockedDate(timestamp?: number): string {
+  if (!timestamp) return '已激活';
+  const d = new Date(timestamp);
+  if (Number.isNaN(d.getTime())) return '已激活';
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 /**
@@ -36,6 +47,7 @@ export function showParentModal(
   let closed = false;
   let dashboardToken = 0;
   let unsubscribeEyeCare: (() => void) | null = null;
+  let justActivatedNotice = false;
 
   const closeModal = (notifyChanged: boolean) => {
     if (closed) return;
@@ -96,6 +108,8 @@ export function showParentModal(
     const indepCount = allChars.filter((c) => storage.getCharProgress(c).independent).length;
     const currentEyeCareMinutes = state.settings.eyeCareMinutes;
     const initialStandalone = isStandaloneMode();
+    const license = storage.getLicense();
+    const isLicensed = storage.isLicenseUnlocked();
 
     overlay.innerHTML = `
       <div class="parent-dialog pop-in">
@@ -121,6 +135,50 @@ export function showParentModal(
             <div class="stat-num">${state.collectedDinos.length} / ${DINO_CARDS.length}</div>
             <div class="stat-label">恐龙图鉴</div>
           </div>
+        </div>
+
+        <div class="parent-license-box ${isLicensed ? 'is-unlocked' : 'is-trial'}" id="parent-license-box">
+          <div class="parent-license-header">
+            <h3 class="parent-license-title">👑 完整版授权（激活码）</h3>
+            <span class="license-status-badge ${isLicensed ? 'is-unlocked' : 'is-trial'}" id="parent-license-badge">
+              ${isLicensed ? '👑 当前：完整版已永久解锁' : '🎁 当前：免费试玩版（第 1、2 区域免费）'}
+            </span>
+          </div>
+          ${
+            isLicensed
+              ? `
+            ${
+              justActivatedNotice
+                ? '<div class="parent-license-banner">🎉 激活成功！全部 7 大区域（35 个中班高频字）与 14 只恐龙图鉴已永久解锁</div>'
+                : ''
+            }
+            <div class="parent-license-meta-row">
+              <div class="parent-license-meta">
+                <span>授权码：<strong class="parent-license-code-text">${maskLicenseCode(license.code)}</strong></span>
+                <span>激活日期：<strong>${formatUnlockedDate(license.unlockedAt)}</strong></span>
+              </div>
+              <button type="button" class="license-reset-trial-btn" id="parent-license-clear-btn">切回试玩版（仅测试用）</button>
+            </div>
+          `
+              : `
+            <p class="parent-license-desc">前 2 大区域（青翠木桥谷、赤岩火山崖 · 10 字）永久免费；输入激活码即可离线永久解锁全部 7 大区域（35 字）与 14 只恐龙图鉴。</p>
+            <form class="parent-license-form" id="parent-license-form" novalidate>
+              <input
+                type="text"
+                id="parent-license-input"
+                class="license-code-input"
+                placeholder="DINO-XXXX-XXXX-XXXX"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                maxlength="24"
+              />
+              <button type="submit" class="license-activate-btn" id="parent-license-btn">✨ 激活完整版</button>
+            </form>
+            <div class="license-feedback" id="parent-license-feedback" role="status" aria-live="polite"></div>
+          `
+          }
         </div>
 
         <div class="parent-mastery-list">
@@ -220,7 +278,7 @@ export function showParentModal(
           </label>
           <label class="toggle-item">
             <input type="checkbox" id="opt-unlock-all" ${state.settings.unlockAllRegions ? 'checked' : ''} />
-            <span>自由探索模式（解锁全部区域）</span>
+            <span>${isLicensed ? '自由探索模式（解锁全部 7 个区域）' : '自由探索模式（免费区自由跳转）'}</span>
           </label>
         </div>
 
@@ -357,6 +415,47 @@ export function showParentModal(
         });
     });
 
+    const licenseForm = overlay.querySelector('#parent-license-form') as HTMLFormElement | null;
+    const licenseInput = overlay.querySelector('#parent-license-input') as HTMLInputElement | null;
+    const licenseFeedback = overlay.querySelector('#parent-license-feedback') as HTMLElement | null;
+
+    licenseInput?.addEventListener('input', () => {
+      if (licenseFeedback && licenseFeedback.textContent) {
+        licenseFeedback.textContent = '';
+        licenseFeedback.className = 'license-feedback';
+      }
+    });
+
+    licenseForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!licenseInput || !licenseFeedback) return;
+      const res = redeemLicenseCode(licenseInput.value);
+      if (!res.ok) {
+        audio.sfxGentleNudge();
+        licenseFeedback.textContent = res.reason ?? '激活码无效，请核对后重试';
+        licenseFeedback.className = 'license-feedback is-error';
+        licenseInput.classList.remove('plaque-wobble');
+        void licenseInput.offsetWidth;
+        licenseInput.classList.add('plaque-wobble');
+        licenseInput.focus();
+        return;
+      }
+      audio.sfxChestOpen();
+      justActivatedNotice = true;
+      renderDashboard();
+      onChanged();
+    });
+
+    overlay.querySelector('#parent-license-clear-btn')?.addEventListener('click', () => {
+      if (window.confirm('确定要切回免费试玩版吗？（仅用于测试，可随时重新输入激活码恢复完整版）')) {
+        audio.sfxPop(0.9);
+        justActivatedNotice = false;
+        storage.clearLicense();
+        renderDashboard();
+        onChanged();
+      }
+    });
+
     overlay.querySelector('#parent-close-btn')?.addEventListener('click', () => {
       closeModal(true);
     });
@@ -379,7 +478,9 @@ export function showParentModal(
     });
 
     overlay.querySelector('#parent-reset-btn')?.addEventListener('click', () => {
-      if (window.confirm('确定要清空所有识字记录和已收集的恐龙图鉴吗？')) {
+      if (
+        window.confirm('确定要清空所有识字记录和已收集的恐龙图鉴吗？（已解锁的完整版授权会保留）')
+      ) {
         storage.resetAll();
         renderDashboard();
         onChanged();

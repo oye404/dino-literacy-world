@@ -65,6 +65,9 @@ export type RegionId =
   | 'tribe'
   | 'starforest';
 
+/** Regions 1 & 2 are permanently free to play (10 characters + chests + reviews). */
+export const FREE_REGION_IDS: ReadonlyArray<RegionId> = ['forest', 'volcano'];
+
 export interface RegionDef {
   id: RegionId;
   name: string;

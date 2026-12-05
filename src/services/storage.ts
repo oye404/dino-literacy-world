@@ -1,4 +1,4 @@
-import { DINO_CARDS, REGIONS, type DinoCardDef, type RegionId } from '../data/gameData';
+import { DINO_CARDS, FREE_REGION_IDS, REGIONS, type DinoCardDef, type RegionId } from '../data/gameData';
 
 export type MasteryLevel = 'unseen' | 'seen' | 'guided' | 'independent';
 export type EyeCareInterval = 0 | 10 | 12 | 15;
@@ -21,6 +21,12 @@ export interface CharProgress {
   lastPracticedAt: number;
 }
 
+export interface LicenseState {
+  unlocked: boolean;
+  code?: string;
+  unlockedAt?: number;
+}
+
 export interface SaveState {
   version: number;
   chars: Record<string, CharProgress>;
@@ -32,6 +38,7 @@ export interface SaveState {
   collectedDinos: string[];
   /** Regions where permanent landmark is built (all 5 chars learned) */
   builtLandmarks: Record<string, boolean>;
+  license: LicenseState;
   settings: {
     voiceEnabled: boolean;
     sfxEnabled: boolean;
@@ -63,6 +70,7 @@ function createDefaultState(): SaveState {
     claimedReviewChests: {},
     collectedDinos: [],
     builtLandmarks: {},
+    license: { unlocked: false },
     settings: {
       voiceEnabled: true,
       sfxEnabled: true,
@@ -102,6 +110,13 @@ class StorageService {
           ? Array.from(new Set(parsed.collectedDinos))
           : [],
         builtLandmarks: parsed.builtLandmarks ?? {},
+        license: {
+          unlocked: Boolean(parsed.license?.unlocked),
+          ...(parsed.license?.code ? { code: parsed.license.code } : {}),
+          ...(typeof parsed.license?.unlockedAt === 'number'
+            ? { unlockedAt: parsed.license.unlockedAt }
+            : {}),
+        },
         settings: {
           ...def.settings,
           ...(parsed.settings ?? {}),
@@ -192,7 +207,32 @@ class StorageService {
     }
   }
 
+  isLicenseUnlocked(): boolean {
+    return Boolean(this.state.license?.unlocked);
+  }
+
+  getLicense(): LicenseState {
+    return this.state.license ?? { unlocked: false };
+  }
+
+  setLicenseUnlocked(code: string) {
+    this.state.license = {
+      unlocked: true,
+      code,
+      unlockedAt: Date.now(),
+    };
+    this.save();
+  }
+
+  clearLicense() {
+    this.state.license = { unlocked: false };
+    this.save();
+  }
+
   isRegionUnlocked(regionId: RegionId): boolean {
+    if (!FREE_REGION_IDS.includes(regionId) && !this.isLicenseUnlocked()) {
+      return false;
+    }
     if (this.state.settings.unlockAllRegions) return true;
     const idx = REGIONS.findIndex((r) => r.id === regionId);
     if (idx <= 0) return true;
@@ -284,8 +324,14 @@ class StorageService {
     this.save();
   }
 
-  resetAll() {
-    this.state = createDefaultState();
+  resetAll(preserveLicense = true) {
+    const prevLicense: LicenseState = preserveLicense
+      ? { ...this.getLicense() }
+      : { unlocked: false };
+    this.state = {
+      ...createDefaultState(),
+      license: prevLicense,
+    };
     this.save();
   }
 }

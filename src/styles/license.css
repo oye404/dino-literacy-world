@@ -1,0 +1,486 @@
+/* ==================== MAP PIN PAYWALL & PROGRESSION STYLING ==================== */
+.landmark-pin.is-locked .pin-meta {
+  max-width: none;
+}
+
+.landmark-pin.is-paywalled {
+  opacity: 0.95;
+  filter: none;
+  border-color: #f4cc6c;
+  background: linear-gradient(180deg, #fffef6 0%, #fff0c7 100%);
+  box-shadow:
+    0 4px 0 #c98f24,
+    0 10px 22px rgba(96, 62, 10, 0.24);
+}
+
+.landmark-pin.is-paywalled::after {
+  border-top-color: #fff0c7;
+}
+
+.landmark-pin.is-paywalled .pin-icon {
+  filter: saturate(0.92);
+  box-shadow: inset 0 -2.5px 0 rgba(0, 0, 0, 0.16), 0 0 0 2px rgba(244, 204, 108, 0.55);
+}
+
+.landmark-pin.is-paywalled .pin-meta {
+  color: #a96306;
+  font-weight: 800;
+  max-width: none;
+}
+
+.landmark-pin.is-paywalled:hover {
+  filter: brightness(1.03);
+}
+
+/* ==================== UNLOCK STORYBOOK MODAL ==================== */
+.unlock-dialog {
+  width: 100%;
+  max-width: 500px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #fffef9 0%, #fff8ea 100%);
+  border: 5px solid #f0cf86;
+  box-shadow:
+    0 8px 0 rgba(180, 126, 36, 0.24),
+    0 22px 48px rgba(48, 32, 12, 0.28);
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@supports (height: 100dvh) {
+  .unlock-dialog {
+    max-height: min(
+      88dvh,
+      calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+.unlock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.unlock-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.unlock-crown-badge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffe28a 0%, #f5b93d 100%);
+  border: 2.5px solid #fffdf5;
+  box-shadow: 0 3px 0 #c58415;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+
+.unlock-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #4a3016;
+  line-height: 1.25;
+}
+
+.unlock-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.unlock-perk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 2px solid #eed9ae;
+  background: #fffdf7;
+}
+
+.unlock-perk-item.is-free {
+  background: #f3fbf4;
+  border-color: #bfe2c7;
+}
+
+.unlock-perk-item.is-full {
+  background: #fff8e2;
+  border-color: #f1ce7a;
+}
+
+.unlock-perk-icon {
+  font-size: 22px;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.unlock-perk-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.unlock-perk-copy strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #452e18;
+}
+
+.unlock-perk-copy span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #745638;
+  line-height: 1.45;
+}
+
+.unlock-gate-card {
+  padding: 14px 16px 16px;
+  border-radius: 20px;
+  background: #fffdf8;
+  border: 2px dashed #e6c98e;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unlock-gate-desc {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6e4f2f;
+}
+
+.unlock-math-q {
+  padding: 6px 0 8px;
+}
+
+/* ==================== SHARED LICENSE INPUT & BUTTONS ==================== */
+.unlock-redeem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.license-input-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #5b3e1f;
+}
+
+.license-code-input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 2.5px solid #e7c57c;
+  background: #fffefb;
+  color: #3d2610;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  outline: none;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.license-code-input::placeholder {
+  color: #bfa684;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+.license-code-input:focus {
+  border-color: #e49b22;
+  box-shadow: 0 0 0 4px rgba(244, 189, 68, 0.26);
+}
+
+.license-activate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 3px solid #fffdf5;
+  background: linear-gradient(180deg, #ffbe44 0%, #e68e1e 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 5px 0 #b5650c, 0 10px 22px rgba(176, 102, 12, 0.28);
+  transition: transform 0.14s ease, filter 0.16s ease;
+}
+
+.license-activate-btn.full-width {
+  width: 100%;
+  padding: 14px 24px;
+  font-size: 17px;
+}
+
+.license-activate-btn:hover {
+  filter: brightness(1.04);
+}
+
+.license-activate-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b5650c, 0 6px 14px rgba(176, 102, 12, 0.22);
+}
+
+.license-feedback {
+  min-height: 20px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.license-feedback:empty {
+  display: none;
+}
+
+.license-feedback.is-error {
+  color: #c24234;
+}
+
+.license-feedback.is-success {
+  color: #2b7d45;
+}
+
+.unlock-offline-hint {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8c6e4d;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* ==================== UNLOCK CELEBRATION VIEW ==================== */
+.unlock-success-dialog {
+  text-align: center;
+  align-items: center;
+  padding: 28px 26px;
+}
+
+.unlock-success-medal {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff9d6 0%, #ffd66b 75%, #f0aa2c 100%);
+  border: 4px solid #fffdf5;
+  box-shadow: 0 8px 24px rgba(214, 142, 22, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+}
+
+.unlock-success-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #462c11;
+}
+
+.unlock-success-desc {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6d4f30;
+  line-height: 1.55;
+}
+
+.unlock-success-code {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff6d9;
+  border: 2px solid #efd081;
+  color: #8e5609;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ==================== PARENT MODAL: LICENSE CARD ==================== */
+.parent-license-box {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff2d6 100%);
+  border: 2px solid #efd08a;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.parent-license-box.is-unlocked {
+  background: linear-gradient(180deg, #f4fbf5 0%, #e8f7ec 100%);
+  border-color: #a4d9b2;
+}
+
+.parent-license-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.parent-license-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #5a3a14;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.parent-license-box.is-unlocked .parent-license-title {
+  color: #2c5e3b;
+}
+
+.license-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.license-status-badge.is-trial {
+  background: #fffdf5;
+  border: 1.5px solid #e7c272;
+  color: #965b0c;
+}
+
+.license-status-badge.is-unlocked {
+  background: #e1f6e7;
+  border: 1.5px solid #8ecf9f;
+  color: #246f3b;
+}
+
+.parent-license-desc {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #705232;
+  line-height: 1.5;
+}
+
+.parent-license-form {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.parent-license-form .license-code-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 14px;
+  font-size: 15.5px;
+}
+
+.parent-license-form .license-activate-btn {
+  padding: 10px 18px;
+  font-size: 14.5px;
+  box-shadow: 0 3px 0 #b5650c, 0 6px 14px rgba(176, 102, 12, 0.22);
+}
+
+.parent-license-banner {
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #e3f7e8;
+  border: 1.5px solid #96d4a6;
+  color: #256e3b;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.parent-license-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.parent-license-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #365e43;
+}
+
+.parent-license-code-text {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+.license-reset-trial-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #c5d9cb;
+  background: rgba(255, 254, 249, 0.85);
+  color: #627d6a;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.license-reset-trial-btn:hover {
+  background: #fffdf7;
+  color: #3d5845;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 780px) {
+  .unlock-dialog {
+    padding: 18px 16px 20px;
+    border-radius: 24px;
+  }
+
+  .unlock-header h2 {
+    font-size: 17px;
+  }
+
+  .license-code-input {
+    font-size: 15.5px;
+    padding: 11px 12px;
+  }
+
+  .parent-license-box {
+    padding: 14px;
+  }
+
+  .parent-license-form {
+    flex-direction: column;
+  }
+
+  .parent-license-form .license-activate-btn {
+    width: 100%;
+  }
+}
