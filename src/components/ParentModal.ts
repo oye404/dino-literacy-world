@@ -1,6 +1,7 @@
 import { CHARACTERS, DINO_CARDS, REGIONS } from '../data/gameData';
 import { audio } from '../services/audio';
 import { eyeCare } from '../services/eyeCare';
+import { getPwaStatus, isStandaloneMode, warmCacheAllVoices } from '../services/pwa';
 import { storage, type EyeCareInterval } from '../services/storage';
 
 const EYECARE_OPTIONS: ReadonlyArray<{ value: EyeCareInterval; label: string }> = [
@@ -33,11 +34,13 @@ export function showParentModal(
   overlay.className = 'modal-backdrop';
 
   let closed = false;
+  let dashboardToken = 0;
   let unsubscribeEyeCare: (() => void) | null = null;
 
   const closeModal = (notifyChanged: boolean) => {
     if (closed) return;
     closed = true;
+    dashboardToken += 1;
     unsubscribeEyeCare?.();
     unsubscribeEyeCare = null;
     overlay.remove();
@@ -81,6 +84,8 @@ export function showParentModal(
   };
 
   const renderDashboard = () => {
+    dashboardToken += 1;
+    const currentToken = dashboardToken;
     unsubscribeEyeCare?.();
     unsubscribeEyeCare = null;
 
@@ -90,6 +95,7 @@ export function showParentModal(
     const guidedCount = allChars.filter((c) => storage.getCharProgress(c).guided).length;
     const indepCount = allChars.filter((c) => storage.getCharProgress(c).independent).length;
     const currentEyeCareMinutes = state.settings.eyeCareMinutes;
+    const initialStandalone = isStandaloneMode();
 
     overlay.innerHTML = `
       <div class="parent-dialog pop-in">
@@ -177,6 +183,28 @@ export function showParentModal(
           </div>
         </div>
 
+        <div class="parent-pwa-box" id="parent-pwa-box">
+          <div class="parent-pwa-header">
+            <h3 class="parent-pwa-title">📱 iPad 全屏与离线缓存</h3>
+            <span
+              class="pwa-status-badge ${initialStandalone ? 'is-standalone' : 'is-browser'}"
+              id="pwa-display-badge"
+            >${initialStandalone ? '✅ 全屏 App 模式' : '🌐 浏览器模式'}</span>
+          </div>
+          <div class="parent-pwa-guide">
+            <p>iPad Safari 点顶部<strong>「分享」</strong>图标 <span class="pwa-guide-arrow">→</span> 选<strong>「添加到主屏幕」</strong>，即可全屏像原生 App 一样秒开</p>
+          </div>
+          <div class="parent-pwa-cache-row">
+            <div class="pwa-cache-meta">
+              <span id="pwa-cache-status-text">已离线缓存 0 / 261 条语音</span>
+              <div class="pwa-cache-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="261" aria-valuenow="0" id="pwa-cache-progress-track">
+                <div class="pwa-cache-progress-fill" id="pwa-cache-progress-fill"></div>
+              </div>
+            </div>
+            <button type="button" class="pwa-cache-btn" id="pwa-cache-btn">📥 一键缓存全部语音（支持完全离线玩）</button>
+          </div>
+        </div>
+
         <div class="parent-settings-bar">
           <label class="toggle-item">
             <input type="checkbox" id="opt-voice" ${state.settings.voiceEnabled ? 'checked' : ''} />
@@ -234,6 +262,99 @@ export function showParentModal(
       audio.sfxPop(1.05);
       closeModal(true);
       eyeCare.triggerNow();
+    });
+
+    const pwaBadgeEl = overlay.querySelector('#pwa-display-badge') as HTMLElement | null;
+    const pwaCacheTextEl = overlay.querySelector('#pwa-cache-status-text') as HTMLElement | null;
+    const pwaProgressTrackEl = overlay.querySelector('#pwa-cache-progress-track') as HTMLElement | null;
+    const pwaProgressFillEl = overlay.querySelector('#pwa-cache-progress-fill') as HTMLElement | null;
+    const pwaCacheBtn = overlay.querySelector('#pwa-cache-btn') as HTMLButtonElement | null;
+
+    let isWarmingCache = false;
+    let latestCached = 0;
+    let latestTotal = 261;
+    const isAlive = () => !closed && currentToken === dashboardToken;
+
+    const updatePwaCacheUI = (
+      cached: number,
+      total: number,
+      mode: 'idle' | 'loading' | 'done'
+    ) => {
+      if (!isAlive()) return;
+      const safeTotal = total > 0 ? total : 261;
+      const safeCached = Math.max(0, Math.min(cached, safeTotal));
+      latestCached = safeCached;
+      latestTotal = safeTotal;
+      const pct = total > 0 ? Math.min(100, Math.round((safeCached / safeTotal) * 100)) : 0;
+      const isComplete = total > 0 && safeCached >= total;
+
+      if (pwaCacheTextEl) {
+        pwaCacheTextEl.textContent = `已离线缓存 ${safeCached} / ${safeTotal} 条语音`;
+      }
+      if (pwaProgressTrackEl) {
+        pwaProgressTrackEl.setAttribute('aria-valuemax', String(safeTotal));
+        pwaProgressTrackEl.setAttribute('aria-valuenow', String(safeCached));
+      }
+      if (pwaProgressFillEl) {
+        pwaProgressFillEl.style.width = `${pct}%`;
+        pwaProgressFillEl.classList.toggle('is-done', isComplete);
+      }
+      if (pwaCacheBtn) {
+        if (mode === 'loading') {
+          pwaCacheBtn.disabled = true;
+          pwaCacheBtn.classList.add('is-loading');
+          pwaCacheBtn.classList.remove('is-done');
+          pwaCacheBtn.textContent = `⏳ 正在缓存语音 (${safeCached}/${safeTotal})…`;
+        } else if (mode === 'done' || isComplete) {
+          pwaCacheBtn.disabled = true;
+          pwaCacheBtn.classList.remove('is-loading');
+          pwaCacheBtn.classList.add('is-done');
+          pwaCacheBtn.textContent = '✅ 全部语音已离线缓存';
+        } else {
+          pwaCacheBtn.disabled = false;
+          pwaCacheBtn.classList.remove('is-loading', 'is-done');
+          pwaCacheBtn.textContent = '📥 一键缓存全部语音（支持完全离线玩）';
+        }
+      }
+    };
+
+    void getPwaStatus().then((status) => {
+      if (!isAlive()) return;
+      if (pwaBadgeEl) {
+        pwaBadgeEl.textContent = status.isStandalone ? '✅ 全屏 App 模式' : '🌐 浏览器模式';
+        pwaBadgeEl.classList.toggle('is-standalone', status.isStandalone);
+        pwaBadgeEl.classList.toggle('is-browser', !status.isStandalone);
+      }
+      if (!isWarmingCache) {
+        const isDone = status.totalVoices > 0 && status.cachedVoices >= status.totalVoices;
+        updatePwaCacheUI(status.cachedVoices, status.totalVoices, isDone ? 'done' : 'idle');
+      }
+    });
+
+    pwaCacheBtn?.addEventListener('click', () => {
+      if (isWarmingCache || !isAlive()) return;
+      audio.sfxPop(1.0);
+      isWarmingCache = true;
+      updatePwaCacheUI(latestCached, latestTotal, 'loading');
+
+      void warmCacheAllVoices((done, total) => {
+        if (!isAlive()) return;
+        updatePwaCacheUI(done, total, 'loading');
+      })
+        .then((result) => {
+          isWarmingCache = false;
+          if (!isAlive()) return;
+          const isDone = result.total > 0 && result.cached >= result.total;
+          if (isDone) {
+            audio.sfxPop(1.15);
+          }
+          updatePwaCacheUI(result.cached, result.total, isDone ? 'done' : 'idle');
+        })
+        .catch(() => {
+          isWarmingCache = false;
+          if (!isAlive()) return;
+          updatePwaCacheUI(latestCached, latestTotal, 'idle');
+        });
     });
 
     overlay.querySelector('#parent-close-btn')?.addEventListener('click', () => {

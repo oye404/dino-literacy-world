@@ -1,0 +1,337 @@
+/* ==================== iPAD / iOS SAFARI STANDALONE & TOUCH POLISH ==================== */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+[role='button'],
+a {
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+/* Dynamic viewport height fallback so Safari toolbar show/hide never clips bottom UI */
+html,
+body,
+#app,
+.app-shell {
+  height: 100%;
+}
+
+@supports (height: 100dvh) {
+  html,
+  body,
+  #app,
+  .app-shell {
+    height: 100dvh;
+  }
+
+  .album-dialog,
+  .parent-dialog {
+    max-height: min(
+      88dvh,
+      calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+/* Smooth momentum scrolling inside scrollable dialogs */
+.parent-dialog {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ==================== SAFE-AREA INSET SUPPORT (STANDALONE FULLSCREEN) ==================== */
+.map-hud {
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+}
+
+.region-topbar {
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  padding-right: calc(22px + env(safe-area-inset-right, 0px));
+  padding-bottom: 16px;
+  padding-left: calc(22px + env(safe-area-inset-left, 0px));
+}
+
+.region-hub-main {
+  padding-right: calc(24px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(24px + env(safe-area-inset-left, 0px));
+}
+
+.learn-topbar {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: 14px;
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.learn-body {
+  padding-right: calc(22px + env(safe-area-inset-right, 0px));
+  padding-left: calc(22px + env(safe-area-inset-left, 0px));
+}
+
+.learn-footer {
+  height: calc(82px + env(safe-area-inset-bottom, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.modal-backdrop {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.eyecare-backdrop {
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  padding-right: calc(20px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(20px + env(safe-area-inset-left, 0px));
+}
+
+.eyecare-skip-wrap {
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  right: calc(20px + env(safe-area-inset-right, 0px));
+}
+
+/* ==================== PARENT MODAL: PWA & OFFLINE VOICE CACHE BOX ==================== */
+.parent-pwa-box {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f4f9fd 0%, #ebf4fb 100%);
+  border: 2px solid #c6dfef;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.parent-pwa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.parent-pwa-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #2f546d;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #c8dce9;
+  background: #fffefb;
+  color: #4f6d80;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pwa-status-badge.is-standalone {
+  background: #e5f7ea;
+  border-color: #9bd6ab;
+  color: #2a7642;
+}
+
+.pwa-status-badge.is-browser {
+  background: #fff4da;
+  border-color: #f0ca7d;
+  color: #9a6012;
+}
+
+/* Compact 2-step iPad Safari visual install guide */
+.parent-pwa-guide {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 254, 249, 0.9);
+  border: 1.5px dashed #bfd9ea;
+  color: #425f73;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.parent-pwa-guide p {
+  margin: 0;
+}
+
+.parent-pwa-guide strong {
+  color: #2a4c64;
+  font-weight: 800;
+}
+
+.pwa-guide-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #f3f9fd;
+  border: 1.5px solid #d5e8f5;
+  color: #35566d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pwa-guide-arrow {
+  color: #7da5bf;
+  font-weight: 900;
+}
+
+/* Offline audio cache row, meta, progress bar & action button */
+.parent-pwa-cache-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.pwa-cache-meta {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #426175;
+}
+
+.pwa-cache-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #dbeaf4;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(36, 72, 98, 0.12);
+}
+
+.pwa-cache-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #55b2e6 0%, #58bf72 100%);
+  transition: width 0.28s ease;
+}
+
+.pwa-cache-progress-fill.is-done {
+  background: linear-gradient(90deg, #5cc775 0%, #3fa45a 100%);
+}
+
+.pwa-cache-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 2px solid #fffdf8;
+  background: linear-gradient(180deg, #5cb5e8 0%, #3a8ec4 100%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #266b96, 0 6px 14px rgba(42, 102, 140, 0.22);
+  transition: transform 0.14s ease, filter 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pwa-cache-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.pwa-cache-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #266b96, 0 3px 8px rgba(42, 102, 140, 0.18);
+}
+
+.pwa-cache-btn:disabled,
+.pwa-cache-btn.is-loading {
+  background: #dce9f2;
+  border-color: #c2d7e6;
+  color: #5b798d;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pwa-cache-btn.is-loading {
+  animation: pwaCachePulse 1.2s ease-in-out infinite;
+}
+
+.pwa-cache-btn.is-done,
+.pwa-cache-btn.is-done:disabled {
+  background: linear-gradient(180deg, #e7f8ec 0%, #d4f1dc 100%);
+  border-color: #93d3a5;
+  color: #2c7743;
+  box-shadow: none;
+  cursor: default;
+  animation: none;
+}
+
+@keyframes pwaCachePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ==================== RESPONSIVE ADJUSTMENTS ==================== */
+@media (max-width: 780px) {
+  .eyecare-backdrop {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .eyecare-skip-wrap {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+  }
+
+  .parent-pwa-box {
+    padding: 14px;
+  }
+
+  .parent-pwa-cache-row {
+    align-items: stretch;
+  }
+
+  .pwa-cache-btn {
+    width: 100%;
+  }
+}

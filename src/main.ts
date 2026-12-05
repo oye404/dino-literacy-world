@@ -1,5 +1,6 @@
 import './style.css';
 import './styles/eyeCare.css';
+import './styles/pwa.css';
 import { DINO_CARDS, REGIONS, type RegionId } from './data/gameData';
 import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
@@ -9,6 +10,7 @@ import { showEyeCareModal } from './components/EyeCareModal';
 import { showParentModal } from './components/ParentModal';
 import { audio } from './services/audio';
 import { eyeCare } from './services/eyeCare';
+import { initPwa } from './services/pwa';
 import { storage } from './services/storage';
 
 type ScreenMode = 'map' | 'region' | 'learn';
@@ -325,5 +327,6 @@ class DinoLiteracyApp {
 
 const appRoot = document.getElementById('app');
 if (appRoot) {
+  void initPwa();
   new DinoLiteracyApp(appRoot);
 }
