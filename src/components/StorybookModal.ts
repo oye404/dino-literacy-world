@@ -3,6 +3,11 @@ import { STORY_BOOKS, getStoryBookByRegion, type StoryBookDef, type StoryPageDef
 import { audio } from '../services/audio';
 import { storage } from '../services/storage';
 
+/** Pad page number as two-digit storybook folio (e.g., 01, 02) */
+function formatFolioNum(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
 /** Render a story sentence where learned/target characters become interactive clickable word-gems */
 function renderInteractiveSentence(page: StoryPageDef, foundTarget: boolean): string {
   const highlightSet = new Set(page.highlightChars);
@@ -25,7 +30,7 @@ export function showStorybookModal(
   onClose?: (completed: boolean) => void
 ) {
   const book: StoryBookDef = getStoryBookByRegion(regionId);
-  const totalSteps = book.pages.length + 1; // 4 pages + 1 fun quiz/ending page
+  const totalSteps = book.pages.length + 1; // 4 story pages + 1 interactive quiz spread
   let stepIdx = 0;
   let selfReadMode = false;
   let quizSolved = false;
@@ -38,6 +43,7 @@ export function showStorybookModal(
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
   backdrop.setAttribute('aria-label', `恐龙绘本：${book.title}`);
+  backdrop.style.setProperty('--book-accent', book.accent);
 
   const close = () => {
     if (closed) return;
@@ -49,8 +55,28 @@ export function showStorybookModal(
     onClose?.(quizSolved);
   };
 
+  const goPrev = () => {
+    if (stepIdx <= 0) return;
+    stepIdx -= 1;
+    audio.sfxPageFlip();
+    renderPage('prev');
+  };
+
+  const goNext = () => {
+    if (stepIdx >= totalSteps - 1) return;
+    stepIdx += 1;
+    audio.sfxPageFlip();
+    renderPage('next');
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') {
+      close();
+    } else if (e.key === 'ArrowLeft') {
+      goPrev();
+    } else if (e.key === 'ArrowRight' && stepIdx < totalSteps - 1) {
+      goNext();
+    }
   };
   window.addEventListener('keydown', onKeyDown);
 
@@ -58,93 +84,210 @@ export function showStorybookModal(
     if (e.target === backdrop) close();
   });
 
-  const renderPage = () => {
+  /** Bind interactive dinosaur hop + sparkle + pop SFX */
+  const bindDinoInteraction = () => {
+    const dinoBtn = backdrop.querySelector<HTMLButtonElement>('#story-dino-trigger');
+    if (!dinoBtn) return;
+    dinoBtn.addEventListener('click', () => {
+      audio.unlock();
+      audio.sfxPop(1.12);
+      dinoBtn.classList.remove('is-dino-hop');
+      void dinoBtn.offsetWidth;
+      dinoBtn.classList.add('is-dino-hop');
+    });
+  };
+
+  /** Bind swallowtail ribbon bookmark for companion/self-read toggle */
+  const bindRibbonBookmark = (currentVoiceId: string | null) => {
+    const ribbonBtn = backdrop.querySelector<HTMLButtonElement>('#story-ribbon-btn');
+    if (!ribbonBtn) return;
+    ribbonBtn.addEventListener('click', () => {
+      selfReadMode = !selfReadMode;
+      audio.unlock();
+      audio.sfxPop(1.0);
+      ribbonBtn.classList.toggle('is-selfread', selfReadMode);
+      ribbonBtn.setAttribute('aria-pressed', String(selfReadMode));
+      ribbonBtn.innerHTML = selfReadMode
+        ? `<span>🗣️ 自己试读中</span><small>点击恢复伴读</small>`
+        : `<span>🔊 伴读模式</span><small>点击切换试读</small>`;
+
+      if (selfReadMode) {
+        audio.stopVoice();
+      } else if (currentVoiceId) {
+        audio.playVoice(currentVoiceId);
+      }
+    });
+  };
+
+  const renderDotsHtml = () =>
+    Array.from({ length: totalSteps }, (_, i) => {
+      const cls = i === stepIdx ? 'active' : i < stepIdx ? 'done' : '';
+      return `<span class="storybook-dot ${cls}"></span>`;
+    }).join('');
+
+  const renderPage = (flipDir: 'none' | 'next' | 'prev' = 'none') => {
     audio.stopVoice();
     const isQuizPage = stepIdx >= book.pages.length;
+    const flipClass =
+      flipDir === 'next' ? 'is-flip-next' : flipDir === 'prev' ? 'is-flip-prev' : 'is-book-open';
+
+    const ribbonHtml = `
+      <button
+        type="button"
+        class="storybook-ribbon-bookmark ${selfReadMode ? 'is-selfread' : ''}"
+        id="story-ribbon-btn"
+        aria-pressed="${selfReadMode}"
+        aria-label="切换伴读模式与自己试读"
+      >
+        <span>${selfReadMode ? '🗣️ 自己试读中' : '🔊 伴读模式'}</span>
+        <small>${selfReadMode ? '点击恢复伴读' : '点击切换试读'}</small>
+      </button>
+    `;
 
     if (!isQuizPage) {
       const page = book.pages[stepIdx];
       const alreadyFound = pageFoundSet.has(stepIdx);
+      const isLastStoryPage = stepIdx === book.pages.length - 1;
+      const bgPos = page.bgPosition || '50% 50%';
+      const habitat = page.habitatCaption || book.discoveryPlace;
+      const folioText = `— ${formatFolioNum(page.pageNum)} / ${formatFolioNum(book.pages.length)} —`;
+
+      const noteHtml = page.findCharPrompt
+        ? `<div class="storybook-note-card ${alreadyFound ? 'is-done' : ''}" id="story-find-banner">
+            <span class="storybook-note-icon">${alreadyFound ? '⭐' : '🔎'}</span>
+            <span>${alreadyFound ? `太棒啦！你在故事里认出了「${page.findCharPrompt.targetChar}」字！` : page.findCharPrompt.hint}</span>
+          </div>`
+        : `<div class="storybook-note-card is-tip">
+            <span class="storybook-note-icon">✨</span>
+            <span>点一点句子里发光的汉字宝石，可以单独听读音哦！</span>
+          </div>`;
 
       backdrop.innerHTML = `
-        <div class="storybook-modal" style="--book-accent: ${book.accent};">
-          <header class="storybook-header">
-            <div class="storybook-title-wrap">
-              <span class="storybook-sub">${book.subtitle}</span>
-              <h2 class="storybook-title">📖 《${book.title}》</h2>
-            </div>
+        <div class="storybook-ambient-bg" style="background-image: url('${book.coverBg}');"></div>
+        <div class="storybook-ambient-scrim"></div>
 
-            <div class="storybook-head-right">
-              <button type="button" class="story-selfread-toggle ${selfReadMode ? 'is-on' : ''}" id="story-selfread-btn">
-                <span>${selfReadMode ? '🗣️ 自己试读中' : '🔊 伴读模式'}</span>
-              </button>
-              <button type="button" class="storybook-close-btn" id="story-close-btn" aria-label="关闭绘本">✕</button>
+        <div class="storybook-shell" style="--book-accent: ${book.accent};">
+          <header class="storybook-top-float">
+            <div class="storybook-top-spacer" aria-hidden="true"></div>
+            <div class="storybook-title-pill">
+              <span class="storybook-pill-icon">📖</span>
+              <span class="storybook-pill-text">《${book.title}》 · ${book.discoveryPlace}</span>
             </div>
+            <button type="button" class="storybook-close-float" id="story-close-btn" aria-label="关闭绘本">✕</button>
           </header>
 
-          <div class="storybook-spread" style="background: ${page.tint};">
-            <div class="story-illustration-pane" style="background-image: url('${book.coverBg}');">
-              <div class="story-illu-scrim"></div>
-              <div class="story-scene-tag">${page.sceneEmoji} ${page.sceneLabel}</div>
-              <div class="story-dino-stage">
-                <img src="${page.dinoAsset}" alt="${page.dinoName}" class="story-dino-actor" />
-                <div class="story-dino-caption">${page.dinoName}</div>
-              </div>
-              <div class="story-page-num">第 ${page.pageNum} / ${book.pages.length} 页</div>
-            </div>
+          <div class="storybook-stage">
+            <button
+              type="button"
+              class="storybook-side-btn is-prev"
+              id="story-prev-btn"
+              aria-label="上一页"
+              ${stepIdx === 0 ? 'disabled' : ''}
+            >‹</button>
 
-            <div class="story-text-pane">
-              <div class="story-sentence-box" id="story-sentence-box">
-                ${renderInteractiveSentence(page, alreadyFound)}
-              </div>
+            <div class="storybook-hardcover">
+              ${ribbonHtml}
 
-              ${
-                page.findCharPrompt
-                  ? `<div class="story-find-banner ${alreadyFound ? 'is-done' : ''}" id="story-find-banner">
-                      <span>${alreadyFound ? '🌟' : '🔎'}</span>
-                      <span>${alreadyFound ? `太棒啦！你在故事里认出了「${page.findCharPrompt.targetChar}」字！` : page.findCharPrompt.hint}</span>
-                    </div>`
-                  : `<div class="story-tip-banner">✨ 点一点发光的彩色汉字，可以单独听读音哦！</div>`
-              }
+              <div class="storybook-pages-stack">
+                <div class="storybook-spread ${flipClass}" id="storybook-spread">
+                  <div class="storybook-spine-gutter" aria-hidden="true"></div>
 
-              <div class="story-audio-row">
-                <button type="button" class="story-read-btn" id="story-replay-btn">
-                  <span>🔊</span>
-                  <span>朗读这一页</span>
-                </button>
-                <div class="story-featured-chips">
-                  ${page.highlightChars
-                    .map((ch) => `<span class="story-mini-chip kaiti-font">${ch}</span>`)
-                    .join('')}
+                  <section class="storybook-left-page">
+                    <div
+                      class="storybook-illu-frame"
+                      style="background-image: url('${book.coverBg}'); background-position: ${bgPos};"
+                    >
+                      <div class="storybook-illu-vignette" aria-hidden="true"></div>
+                      <div class="storybook-chapter-tag">${page.sceneEmoji} 第 ${page.pageNum} 页 · ${page.sceneLabel}</div>
+                      <button
+                        type="button"
+                        class="storybook-dino-trigger"
+                        id="story-dino-trigger"
+                        aria-label="点一点和${page.dinoName}互动"
+                      >
+                        <span class="storybook-dino-sparkle" aria-hidden="true">✨</span>
+                        <img src="${page.dinoAsset}" alt="${page.dinoName}" class="storybook-dino-img" />
+                      </button>
+                    </div>
+
+                    <div class="storybook-illu-caption">
+                      <span class="storybook-dino-badge">🦕 本页主角：${page.dinoName}</span>
+                      <span class="storybook-habitat-caption">${habitat}</span>
+                    </div>
+                  </section>
+
+                  <section class="storybook-right-page">
+                    <div class="storybook-running-header">
+                      <span>🌿 中国恐龙绘本屋</span>
+                      <span class="storybook-header-dot">·</span>
+                      <span>${book.title}</span>
+                    </div>
+
+                    <div class="storybook-body-wrap">
+                      <p class="storybook-prose kaiti-font" id="story-sentence-box">
+                        ${renderInteractiveSentence(page, alreadyFound)}
+                      </p>
+                      ${noteHtml}
+                    </div>
+
+                    <div class="storybook-right-actions">
+                      <button type="button" class="storybook-voice-btn" id="story-replay-btn">
+                        <span>🔊</span>
+                        <span>朗读这一页</span>
+                      </button>
+                      <span class="storybook-page-folio">${folioText}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="storybook-page-curl"
+                      id="story-page-curl"
+                      aria-label="${isLastStoryPage ? '翻到趣味小问答' : '翻到下一页'}"
+                    >
+                      <span>${isLastStoryPage ? '问答' : '翻页'}</span>
+                    </button>
+                  </section>
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              class="storybook-side-btn is-next"
+              id="story-next-btn"
+              aria-label="${isLastStoryPage ? '进入趣味小问答' : '下一页'}"
+            >›</button>
           </div>
 
-          <footer class="storybook-footer">
-            <button type="button" class="story-nav-btn secondary" id="story-prev-btn" ${stepIdx === 0 ? 'disabled' : ''}>
-              ‹ 上一页
-            </button>
-            <div class="story-dots" aria-hidden="true">
-              ${Array.from({ length: totalSteps }, (_, i) => `<span class="story-dot ${i === stepIdx ? 'active' : i < stepIdx ? 'done' : ''}"></span>`).join('')}
+          <footer class="storybook-bottom-bar">
+            <button
+              type="button"
+              class="storybook-mobile-nav is-prev"
+              id="story-mobile-prev"
+              ${stepIdx === 0 ? 'disabled' : ''}
+            >‹ 上一页</button>
+            <div class="storybook-bottom-dots" aria-hidden="true">
+              ${renderDotsHtml()}
             </div>
-            <button type="button" class="story-nav-btn primary" id="story-next-btn">
-              ${stepIdx === book.pages.length - 1 ? '趣味小问答 ›' : '下一页 ›'}
+            <button type="button" class="storybook-mobile-nav is-next" id="story-mobile-next">
+              ${isLastStoryPage ? '小问答 ›' : '下一页 ›'}
             </button>
           </footer>
         </div>
       `;
 
       backdrop.querySelector('#story-close-btn')?.addEventListener('click', close);
-      backdrop.querySelector('#story-selfread-btn')?.addEventListener('click', () => {
-        selfReadMode = !selfReadMode;
-        audio.sfxPop(1.0);
-        if (selfReadMode) audio.stopVoice();
-        renderPage();
-      });
+      backdrop.querySelector('#story-prev-btn')?.addEventListener('click', goPrev);
+      backdrop.querySelector('#story-next-btn')?.addEventListener('click', goNext);
+      backdrop.querySelector('#story-mobile-prev')?.addEventListener('click', goPrev);
+      backdrop.querySelector('#story-mobile-next')?.addEventListener('click', goNext);
+      backdrop.querySelector('#story-page-curl')?.addEventListener('click', goNext);
 
-      const replayBtn = backdrop.querySelector('#story-replay-btn') as HTMLButtonElement;
-      replayBtn.addEventListener('click', () => {
+      bindRibbonBookmark(page.voiceId);
+      bindDinoInteraction();
+
+      const replayBtn = backdrop.querySelector('#story-replay-btn') as HTMLButtonElement | null;
+      replayBtn?.addEventListener('click', () => {
         audio.unlock();
         audio.playVoice(page.voiceId);
       });
@@ -159,7 +302,12 @@ export function showStorybookModal(
 
           if (page.findCharPrompt && ch === page.findCharPrompt.targetChar && !pageFoundSet.has(stepIdx)) {
             pageFoundSet.add(stepIdx);
-            btn.classList.add('is-found');
+            backdrop
+              .querySelectorAll<HTMLButtonElement>(`.story-word-gem[data-word-char="${ch}"]`)
+              .forEach((gem) => {
+                gem.classList.remove('is-find-target');
+                gem.classList.add('is-found');
+              });
             audio.sfxCorrect();
             storage.recordObservation(ch, {
               taskType: 'story_reading',
@@ -170,29 +318,16 @@ export function showStorybookModal(
             const banner = backdrop.querySelector('#story-find-banner');
             if (banner) {
               banner.classList.add('is-done');
-              banner.innerHTML = `<span>🌟</span><span>太棒啦！你在故事里认出了「${ch}」字！</span>`;
+              banner.innerHTML = `<span class="storybook-note-icon">⭐</span><span>太棒啦！你在故事里认出了「${ch}」字！</span>`;
             }
           } else {
             audio.sfxPop(1.1);
           }
+
           if (charDef) {
             audio.playVoice(`char_${charDef.id}_single`);
           }
         });
-      });
-
-      backdrop.querySelector('#story-prev-btn')?.addEventListener('click', () => {
-        if (stepIdx > 0) {
-          stepIdx -= 1;
-          audio.sfxPageFlip();
-          renderPage();
-        }
-      });
-
-      backdrop.querySelector('#story-next-btn')?.addEventListener('click', () => {
-        stepIdx += 1;
-        audio.sfxPageFlip();
-        renderPage();
       });
 
       if (!selfReadMode) {
@@ -201,69 +336,161 @@ export function showStorybookModal(
       return;
     }
 
-    // Final Page: Interactive Reading Comprehension Mini-Quiz & Celebration
+    // ==================== Final Spread: Hardcover Open-Book Interactive Quiz ====================
     const quiz = book.quiz;
+    const heroDinoName = book.pages[0]?.dinoName ?? book.title;
+
     backdrop.innerHTML = `
-      <div class="storybook-modal" style="--book-accent: ${book.accent};">
-        <header class="storybook-header">
-          <div class="storybook-title-wrap">
-            <span class="storybook-sub">🌟 绘本阅读小问答</span>
-            <h2 class="storybook-title">《${book.title}》读完啦！</h2>
+      <div class="storybook-ambient-bg" style="background-image: url('${book.coverBg}');"></div>
+      <div class="storybook-ambient-scrim"></div>
+
+      <div class="storybook-shell" style="--book-accent: ${book.accent};">
+        <header class="storybook-top-float">
+          <div class="storybook-top-spacer" aria-hidden="true"></div>
+          <div class="storybook-title-pill">
+            <span class="storybook-pill-icon">🌟</span>
+            <span class="storybook-pill-text">《${book.title}》 · 趣味小问答</span>
           </div>
-          <button type="button" class="storybook-close-btn" id="story-close-btn" aria-label="关闭绘本">✕</button>
+          <button type="button" class="storybook-close-float" id="story-close-btn" aria-label="关闭绘本">✕</button>
         </header>
 
-        <div class="story-quiz-body">
-          <div class="story-quiz-hero">
-            <img src="${book.coverDino}" alt="${book.title}" class="story-quiz-dino" />
-            <div class="story-quiz-qcard">
-              <div class="story-quiz-qtext">${quiz.question}</div>
-              <button type="button" class="story-read-btn mini" id="story-quiz-speak">🔊 再听问题</button>
+        <div class="storybook-stage">
+          <button
+            type="button"
+            class="storybook-side-btn is-prev"
+            id="story-prev-btn"
+            aria-label="回看故事"
+          >‹</button>
+
+          <div class="storybook-hardcover">
+            ${ribbonHtml}
+
+            <div class="storybook-pages-stack">
+              <div class="storybook-spread is-quiz-spread ${flipClass}" id="storybook-spread">
+                <div class="storybook-spine-gutter" aria-hidden="true"></div>
+
+                <section class="storybook-left-page is-quiz-left">
+                  <div
+                    class="storybook-illu-frame is-quiz-frame"
+                    style="background-image: url('${book.coverBg}'); background-position: 50% 50%;"
+                  >
+                    <div class="storybook-illu-vignette" aria-hidden="true"></div>
+                    <div class="storybook-chapter-tag">🌟 趣味小问答 · 故事回想</div>
+
+                    <div class="storybook-quiz-bubble">
+                      <div class="storybook-quiz-qtext">${quiz.question}</div>
+                      <button type="button" class="storybook-voice-btn is-mini" id="story-quiz-speak">
+                        <span>🔊</span>
+                        <span>再听问题</span>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="storybook-dino-trigger is-quiz-dino"
+                      id="story-dino-trigger"
+                      aria-label="点一点和${heroDinoName}互动"
+                    >
+                      <span class="storybook-dino-sparkle" aria-hidden="true">✨</span>
+                      <img src="${book.coverDino}" alt="${heroDinoName}" class="storybook-dino-img" />
+                    </button>
+                  </div>
+
+                  <div class="storybook-illu-caption">
+                    <span class="storybook-dino-badge">🦕 出题伙伴：${heroDinoName}</span>
+                    <span class="storybook-habitat-caption">${book.discoveryPlace} · 阅读理解</span>
+                  </div>
+                </section>
+
+                <section class="storybook-right-page is-quiz-right">
+                  <div class="storybook-running-header">
+                    <span>🌟 读完挑战</span>
+                    <span class="storybook-header-dot">·</span>
+                    <span>${book.title}</span>
+                  </div>
+
+                  <div class="storybook-quiz-pane">
+                    <div class="storybook-quiz-prompt-hint">想一想刚才读过的故事，点一张正确的绘本卡片吧！</div>
+
+                    <div class="story-quiz-options" id="story-quiz-options">
+                      ${quiz.options
+                        .map(
+                          (opt, i) => `
+                        <button type="button" class="story-quiz-opt ${quizSolved && opt.correct ? 'is-correct' : quizSolved ? 'is-dim' : ''}" data-opt-idx="${i}">
+                          <span class="quiz-opt-emoji">${opt.emoji}</span>
+                          <span class="quiz-opt-char kaiti-font">${opt.charBadge}</span>
+                          <span class="quiz-opt-label">${opt.label}</span>
+                        </button>
+                      `
+                        )
+                        .join('')}
+                    </div>
+
+                    <div
+                      class="story-quiz-feedback ${quizSolved ? 'is-success' : 'hidden'}"
+                      id="story-quiz-feedback"
+                      role="status"
+                    >${quizSolved ? `<span>🎉 ${quiz.successNote}</span>` : ''}</div>
+                  </div>
+
+                  <div class="storybook-right-actions is-quiz-actions">
+                    <button
+                      type="button"
+                      class="storybook-finish-btn ${quizSolved ? 'is-ready' : ''}"
+                      id="story-finish-btn"
+                      ${quizSolved ? '' : 'disabled'}
+                    >
+                      ✨ 完成绘本阅读
+                    </button>
+                    <span class="storybook-page-folio is-quiz-folio">— 问答 —</span>
+                  </div>
+                </section>
+              </div>
             </div>
           </div>
 
-          <div class="story-quiz-options" id="story-quiz-options">
-            ${quiz.options
-              .map(
-                (opt, i) => `
-              <button type="button" class="story-quiz-opt" data-opt-idx="${i}">
-                <span class="quiz-opt-emoji">${opt.emoji}</span>
-                <span class="quiz-opt-char kaiti-font">${opt.charBadge}</span>
-                <span class="quiz-opt-label">${opt.label}</span>
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-
-          <div class="story-quiz-feedback hidden" id="story-quiz-feedback" role="status"></div>
+          <button
+            type="button"
+            class="storybook-side-btn is-next is-finish-side ${quizSolved ? 'is-ready' : ''}"
+            id="story-side-finish"
+            aria-label="完成绘本阅读"
+            ${quizSolved ? '' : 'disabled'}
+          >✓</button>
         </div>
 
-        <footer class="storybook-footer">
-          <button type="button" class="story-nav-btn secondary" id="story-prev-btn">‹ 回看故事</button>
-          <div class="story-dots" aria-hidden="true">
-            ${Array.from({ length: totalSteps }, (_, i) => `<span class="story-dot ${i === stepIdx ? 'active' : 'done'}"></span>`).join('')}
+        <footer class="storybook-bottom-bar">
+          <button type="button" class="storybook-mobile-nav is-prev" id="story-mobile-prev">‹ 回看故事</button>
+          <div class="storybook-bottom-dots" aria-hidden="true">
+            ${renderDotsHtml()}
           </div>
-          <button type="button" class="story-nav-btn primary ${quizSolved ? '' : 'hidden'}" id="story-finish-btn">
-            ✨ 完成绘本阅读
-          </button>
+          <button
+            type="button"
+            class="storybook-mobile-nav is-next ${quizSolved ? '' : 'is-disabled-ghost'}"
+            id="story-mobile-finish"
+            ${quizSolved ? '' : 'disabled'}
+          >完成 ✓</button>
         </footer>
       </div>
     `;
 
     backdrop.querySelector('#story-close-btn')?.addEventListener('click', close);
-    backdrop.querySelector('#story-prev-btn')?.addEventListener('click', () => {
-      stepIdx = book.pages.length - 1;
-      audio.sfxPageFlip();
-      renderPage();
-    });
+    backdrop.querySelector('#story-prev-btn')?.addEventListener('click', goPrev);
+    backdrop.querySelector('#story-mobile-prev')?.addEventListener('click', goPrev);
     backdrop.querySelector('#story-finish-btn')?.addEventListener('click', close);
+    backdrop.querySelector('#story-side-finish')?.addEventListener('click', close);
+    backdrop.querySelector('#story-mobile-finish')?.addEventListener('click', close);
     backdrop.querySelector('#story-quiz-speak')?.addEventListener('click', () => {
+      audio.unlock();
       audio.playVoice(quiz.voiceId);
     });
 
+    bindRibbonBookmark(quiz.voiceId);
+    bindDinoInteraction();
+
     const feedbackEl = backdrop.querySelector('#story-quiz-feedback') as HTMLElement;
     const finishBtn = backdrop.querySelector('#story-finish-btn') as HTMLButtonElement;
+    const sideFinishBtn = backdrop.querySelector('#story-side-finish') as HTMLButtonElement;
+    const mobileFinishBtn = backdrop.querySelector('#story-mobile-finish') as HTMLButtonElement;
 
     backdrop.querySelectorAll<HTMLButtonElement>('.story-quiz-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -282,7 +509,12 @@ export function showStorybookModal(
           storage.markStoryCompleted(book.regionId);
           feedbackEl.className = 'story-quiz-feedback is-success pop-in';
           feedbackEl.innerHTML = `<span>🎉 ${quiz.successNote}</span>`;
-          finishBtn.classList.remove('hidden');
+          finishBtn.disabled = false;
+          finishBtn.classList.add('is-ready');
+          sideFinishBtn.disabled = false;
+          sideFinishBtn.classList.add('is-ready');
+          mobileFinishBtn.disabled = false;
+          mobileFinishBtn.classList.remove('is-disabled-ghost');
         } else {
           hadQuizWrong = true;
           btn.classList.remove('is-wobble');
@@ -295,11 +527,13 @@ export function showStorybookModal(
       });
     });
 
-    audio.playVoice(quiz.voiceId);
+    if (!selfReadMode) {
+      audio.playVoice(quiz.voiceId);
+    }
   };
 
   modalLayer.appendChild(backdrop);
-  renderPage();
+  renderPage('none');
 }
 
 /**
@@ -311,7 +545,7 @@ export function showStoryBookshelfModal(
   onClose?: () => void
 ) {
   const backdrop = document.createElement('div');
-  backdrop.className = 'modal-backdrop storybook-backdrop';
+  backdrop.className = 'modal-backdrop bookshelf-backdrop';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
   backdrop.setAttribute('aria-label', '恐龙故事书架');
@@ -339,12 +573,12 @@ export function showStoryBookshelfModal(
     <div class="bookshelf-modal">
       <header class="bookshelf-header">
         <div>
-          <span class="bookshelf-eyebrow">📚 从认识汉字走向快乐阅读</span>
+          <span class="bookshelf-eyebrow">📚 精装中国恐龙实体绘本馆</span>
           <h2 class="bookshelf-title">中国恐龙互动绘本屋</h2>
         </div>
         <div class="bookshelf-head-right">
           <span class="bookshelf-count-pill">已读 ${completedCount} / ${STORY_BOOKS.length} 本</span>
-          <button type="button" class="storybook-close-btn" id="bookshelf-close-btn" aria-label="关闭书架">✕</button>
+          <button type="button" class="bookshelf-close-btn" id="bookshelf-close-btn" aria-label="关闭书架">✕</button>
         </div>
       </header>
 
@@ -362,15 +596,19 @@ export function showStoryBookshelfModal(
               data-story-region="${book.regionId}"
               style="--book-accent: ${book.accent};"
             >
-              <div class="bookshelf-cover" style="background-image: url('${book.coverBg}');">
-                <div class="bookshelf-cover-scrim"></div>
-                <img src="${book.coverDino}" alt="${book.title}" class="bookshelf-cover-dino" />
-                <span class="bookshelf-status-badge">${done ? '✅ 已读完' : readable ? '📖 可阅读' : `🔒 ${region.name}学2字解锁`}</span>
-              </div>
-              <div class="bookshelf-meta">
-                <div class="bookshelf-book-title">《${book.title}》</div>
-                <div class="bookshelf-book-chars">
-                  ${book.featuredChars.map((c) => `<span class="kaiti-font">${c}</span>`).join('')}
+              <div class="bookshelf-spine-bar" aria-hidden="true"></div>
+              <div class="bookshelf-card-inner">
+                <div class="bookshelf-cover" style="background-image: url('${book.coverBg}');">
+                  <div class="bookshelf-cover-scrim"></div>
+                  <img src="${book.coverDino}" alt="${book.title}" class="bookshelf-cover-dino" />
+                  <span class="bookshelf-status-badge">${done ? '✅ 已读完' : readable ? '📖 可阅读' : `🔒 ${region.name}学2字解锁`}</span>
+                </div>
+                <div class="bookshelf-meta">
+                  <div class="bookshelf-book-place">${book.discoveryPlace}</div>
+                  <div class="bookshelf-book-title">《${book.title}》</div>
+                  <div class="bookshelf-book-chars">
+                    ${book.featuredChars.map((c) => `<span class="kaiti-font">${c}</span>`).join('')}
+                  </div>
                 </div>
               </div>
             </button>

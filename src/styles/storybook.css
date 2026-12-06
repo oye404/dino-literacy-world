@@ -1,389 +1,942 @@
-/* ==================== INTERACTIVE DINOSAUR STORYBOOK & BOOKSHELF ==================== */
+/* ==================== PLAN A · HARDCOVER OPEN-SPREAD STORYBOOK ==================== */
 
-.storybook-backdrop {
+.storybook-backdrop,
+.bookshelf-backdrop {
   position: fixed;
   inset: 0;
   z-index: 62;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
-  background: rgba(28, 20, 12, 0.62);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  overflow: hidden;
 }
 
-.storybook-modal,
-.bookshelf-modal {
+.storybook-backdrop {
+  background: #171009;
+  padding: 16px 24px;
+}
+
+.bookshelf-backdrop {
+  padding: 18px;
+  background: rgba(24, 16, 8, 0.68);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Softly blurred ambient scene behind the open hardcover book */
+.storybook-ambient-bg {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(18px) saturate(0.88) brightness(0.6);
+  transform: scale(1.06);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.storybook-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(48, 34, 18, 0.28) 0%,
+    rgba(16, 10, 5, 0.72) 100%
+  );
+  pointer-events: none;
+}
+
+/* Outer layout shell: top minimal float + hardcover book stage + bottom progress dots */
+.storybook-shell {
   position: relative;
-  width: min(880px, 100%);
-  max-height: calc(100dvh - 32px);
+  z-index: 5;
+  width: min(1120px, 100%);
+  height: 100%;
+  max-height: 780px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border-radius: 30px;
-  background: linear-gradient(180deg, #fffef8 0%, #fcf4e2 100%);
-  border: 3px solid rgba(214, 158, 76, 0.55);
-  box-shadow: 0 28px 60px rgba(26, 16, 6, 0.36), inset 0 2px 0 #fff;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.storybook-header,
-.bookshelf-header {
+/* Top minimal floating bar */
+.storybook-top-float {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 22px;
-  background: linear-gradient(180deg, rgba(255, 245, 218, 0.9), rgba(255, 250, 238, 0.5));
-  border-bottom: 2px dashed rgba(184, 116, 57, 0.24);
+  padding: 2px 6px 0;
   flex-shrink: 0;
 }
 
-.storybook-sub,
-.bookshelf-eyebrow {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 800;
-  color: #8c5416;
+.storybook-top-spacer {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
 }
 
-.storybook-title,
-.bookshelf-title {
-  margin: 2px 0 0;
-  font-size: 22px;
-  font-weight: 900;
-  color: #3f2410;
-}
-
-.storybook-head-right,
-.bookshelf-head-right {
-  display: flex;
+.storybook-title-pill {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.story-selfread-toggle {
-  padding: 7px 14px;
+  gap: 8px;
+  max-width: calc(100% - 108px);
+  padding: 9px 20px;
   border-radius: 999px;
-  border: 2px solid #75bd8b;
-  background: #edf9f0;
-  color: #1f6b3a;
-  font-size: 13.5px;
+  background: rgba(255, 250, 238, 0.94);
+  border: 2px solid rgba(196, 152, 88, 0.48);
+  color: #4a2e14;
+  font-size: 15px;
   font-weight: 800;
-  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(20, 12, 4, 0.3);
 }
 
-.story-selfread-toggle.is-on {
-  border-color: #e39a36;
-  background: #fff3da;
-  color: #8c4d0a;
+.storybook-pill-icon {
+  flex-shrink: 0;
 }
 
-.storybook-close-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 2px solid rgba(107, 61, 24, 0.22);
-  background: #fffdf8;
-  color: var(--wood-dark);
-  font-size: 17px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-/* Open Picture Book Spread */
-.storybook-spread {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1.05fr 1.15fr;
-  gap: 20px;
-  padding: 20px 24px;
-  overflow-y: auto;
-}
-
-.story-illustration-pane {
-  position: relative;
-  min-height: 300px;
-  border-radius: 24px;
+.storybook-pill-text {
+  white-space: nowrap;
   overflow: hidden;
-  background-size: cover;
-  background-position: center;
-  border: 3px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 28px rgba(42, 28, 12, 0.16);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
+  text-overflow: ellipsis;
 }
 
-.story-illu-scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 252, 240, 0.25), rgba(32, 22, 10, 0.34));
-}
-
-.story-scene-tag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(255, 253, 246, 0.94);
-  border: 1.5px solid rgba(184, 116, 57, 0.32);
-  font-size: 13px;
-  font-weight: 800;
-  color: #4d2e12;
-}
-
-.story-dino-stage {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.story-dino-actor {
-  width: 196px;
-  max-width: 82%;
-  height: auto;
-  filter: drop-shadow(0 14px 20px rgba(32, 20, 8, 0.32));
-  animation: dinoBreathe 3.2s ease-in-out infinite;
-}
-
-.story-dino-caption {
-  margin-top: 6px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: rgba(255, 252, 242, 0.94);
-  color: #4c2d12;
-  font-size: 13.5px;
-  font-weight: 800;
-}
-
-.story-page-num {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 2;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: rgba(46, 30, 14, 0.72);
+.storybook-close-float {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 210, 0.58);
+  background: rgba(44, 28, 14, 0.68);
   color: #fffaf0;
-  font-size: 12px;
+  font-size: 19px;
   font-weight: 800;
-}
-
-/* Text Pane with Interactive Clickable Word Gems */
-.story-text-pane {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-}
-
-.story-sentence-box {
-  background: rgba(255, 254, 250, 0.95);
-  border: 2.5px solid rgba(204, 148, 72, 0.32);
-  border-radius: 24px;
-  padding: 22px 20px;
-  font-size: 24px;
-  line-height: 2.05;
-  font-weight: 700;
-  color: #402712;
-  box-shadow: 0 8px 20px rgba(107, 61, 24, 0.08);
-}
-
-.story-word-gem {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 42px;
-  height: 44px;
-  margin: 0 3px;
-  padding: 0 6px;
-  border-radius: 13px;
-  border: 2.5px solid #e0a13e;
-  background: linear-gradient(180deg, #fffdf4, #ffe7aa);
-  color: #4a2505;
-  font-size: 28px;
-  line-height: 1;
   cursor: pointer;
-  vertical-align: middle;
-  box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28);
-  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
-.story-word-gem:hover {
-  transform: translateY(-2px) scale(1.08);
+.storybook-close-float:hover {
+  transform: scale(1.07);
+  background: rgba(66, 40, 18, 0.85);
 }
 
-.story-word-gem.is-find-target {
-  border-color: #ef8b20;
-  animation: storyGemPulse 1.8s ease-in-out infinite;
-}
-
-.story-word-gem.is-found {
-  border-color: #2f9653;
-  background: linear-gradient(180deg, #e7faee, #9ce6b6);
-  color: #134a26;
-  animation: none;
-}
-
-.story-word-gem.gem-bounce {
-  animation: storyGemPop 0.36s ease;
-}
-
-@keyframes storyGemPulse {
-  0%, 100% { box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28), 0 0 0 0 rgba(239, 139, 32, 0.45); }
-  50% { box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28), 0 0 0 8px rgba(239, 139, 32, 0); }
-}
-
-@keyframes storyGemPop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.22); }
-  100% { transform: scale(1); }
-}
-
-.story-find-banner,
-.story-tip-banner {
+/* Book stage with outer circular turn arrows */
+.storybook-stage {
+  position: relative;
+  width: min(1060px, calc(100% - 56px));
+  flex: 1;
+  min-height: 0;
+  max-height: 626px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 15px;
-  border-radius: 16px;
-  background: #fff7e2;
-  border: 2px solid #ecc06f;
-  color: #7c480e;
-  font-size: 14.5px;
+  justify-content: center;
+}
+
+/* Hardcover board — dynamically tinted by --book-accent */
+.storybook-hardcover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  padding: 13px 15px 17px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--book-accent, #3b7a4a) 84%, #ffffff) 0%,
+    color-mix(in srgb, var(--book-accent, #3b7a4a) 86%, #14100a) 52%,
+    color-mix(in srgb, var(--book-accent, #3b7a4a) 64%, #0b0a07) 100%
+  );
+  box-shadow:
+    0 34px 70px rgba(12, 8, 4, 0.62),
+    0 12px 24px rgba(12, 8, 4, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -4px 0 rgba(12, 16, 12, 0.48);
+}
+
+/* Debossed gold foil inner trim along the hardcover board */
+.storybook-hardcover::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 21px;
+  border: 1.5px solid rgba(242, 210, 138, 0.38);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Hanging swallowtail ribbon bookmark — toggles companion / self-read mode */
+.storybook-ribbon-bookmark {
+  position: absolute;
+  top: -12px;
+  right: 44px;
+  z-index: 25;
+  width: 126px;
+  padding: 15px 10px 21px;
+  border: none;
+  background: linear-gradient(180deg, #e5724a 0%, #c64f2b 100%);
+  color: #fffaf0;
+  font-size: 13.5px;
   font-weight: 800;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  filter: drop-shadow(0 8px 12px rgba(84, 24, 10, 0.36));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
 }
 
-.story-find-banner.is-done {
-  background: #e9f9ee;
-  border-color: #6bc288;
-  color: #1d6b38;
+.storybook-ribbon-bookmark:hover {
+  transform: translateY(4px);
 }
 
-.story-audio-row {
+.storybook-ribbon-bookmark small {
+  font-size: 10.5px;
+  opacity: 0.9;
+  font-weight: 700;
+}
+
+.storybook-ribbon-bookmark.is-selfread {
+  background: linear-gradient(180deg, #f3b237 0%, #d47f14 100%);
+  color: #462204;
+  filter: drop-shadow(0 8px 14px rgba(128, 72, 6, 0.38));
+}
+
+/* Stacked paper edges under the open spread */
+.storybook-pages-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: #e9dec5;
+  padding: 0 7px 6px;
+  box-shadow:
+    0 4px 0 #d5c6a6,
+    0 7px 0 #c7b694,
+    0 10px 18px rgba(24, 16, 6, 0.34);
+  perspective: 1800px;
+}
+
+/* Actual open two-page spread with warm book paper gradient */
+.storybook-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.65), transparent 55%),
+    linear-gradient(
+      90deg,
+      #f8f1df 0%,
+      #fdf9ee 4%,
+      #fffcf3 45%,
+      #efe4cc 49.4%,
+      #d6c4a4 50%,
+      #efe4cc 50.6%,
+      #fffcf3 55%,
+      #fdf9ee 96%,
+      #f6eedb 100%
+    );
+  box-shadow: inset 0 0 0 1px rgba(168, 134, 86, 0.26);
+  transform-style: preserve-3d;
+}
+
+/* Subtle warm book-paper grain micro-texture */
+.storybook-spread::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(128, 92, 48, 0.048) 1px, transparent 0);
+  background-size: 16px 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Smooth book open & page-flip transitions */
+.storybook-spread.is-book-open {
+  animation: storybookOpenIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storybook-spread.is-flip-next .storybook-right-page {
+  transform-origin: left center;
+  animation: pageFlipNextRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storybook-spread.is-flip-next .storybook-left-page {
+  transform-origin: right center;
+  animation: pageFadeInLeft 0.36s ease-out both;
+}
+
+.storybook-spread.is-flip-prev .storybook-left-page {
+  transform-origin: right center;
+  animation: pageFlipPrevLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storybook-spread.is-flip-prev .storybook-right-page {
+  transform-origin: left center;
+  animation: pageFadeInLeft 0.36s ease-out both;
+}
+
+@keyframes storybookOpenIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pageFlipNextRight {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(-18deg) translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes pageFlipPrevLeft {
+  0% {
+    opacity: 0.35;
+    transform: rotateY(18deg) translateX(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) translateX(0);
+  }
+}
+
+@keyframes pageFadeInLeft {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Center binding spine gutter highlight + shadow */
+.storybook-spine-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 46px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(96, 68, 34, 0) 0%,
+    rgba(96, 68, 34, 0.08) 34%,
+    rgba(64, 42, 18, 0.22) 49%,
+    rgba(255, 252, 240, 0.58) 50.5%,
+    rgba(96, 68, 34, 0.14) 55%,
+    rgba(96, 68, 34, 0) 100%
+  );
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* ==================== LEFT PAGE: FRAMED ILLUSTRATION ==================== */
+.storybook-left-page {
+  position: relative;
+  z-index: 3;
+  padding: 24px 28px 20px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.storybook-illu-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: 50% 50%;
+  border: 6px solid #fffdf7;
+  box-shadow:
+    0 2px 0 rgba(162, 130, 82, 0.28),
+    0 14px 28px rgba(56, 38, 16, 0.18),
+    inset 0 0 36px rgba(24, 18, 8, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 58px 18px 20px;
+}
+
+.storybook-illu-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 250, 232, 0.06) 38%,
+    rgba(24, 18, 8, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.storybook-chapter-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 4;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.94);
+  border: 1.5px solid rgba(182, 142, 82, 0.38);
+  color: #4f3216;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(24, 16, 6, 0.16);
+}
+
+/* Interactive clickable 3D dinosaur actor */
+.storybook-dino-trigger {
+  position: relative;
+  z-index: 4;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  transition: transform 0.16s ease;
+}
+
+.storybook-dino-trigger:hover {
+  transform: scale(1.04);
+}
+
+.storybook-dino-img {
+  width: min(290px, 76%);
+  max-height: 280px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 22px rgba(24, 16, 6, 0.36));
+  animation: dinoBreathe 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.storybook-dino-sparkle {
+  position: absolute;
+  top: -10px;
+  right: 8%;
+  font-size: 26px;
+  opacity: 0;
+  transform: scale(0.4) translateY(8px);
+  pointer-events: none;
+}
+
+.storybook-dino-trigger.is-dino-hop .storybook-dino-img {
+  animation: storyDinoHop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.storybook-dino-trigger.is-dino-hop .storybook-dino-sparkle {
+  animation: storySparklePop 0.6s ease-out;
+}
+
+@keyframes storyDinoHop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  24% {
+    transform: translateY(4px) scale(1.07, 0.93);
+  }
+  55% {
+    transform: translateY(-24px) scale(0.96, 1.06) rotate(-3deg);
+  }
+  80% {
+    transform: translateY(2px) scale(1.03, 0.97) rotate(2deg);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0);
+  }
+}
+
+@keyframes storySparklePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(10px);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.25) translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9) translateY(-26px);
+  }
+}
+
+.storybook-illu-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.story-read-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 2px solid #6bc088;
-  background: linear-gradient(180deg, #f3fcf6, #d9f5e3);
-  color: #1c6937;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.story-read-btn.mini {
-  padding: 6px 13px;
-  font-size: 13px;
-}
-
-.story-featured-chips {
-  display: flex;
-  gap: 6px;
-}
-
-.story-mini-chip {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #fffaf0;
-  border: 1.5px solid #e0ba78;
-  color: #5b3714;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-}
-
-/* Quiz Page */
-.story-quiz-body {
-  flex: 1;
-  padding: 22px 26px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.story-quiz-hero {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  background: #fffdf8;
-  border: 2.5px solid #e6c281;
-  border-radius: 24px;
-  padding: 16px 20px;
-}
-
-.story-quiz-dino {
-  width: 112px;
-  height: auto;
+  gap: 8px;
+  padding: 11px 6px 0;
+  color: #82623c;
+  font-size: 13.5px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
-.story-quiz-qcard {
+.storybook-dino-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #4d3014;
+  font-weight: 800;
+}
+
+.storybook-habitat-caption {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==================== RIGHT PAGE: WARM PAPER READING ==================== */
+.storybook-right-page {
+  position: relative;
+  z-index: 3;
+  padding: 30px 38px 22px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.storybook-running-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9c794e;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding-bottom: 11px;
+  border-bottom: 1.5px solid rgba(180, 144, 92, 0.22);
+  width: calc(100% - 134px);
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.storybook-running-header span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.storybook-header-dot {
+  opacity: 0.65;
+}
+
+.storybook-body-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 12px 0;
+  overflow-y: auto;
+}
+
+.storybook-prose {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 31px);
+  line-height: 2.08;
+  color: #3d2410;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Interactive glowing word-gem characters */
+.story-word-gem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 50px;
+  padding: 0 7px;
+  margin: 0 3px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff6cf 0%, #ffe38e 100%);
+  border: 2.5px solid #e69d28;
+  color: #8f3b08;
+  font-size: clamp(27px, 2.75vw, 34px);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 #d48918, 0 8px 16px rgba(212, 137, 24, 0.22);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.story-word-gem:hover {
+  transform: translateY(-4px) scale(1.07);
+}
+
+/* Find-char target: bright sky-blue highlight with gentle halo pulse */
+.story-word-gem.is-find-target {
+  background: linear-gradient(180deg, #dff6ff 0%, #a5e3ff 100%);
+  border-color: #2c96d4;
+  color: #0e5888;
+  animation: storySkyPulse 1.85s ease-in-out infinite;
+}
+
+/* Found target: celebratory golden star achieved state */
+.story-word-gem.is-found {
+  background: linear-gradient(180deg, #fff7bf 0%, #ffd24c 100%);
+  border-color: #d9880c;
+  color: #6e3202;
+  box-shadow:
+    0 4px 0 #b86c04,
+    0 0 0 4px rgba(255, 210, 76, 0.34),
+    0 8px 18px rgba(217, 136, 12, 0.32);
+  animation: none;
+}
+
+.story-word-gem.is-found::after {
+  content: '★';
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe266 0%, #f59f16 100%);
+  border: 2px solid #fffdf4;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(168, 92, 6, 0.35);
+}
+
+.story-word-gem.gem-bounce {
+  animation: storyGemPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes storySkyPulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 0 #1f7ab2, 0 0 0 4px rgba(64, 178, 240, 0.24);
+  }
+  50% {
+    box-shadow: 0 4px 0 #1f7ab2, 0 0 0 9px rgba(64, 178, 240, 0.08);
+  }
+}
+
+@keyframes storyGemPop {
+  0% {
+    transform: translateY(-2px) scale(1);
+  }
+  45% {
+    transform: translateY(-6px) scale(1.22);
+  }
+  100% {
+    transform: translateY(-2px) scale(1);
+  }
+}
+
+/* Storybook margin annotation card (dashed prompt / achieved / tip) */
+.storybook-note-card {
+  padding: 14px 17px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(235, 248, 255, 0.94), rgba(246, 252, 238, 0.94));
+  border: 2px dashed rgba(62, 152, 206, 0.48);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #1f5c82;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.storybook-note-card.is-tip {
+  background: linear-gradient(135deg, rgba(255, 249, 232, 0.92), rgba(252, 245, 224, 0.92));
+  border-color: rgba(214, 158, 72, 0.48);
+  color: #7c4d14;
+}
+
+.storybook-note-card.is-done {
+  background: linear-gradient(135deg, rgba(255, 248, 218, 0.96), rgba(236, 252, 238, 0.96));
+  border-color: rgba(224, 156, 36, 0.62);
+  color: #7a4506;
+}
+
+.storybook-note-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 3px 8px rgba(31, 92, 130, 0.14);
+  flex-shrink: 0;
+}
+
+/* Bottom action row on right page — extra padding-right keeps folio clear of page curl */
+.storybook-right-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 76px;
+  flex-shrink: 0;
+}
+
+.storybook-right-actions.is-quiz-actions {
+  padding-right: 4px;
+}
+
+.storybook-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #52b76e 0%, #379652 100%);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 800;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #26703b, 0 10px 18px rgba(46, 134, 70, 0.28);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.storybook-voice-btn:hover {
+  transform: translateY(-2px);
+}
+
+.storybook-voice-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #26703b, 0 4px 10px rgba(46, 134, 70, 0.24);
+}
+
+.storybook-voice-btn.is-mini {
+  padding: 7px 14px;
+  font-size: 13px;
+  box-shadow: 0 3px 0 #26703b, 0 6px 12px rgba(46, 134, 70, 0.24);
+}
+
+.storybook-page-folio {
+  font-size: 14px;
+  font-weight: 800;
+  color: #9e7d54;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* Clickable bottom-right page curl */
+.storybook-page-curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 70px;
+  height: 70px;
+  border: none;
+  background: linear-gradient(
+    315deg,
+    #dfd0b2 0%,
+    #f5ebd4 45%,
+    #ffffff 50%,
+    transparent 51%
+  );
+  box-shadow: -4px -4px 12px rgba(74, 52, 22, 0.15);
+  border-top-left-radius: 14px;
+  z-index: 15;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 9px 10px;
+  color: #8a6434;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: width 0.2s ease, height 0.2s ease, box-shadow 0.2s ease;
+}
+
+.storybook-page-curl:hover {
+  width: 80px;
+  height: 80px;
+  box-shadow: -6px -6px 16px rgba(74, 52, 22, 0.2);
+  color: #6b4518;
+}
+
+/* Outer circular turn buttons */
+.storybook-side-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 248, 232, 0.94);
+  background: linear-gradient(180deg, #fffaf0 0%, #f1e2c2 100%);
+  color: #5c3a18;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(18, 10, 4, 0.36);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+}
+
+.storybook-side-btn.is-prev {
+  left: -27px;
+}
+
+.storybook-side-btn.is-next {
+  right: -27px;
+  background: linear-gradient(180deg, #ffd86b 0%, #f0a726 100%);
+  color: #5b3106;
+}
+
+.storybook-side-btn.is-finish-side {
+  font-size: 23px;
+  background: linear-gradient(180deg, #62cf82 0%, #349f54 100%);
+  color: #ffffff;
+}
+
+.storybook-side-btn:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.09);
+}
+
+.storybook-side-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: 0 4px 10px rgba(18, 10, 4, 0.22);
+}
+
+/* ==================== FINAL SPREAD: INTERACTIVE OPEN-BOOK QUIZ ==================== */
+.storybook-illu-frame.is-quiz-frame {
+  justify-content: space-between;
+  padding: 54px 16px 14px;
+  gap: 8px;
+}
+
+.storybook-quiz-bubble {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  background: rgba(255, 253, 246, 0.96);
+  border: 2.5px solid rgba(226, 174, 86, 0.72);
+  border-radius: 18px;
+  padding: 13px 15px;
+  box-shadow: 0 10px 22px rgba(28, 18, 6, 0.22);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 9px;
 }
 
-.story-quiz-qtext {
-  font-size: 20px;
+.storybook-quiz-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 16px;
+  height: 16px;
+  background: rgba(255, 253, 246, 0.96);
+  border-right: 2.5px solid rgba(226, 174, 86, 0.72);
+  border-bottom: 2.5px solid rgba(226, 174, 86, 0.72);
+}
+
+.storybook-quiz-qtext {
+  font-size: 16.5px;
   font-weight: 900;
   color: #3f2410;
-  line-height: 1.45;
+  line-height: 1.48;
+}
+
+.storybook-dino-trigger.is-quiz-dino .storybook-dino-img {
+  width: min(215px, 64%);
+  max-height: 190px;
+}
+
+.storybook-quiz-pane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  padding: 8px 0;
+  overflow-y: auto;
+}
+
+.storybook-quiz-prompt-hint {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #825b2d;
 }
 
 .story-quiz-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .story-quiz-opt {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 20px 12px;
-  border-radius: 24px;
-  border: 3px solid #e2c28e;
-  background: linear-gradient(180deg, #ffffff, #fff6e6);
+  justify-content: center;
+  gap: 7px;
+  padding: 18px 10px;
+  border-radius: 20px;
+  border: 2.5px solid #dfc08c;
+  background: linear-gradient(180deg, #fffef9 0%, #fff4dc 100%);
   cursor: pointer;
-  box-shadow: 0 6px 0 rgba(164, 114, 52, 0.24);
-  transition: transform 0.16s ease, opacity 0.2s ease;
+  box-shadow: 0 5px 0 rgba(164, 114, 52, 0.24), 0 8px 14px rgba(84, 54, 16, 0.08);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, border-color 0.2s ease;
 }
 
 .story-quiz-opt:hover {
-  transform: translateY(-3px) scale(1.03);
+  transform: translateY(-4px) scale(1.03);
+  border-color: var(--book-accent, #d8902a);
 }
 
 .story-quiz-opt.is-correct {
-  border-color: #34a05b;
-  background: linear-gradient(180deg, #effcf3, #ccf2d8);
+  border-color: #2f9a55;
+  background: linear-gradient(180deg, #eefcf3 0%, #c8f1d6 100%);
+  box-shadow: 0 5px 0 #267c44, 0 0 0 4px rgba(72, 186, 110, 0.24);
 }
 
 .story-quiz-opt.is-dim {
-  opacity: 0.4;
+  opacity: 0.42;
 }
 
 .story-quiz-opt.is-wobble {
@@ -391,30 +944,29 @@
 }
 
 .quiz-opt-emoji {
-  font-size: 40px;
+  font-size: 36px;
   line-height: 1;
 }
 
 .quiz-opt-char {
-  font-size: 38px;
+  font-size: 34px;
   color: #3d220d;
   line-height: 1;
+  font-weight: 800;
 }
 
 .quiz-opt-label {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   color: #6b4827;
 }
 
 .story-quiz-feedback {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px 18px;
-  border-radius: 18px;
-  font-size: 15.5px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
   font-weight: 800;
+  line-height: 1.48;
 }
 
 .story-quiz-feedback.is-success {
@@ -429,67 +981,137 @@
   color: #7c480d;
 }
 
-/* Footer */
-.storybook-footer {
+.storybook-finish-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #d7ceb9 0%, #c1b69e 100%);
+  color: #6e6350;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: not-allowed;
+  opacity: 0.72;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.storybook-finish-btn.is-ready {
+  background: linear-gradient(180deg, #59cc7c 0%, #2f9b50 100%);
+  color: #ffffff;
+  opacity: 1;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #1f7238, 0 10px 20px rgba(47, 155, 80, 0.32);
+  animation: finishPulse 1.8s ease-in-out infinite;
+}
+
+.storybook-finish-btn.is-ready:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+@keyframes finishPulse {
+  0%,
+  100% {
+    box-shadow: 0 5px 0 #1f7238, 0 0 0 0 rgba(89, 204, 124, 0.42);
+  }
+  50% {
+    box-shadow: 0 5px 0 #1f7238, 0 0 0 9px rgba(89, 204, 124, 0);
+  }
+}
+
+/* ==================== BOTTOM FLOATING PROGRESS BAR ==================== */
+.storybook-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+
+.storybook-bottom-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(34, 22, 10, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 240, 205, 0.18);
+}
+
+.storybook-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 244, 214, 0.38);
+  transition: width 0.24s ease, background-color 0.24s ease;
+}
+
+.storybook-dot.done {
+  background: #8be09e;
+}
+
+.storybook-dot.active {
+  width: 28px;
+  background: #ffd55c;
+}
+
+/* Mobile-only compact turn buttons (hidden on desktop where side circular arrows are shown) */
+.storybook-mobile-nav {
+  display: none;
+}
+
+/* ==================== HARMONIZED HARDCOVER STORY BOOKSHELF MODAL ==================== */
+.bookshelf-modal {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fffdf6 0%, #f8eed8 100%);
+  border: 4px solid #7d542d;
+  box-shadow:
+    0 28px 64px rgba(18, 10, 4, 0.48),
+    inset 0 0 0 2px rgba(242, 208, 136, 0.55);
+}
+
+.bookshelf-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 22px 18px;
-  border-top: 2px solid rgba(184, 116, 57, 0.14);
-  background: rgba(255, 250, 238, 0.9);
+  padding: 16px 22px;
+  background: linear-gradient(180deg, rgba(255, 246, 222, 0.95), rgba(253, 248, 234, 0.68));
+  border-bottom: 2px solid rgba(176, 132, 74, 0.24);
   flex-shrink: 0;
 }
 
-.story-nav-btn {
-  padding: 11px 22px;
-  border-radius: 999px;
-  font-size: 15px;
+.bookshelf-eyebrow {
+  display: inline-block;
+  font-size: 12px;
   font-weight: 800;
-  cursor: pointer;
+  color: #8c5618;
+  letter-spacing: 0.04em;
 }
 
-.story-nav-btn.secondary {
-  border: 2px solid #d5a864;
-  background: #fffdf8;
-  color: #6d4217;
+.bookshelf-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #3f2410;
 }
 
-.story-nav-btn.secondary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.story-nav-btn.primary {
-  border: none;
-  background: linear-gradient(180deg, #56c978, #309c51);
-  color: #fff;
-  box-shadow: 0 4px 0 #217139;
-}
-
-.story-dots {
+.bookshelf-head-right {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 10px;
 }
 
-.story-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(184, 116, 57, 0.24);
-}
-
-.story-dot.done {
-  background: #67c486;
-}
-
-.story-dot.active {
-  width: 26px;
-  border-radius: 999px;
-  background: #f09523;
-}
-
-/* ==================== STORY BOOKSHELF MODAL ==================== */
 .bookshelf-count-pill {
   padding: 6px 14px;
   border-radius: 999px;
@@ -498,42 +1120,79 @@
   color: #7c480d;
   font-size: 13.5px;
   font-weight: 800;
+  white-space: nowrap;
+}
+
+.bookshelf-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(107, 61, 24, 0.26);
+  background: #fffdf8;
+  color: var(--wood-dark);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .bookshelf-grid {
   padding: 18px 22px 24px;
   overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
+  gap: 16px;
 }
 
 .bookshelf-card {
+  position: relative;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   overflow: hidden;
-  border-radius: 22px;
-  border: 2.5px solid rgba(196, 146, 76, 0.36);
-  background: #fffdf8;
+  border-radius: 18px 22px 22px 18px;
+  border: 2.5px solid color-mix(in srgb, var(--book-accent, #c4924c) 52%, #e6d5b8);
+  background: #fffdf7;
   padding: 0;
   cursor: pointer;
   text-align: left;
-  box-shadow: 0 8px 18px rgba(45, 32, 16, 0.1);
-  transition: transform 0.18s ease;
+  box-shadow: 0 4px 0 rgba(138, 102, 54, 0.24), 0 10px 20px rgba(45, 32, 16, 0.12);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+
+.bookshelf-spine-bar {
+  width: 14px;
+  flex-shrink: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--book-accent, #3b7a4a) 72%, #000000) 0%,
+    var(--book-accent, #3b7a4a) 68%,
+    rgba(242, 210, 138, 0.65) 100%
+  );
+  border-right: 1px solid rgba(255, 232, 174, 0.5);
+}
+
+.bookshelf-card-inner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .bookshelf-card.is-readable:hover {
   transform: translateY(-4px);
   border-color: var(--book-accent, #e09f3e);
+  box-shadow: 0 7px 0 rgba(138, 102, 54, 0.28), 0 14px 26px rgba(45, 32, 16, 0.18);
 }
 
 .bookshelf-card.is-locked {
-  opacity: 0.68;
+  opacity: 0.72;
 }
 
 .bookshelf-cover {
   position: relative;
-  height: 126px;
+  height: 124px;
   background-size: cover;
   background-position: center;
   display: flex;
@@ -544,13 +1203,13 @@
 .bookshelf-cover-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(24, 16, 8, 0.16), rgba(24, 16, 8, 0.42));
+  background: linear-gradient(180deg, rgba(24, 16, 8, 0.14), rgba(24, 16, 8, 0.42));
 }
 
 .bookshelf-cover-dino {
   position: relative;
   z-index: 2;
-  height: 98px;
+  height: 96px;
   width: auto;
   filter: drop-shadow(0 6px 10px rgba(24, 16, 8, 0.34));
 }
@@ -562,28 +1221,39 @@
   z-index: 3;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(255, 253, 246, 0.94);
+  background: rgba(255, 253, 246, 0.95);
   font-size: 11.5px;
   font-weight: 800;
   color: #4f3112;
+  box-shadow: 0 2px 6px rgba(20, 12, 4, 0.16);
 }
 
 .bookshelf-meta {
-  padding: 12px 14px 14px;
+  padding: 11px 13px 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+
+.bookshelf-book-place {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8f6232;
 }
 
 .bookshelf-book-title {
   font-size: 15.5px;
   font-weight: 900;
   color: #3d2310;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bookshelf-book-chars {
   display: flex;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .bookshelf-book-chars span {
@@ -593,49 +1263,364 @@
   background: #fff5df;
   border: 1.5px solid #e4bd77;
   color: #5b3714;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
 }
 
-@media (max-width: 720px) {
+/* ==================== COMPACT DESKTOP / TABLET HEIGHT ADJUSTMENTS ==================== */
+@media (max-height: 740px) and (min-width: 761px) {
   .storybook-backdrop {
-    padding: 10px;
+    padding: 10px 20px;
   }
 
-  .storybook-spread {
-    grid-template-columns: 1fr;
-    padding: 14px;
-    gap: 14px;
+  .storybook-shell {
+    gap: 8px;
   }
 
-  .story-illustration-pane {
-    min-height: 190px;
+  .storybook-left-page {
+    padding: 16px 22px 14px 22px;
   }
 
-  .story-dino-actor {
-    width: 132px;
+  .storybook-right-page {
+    padding: 22px 30px 16px 32px;
   }
 
-  .story-sentence-box {
-    font-size: 19px;
-    padding: 14px;
+  .storybook-prose {
+    font-size: clamp(22px, 2.3vw, 27px);
+    line-height: 1.95;
   }
 
   .story-word-gem {
-    min-width: 34px;
-    height: 36px;
+    min-width: 42px;
+    height: 44px;
+    font-size: 27px;
+  }
+
+  .storybook-dino-img {
+    max-height: 215px;
+  }
+}
+
+/* ==================== MOBILE PORTRAIT HARDCOVER SINGLE-PAGE MODE (<= 760px) ==================== */
+@media (max-width: 760px) {
+  .storybook-backdrop {
+    padding: 10px 10px 12px;
+  }
+
+  .storybook-shell {
+    width: 100%;
+    max-height: 100%;
+    gap: 8px;
+  }
+
+  .storybook-top-float {
+    padding: 0 2px;
+    gap: 8px;
+  }
+
+  .storybook-top-spacer {
+    display: none;
+  }
+
+  .storybook-title-pill {
+    max-width: calc(100% - 48px);
+    padding: 7px 14px;
+    font-size: 13.5px;
+  }
+
+  .storybook-close-float {
+    width: 38px;
+    height: 38px;
+    font-size: 16px;
+  }
+
+  .storybook-stage {
+    width: 100%;
+    max-height: none;
+  }
+
+  /* Hide outer overflowing circular side arrows on narrow portrait screens */
+  .storybook-side-btn {
+    display: none;
+  }
+
+  .storybook-hardcover {
+    border-radius: 22px;
+    padding: 9px 10px 12px;
+  }
+
+  .storybook-hardcover::before {
+    inset: 4px;
+    border-radius: 18px;
+  }
+
+  .storybook-ribbon-bookmark {
+    top: -8px;
+    right: 18px;
+    width: 102px;
+    padding: 10px 6px 15px;
+    font-size: 11.5px;
+  }
+
+  .storybook-ribbon-bookmark small {
+    font-size: 9.5px;
+  }
+
+  .storybook-pages-stack {
+    border-radius: 14px;
+    padding: 0 4px 5px;
+    box-shadow:
+      0 3px 0 #d5c6a6,
+      0 6px 0 #c7b694,
+      0 8px 14px rgba(24, 16, 6, 0.3);
+  }
+
+  /* Single-column hardcover picture book: illustration on top, warm cream text below */
+  .storybook-spread {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #fdf9ee 0%, #fffcf3 55%, #f7efdc 100%);
+  }
+
+  .storybook-spine-gutter {
+    display: none;
+  }
+
+  .storybook-left-page {
+    padding: 12px 12px 8px;
+  }
+
+  .storybook-illu-frame {
+    min-height: 205px;
+    max-height: 230px;
+    border-width: 4px;
+    border-radius: 14px;
+    padding: 44px 12px 12px;
+  }
+
+  .storybook-illu-frame.is-quiz-frame {
+    min-height: 228px;
+    max-height: none;
+    padding: 44px 12px 10px;
+  }
+
+  .storybook-chapter-tag {
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .storybook-dino-img {
+    width: 148px;
+    max-height: 146px;
+  }
+
+  .storybook-dino-trigger.is-quiz-dino .storybook-dino-img {
+    width: 118px;
+    max-height: 112px;
+  }
+
+  .storybook-illu-caption {
+    padding: 8px 4px 0;
+    font-size: 12px;
+  }
+
+  .storybook-right-page {
+    padding: 10px 14px 14px;
+    gap: 10px;
+    border-top: 1.5px dashed rgba(180, 144, 92, 0.28);
+  }
+
+  .storybook-running-header {
+    width: 100%;
+    padding-bottom: 7px;
+    font-size: 11.5px;
+  }
+
+  .storybook-body-wrap {
+    padding: 4px 0;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+
+  .storybook-prose {
+    font-size: 20px;
+    line-height: 1.95;
+  }
+
+  .story-word-gem {
+    min-width: 36px;
+    height: 38px;
     font-size: 22px;
+    border-radius: 11px;
+    padding: 0 5px;
+    margin: 0 2px;
+  }
+
+  .story-word-gem.is-found::after {
+    width: 17px;
+    height: 17px;
+    font-size: 9px;
+    line-height: 13px;
+    top: -8px;
+    right: -6px;
+  }
+
+  .storybook-note-card {
+    padding: 10px 12px;
+    font-size: 13px;
+    gap: 9px;
+  }
+
+  .storybook-note-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+
+  .storybook-right-actions {
+    padding-right: 58px;
+    gap: 8px;
+  }
+
+  .storybook-voice-btn {
+    padding: 9px 15px;
+    font-size: 13.5px;
+  }
+
+  .storybook-page-folio {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  .storybook-page-curl {
+    width: 54px;
+    height: 54px;
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+
+  .storybook-quiz-bubble {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+
+  .storybook-quiz-qtext {
+    font-size: 14.5px;
+  }
+
+  .storybook-quiz-pane {
+    gap: 10px;
+    padding: 2px 0;
+  }
+
+  .storybook-quiz-prompt-hint {
+    font-size: 12.5px;
   }
 
   .story-quiz-options {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .story-quiz-opt {
-    flex-direction: row;
-    justify-content: flex-start;
-    padding: 12px 16px;
+    padding: 12px 6px;
+    border-radius: 16px;
+    gap: 5px;
+  }
+
+  .quiz-opt-emoji {
+    font-size: 28px;
+  }
+
+  .quiz-opt-char {
+    font-size: 26px;
+  }
+
+  .quiz-opt-label {
+    font-size: 12.5px;
+  }
+
+  .story-quiz-feedback {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .storybook-finish-btn {
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  /* Bottom mobile navigation bar */
+  .storybook-bottom-bar {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .storybook-mobile-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 244, 218, 0.72);
+    background: rgba(255, 250, 238, 0.94);
+    color: #4f3112;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(14, 8, 2, 0.28);
+    white-space: nowrap;
+  }
+
+  .storybook-mobile-nav.is-next {
+    background: linear-gradient(180deg, #ffd86b 0%, #f0a726 100%);
+    color: #5b3106;
+    border-color: rgba(255, 246, 212, 0.92);
+  }
+
+  .storybook-mobile-nav:disabled,
+  .storybook-mobile-nav.is-disabled-ghost {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .storybook-bottom-dots {
+    gap: 7px;
+    padding: 7px 12px;
+  }
+
+  .storybook-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .storybook-dot.active {
+    width: 20px;
+  }
+
+  /* Mobile bookshelf */
+  .bookshelf-backdrop {
+    padding: 10px;
+  }
+
+  .bookshelf-header {
+    padding: 12px 14px;
+  }
+
+  .bookshelf-title {
+    font-size: 18px;
+  }
+
+  .bookshelf-grid {
+    padding: 12px 14px 18px;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

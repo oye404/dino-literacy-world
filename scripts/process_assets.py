@@ -7,12 +7,14 @@ Process raw generated illustrations into game-ready optimized assets:
 
 from collections import deque
 from pathlib import Path
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "raw_assets"
+RAW_CHARS = RAW_DIR / "chars"
 OUT_SCENES = ROOT / "public" / "assets" / "scenes"
 OUT_DINOS = ROOT / "public" / "assets" / "dinos"
+OUT_CHARS = ROOT / "public" / "assets" / "chars"
 
 
 def remove_white_bg_floodfill(img: Image.Image, threshold: int = 238, soft_band: int = 24) -> Image.Image:
@@ -138,6 +140,21 @@ def process_dinos():
         print(f"[dino]  {src.name} -> {dst.relative_to(ROOT)} ({cut.size}, {dst.stat().st_size // 1024} KB)")
 
 
+def process_chars():
+    if not RAW_CHARS.exists():
+        return
+    OUT_CHARS.mkdir(parents=True, exist_ok=True)
+    for src in sorted(RAW_CHARS.glob("char-*.*")):
+        if src.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
+            continue
+        img = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
+        cropped = ImageOps.fit(img, (480, 360), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+        dst = OUT_CHARS / f"{src.stem}.webp"
+        cropped.save(dst, "WEBP", quality=86, method=6)
+        print(f"[char]  {src.name} -> {dst.relative_to(ROOT)} ({cropped.size}, {dst.stat().st_size // 1024} KB)")
+
+
 if __name__ == "__main__":
     process_scenes()
     process_dinos()
+    process_chars()

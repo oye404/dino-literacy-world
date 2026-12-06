@@ -2,6 +2,43 @@ import { DINO_CARDS, RARITY_CONFIG, type DinoCardDef, type RegionId } from '../d
 import { audio } from '../services/audio';
 import { storage } from '../services/storage';
 
+const LOCATION_PIN_SVG = `<svg class="loc-pin-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.4C4.9 1.4 2.6 3.7 2.6 6.7C2.6 10.4 8 14.8 8 14.8C8 14.8 13.4 10.4 13.4 6.7C13.4 3.7 11.1 1.4 8 1.4Z" fill="currentColor"/><circle cx="8" cy="6.6" r="2.1" fill="#fffdf8"/></svg>`;
+
+const ZOOM_SPEAKER_SVG = `<svg class="zoom-voice-speaker-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5.5a9.5 9.5 0 0 1 0 13"/></svg>`;
+
+const ZOOM_MUSEUM_SVG = `<svg class="zoom-voice-museum-svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M15 21V10"/><path d="M19 21V10"/><polygon points="12 3 2 9 22 9 12 3"/></svg>`;
+
+const ZOOM_CHEVRON_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+function renderMiniChinaSvg(dot: { x: number; y: number }): string {
+  return `
+    <svg class="mini-china-svg" viewBox="0 0 74 58" fill="none" aria-hidden="true">
+      <path d="M9 21 L14 14 L22 14 L26 17 L34 17 L41 13 L48 11 L52 5 L59 6 L64 11 L61 17 L56 20 L53 23 L57 27 L59 33 L56 39 L50 44 L43 47 L38 46 L35 49 L30 46 L25 45 L18 41 L12 37 L7 31 L6 26 Z"
+            fill="rgba(138, 102, 58, 0.14)" stroke="rgba(138, 102, 58, 0.44)" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="42.5" cy="52.5" rx="2.4" ry="1.6" fill="rgba(138, 102, 58, 0.34)"/>
+      <ellipse cx="58.5" cy="44.5" rx="1.6" ry="3.2" transform="rotate(14 58.5 44.5)" fill="rgba(138, 102, 58, 0.34)"/>
+      <circle cx="${dot.x}" cy="${dot.y}" r="6.5" fill="#e6503a" fill-opacity="0.24"/>
+      <circle cx="${dot.x}" cy="${dot.y}" r="3.4" fill="#e6503a" stroke="#ffffff" stroke-width="1.4"/>
+    </svg>
+  `;
+}
+
+function renderDinoLocationFooter(card: DinoCardDef): string {
+  const isLong = card.discoveryPlace.length >= 7;
+  return `
+    <div class="dino-card-loc-footer">
+      <div class="dino-card-loc-left">
+        ${renderMiniChinaSvg(card.chinaMapDot)}
+        <div class="dino-card-loc-meta">
+          <span class="dino-card-loc-kicker">化石发现地</span>
+          <span class="dino-card-loc-place${isLong ? ' is-long' : ''}">${card.discoveryPlace}</span>
+        </div>
+      </div>
+      <span class="dino-card-loc-era">${card.discoveryEraShort}</span>
+    </div>
+  `;
+}
+
 /**
  * Renders the Treasure Chest opening ceremony overlay.
  * Never reveals dinosaur name, artwork, or rarity until the mystery card flips open!
@@ -57,11 +94,15 @@ export function showChestRewardModal(
     const stage = overlay.querySelector('#mystery-stage') as HTMLElement;
     stage.innerHTML = `
       <div class="revealed-dino-card pop-in" style="--rarity-color: ${rarityStyle.color}; --rarity-glow: ${rarityStyle.glow}; background: ${rarityStyle.bgGradient}">
-        <div class="revealed-art-box">
-          <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+        <div class="revealed-dino-body">
+          <div class="rarity-ribbon" style="background: ${rarityStyle.color}">${rarityStyle.label}</div>
+          <div class="revealed-art-box">
+            <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+          </div>
+          <div class="revealed-dino-name">${card.name}</div>
+          <div class="revealed-dino-fact">${card.fact}</div>
         </div>
-        <div class="revealed-dino-name">${card.name}</div>
-        <div class="revealed-dino-fact">${card.fact}</div>
+        ${renderDinoLocationFooter(card)}
       </div>
       ${
         result.allCollected
@@ -193,12 +234,15 @@ export function showRandomChestDropModal(
     const stage = overlay.querySelector('#mystery-stage') as HTMLElement;
     stage.innerHTML = `
       <div class="revealed-dino-card pop-in" style="--rarity-color: ${rarityStyle.color}; --rarity-glow: ${rarityStyle.glow}; background: ${rarityStyle.bgGradient}">
-        <div class="rarity-ribbon" style="background: ${rarityStyle.color}">${rarityStyle.label}</div>
-        <div class="revealed-art-box">
-          <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+        <div class="revealed-dino-body">
+          <div class="rarity-ribbon" style="background: ${rarityStyle.color}">${rarityStyle.label}</div>
+          <div class="revealed-art-box">
+            <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+          </div>
+          <div class="revealed-dino-name">${card.name}</div>
+          <div class="revealed-dino-fact">${card.fact}</div>
         </div>
-        <div class="revealed-dino-name">${card.name}</div>
-        <div class="revealed-dino-fact">${card.fact}</div>
+        ${renderDinoLocationFooter(card)}
       </div>
       ${
         allCollected
@@ -274,13 +318,20 @@ export function showDinoAlbumModal(host: HTMLElement, onClose: () => void) {
           const r = RARITY_CONFIG[card.rarity];
           return `
             <button
+              type="button"
               class="album-card album-card-unlocked"
               data-dino-id="${card.id}"
               style="--rarity-color: ${r.color}; background: ${r.bgGradient}"
             >
               <span class="album-rarity-tag" style="background: ${r.color}">${r.label}</span>
-              <img src="${card.asset}" alt="${card.name}" class="album-card-img" />
-              <span class="album-card-name">${card.name}</span>
+              <div class="album-card-main">
+                <img src="${card.asset}" alt="${card.name}" class="album-card-img" />
+                <span class="album-card-name">${card.name}</span>
+              </div>
+              <div class="album-card-loc-bar">
+                ${LOCATION_PIN_SVG}
+                <span class="album-card-loc-text">${card.discoveryPlaceShort}</span>
+              </div>
             </button>
           `;
         }).join('')}
@@ -321,13 +372,38 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
   zoom.innerHTML = `
     <div class="zoom-stage pop-in" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow};">
       <button class="zoom-close-btn" id="zoom-close-btn" aria-label="关闭放大">✕</button>
-      <div class="revealed-dino-card zoom-card" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow}; background: ${r.bgGradient}">
-        <div class="revealed-art-box large">
-          <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+      <div class="zoom-card-column">
+        <div class="revealed-dino-card zoom-card" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow}; background: ${r.bgGradient}">
+          <div class="revealed-dino-body">
+            <div class="rarity-ribbon" style="background: ${r.color}">${r.label}</div>
+            <div class="revealed-art-box large">
+              <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+            </div>
+            <div class="revealed-dino-name">${card.name}</div>
+            <div class="revealed-dino-fact">${card.fact}</div>
+          </div>
+          ${renderDinoLocationFooter(card)}
         </div>
-        <div class="revealed-dino-name">${card.name}</div>
-        <div class="revealed-dino-fact">${card.fact}</div>
-        <button class="big-speaker-btn compact" id="zoom-voice-btn" aria-expanded="false" aria-controls="dino-science-panel">🔊 听恐龙介绍</button>
+        <button
+          type="button"
+          class="zoom-museum-voice-btn"
+          id="zoom-voice-btn"
+          aria-expanded="false"
+          aria-controls="dino-science-panel"
+        >
+          <span class="zoom-voice-orb" aria-hidden="true">
+            ${ZOOM_SPEAKER_SVG}
+            <span class="zoom-voice-eq"><span></span><span></span><span></span></span>
+          </span>
+          <span class="zoom-voice-copy">
+            <span class="zoom-voice-kicker">
+              ${ZOOM_MUSEUM_SVG}
+              <span data-role="voice-kicker">博物馆语音导览</span>
+            </span>
+            <span class="zoom-voice-label" data-role="voice-label">听博物馆中恐龙的介绍</span>
+          </span>
+          <span class="zoom-voice-chevron" aria-hidden="true">${ZOOM_CHEVRON_SVG}</span>
+        </button>
       </div>
       <aside class="dino-science-panel" id="dino-science-panel" aria-label="${card.name}科普介绍" hidden>
         <div class="dino-science-header">
@@ -351,11 +427,28 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
   const stageEl = zoom.querySelector('.zoom-stage') as HTMLElement;
   const cardEl = zoom.querySelector('.zoom-card') as HTMLElement;
   const voiceBtn = zoom.querySelector('#zoom-voice-btn') as HTMLButtonElement;
+  const voiceKickerEl = voiceBtn.querySelector('[data-role="voice-kicker"]') as HTMLElement;
+  const voiceLabelEl = voiceBtn.querySelector('[data-role="voice-label"]') as HTMLElement;
   const sciencePanel = zoom.querySelector('#dino-science-panel') as HTMLElement;
   const speakingBadge = zoom.querySelector('#dino-science-badge') as HTMLElement;
 
   let closed = false;
   let playSeq = 0;
+
+  const setVoiceBtnState = (state: 'idle' | 'speaking' | 'replay') => {
+    const isSpeaking = state === 'speaking';
+    voiceBtn.classList.toggle('speaking', isSpeaking);
+    if (state === 'idle') {
+      voiceKickerEl.textContent = '博物馆语音导览';
+      voiceLabelEl.textContent = '听博物馆中恐龙的介绍';
+    } else if (state === 'speaking') {
+      voiceKickerEl.textContent = '语音导览播放中…';
+      voiceLabelEl.textContent = '听博物馆中恐龙的介绍';
+    } else {
+      voiceKickerEl.textContent = '科普小档案已展开';
+      voiceLabelEl.textContent = '再听一遍博物馆的介绍';
+    }
+  };
 
   const closeZoom = () => {
     closed = true;
@@ -378,19 +471,17 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
     const mySeq = ++playSeq;
     const voiceEnabled = storage.getState().settings.voiceEnabled;
     if (voiceEnabled) {
-      voiceBtn.classList.add('speaking');
-      voiceBtn.textContent = '🔊 正在科普讲解…';
+      setVoiceBtnState('speaking');
       speakingBadge.hidden = false;
     } else {
-      voiceBtn.textContent = '🔊 再听恐龙科普';
+      setVoiceBtnState('replay');
       speakingBadge.hidden = true;
     }
 
     audio.playVoice(science.voiceId).finally(() => {
       if (closed || mySeq !== playSeq) return;
-      voiceBtn.classList.remove('speaking');
       speakingBadge.hidden = true;
-      voiceBtn.textContent = '🔊 再听恐龙科普';
+      setVoiceBtnState('replay');
     });
   });
 

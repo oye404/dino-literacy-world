@@ -166,6 +166,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  padding: 24px 20px 22px;
   border-radius: 38px;
   background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fffbf2 72%, #faefd9 100%);
   border: 4px solid rgba(232, 186, 108, 0.85);
@@ -175,7 +176,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   cursor: grab;
   user-select: none;
   touch-action: none;
@@ -217,30 +218,85 @@
   }
 }
 
+.pure-hero-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pure-grid-box {
+  position: relative;
+  width: min(260px, 68%, 32vh);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
 .pure-grid-svg {
   position: absolute;
-  width: min(300px, 76%);
-  height: auto;
-  aspect-ratio: 1 / 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  margin-top: -14px;
 }
 
 .pure-hanzi {
   position: relative;
   z-index: 2;
-  font-size: clamp(144px, 26vh, 214px);
+  font-size: clamp(118px, 21vh, 174px);
   line-height: 1;
   color: #321f0e;
-  margin-top: -14px;
   font-weight: 600;
   pointer-events: none;
 }
 
+.pure-bottom-cluster {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+/* Minimalist warm-paper word pills right above the sound button (Variant A) */
+.pure-words-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.pure-word-pill {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1.5px solid rgba(214, 173, 108, 0.38);
+  color: #53391e;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+}
+
+.pure-word-hl {
+  color: #c25b14;
+  font-weight: 900;
+}
+
 /* Tiny discreet sound pill at bottom of card */
 .pure-card-sound {
-  position: absolute;
-  bottom: 22px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -523,12 +579,25 @@
     border-radius: 32px;
   }
 
-  .pure-grid-svg {
-    width: min(244px, 76%);
+  .pure-card-front {
+    padding: 18px 16px 18px;
+  }
+
+  .pure-grid-box {
+    width: min(210px, 64vw, 28dvh);
   }
 
   .pure-hanzi {
-    font-size: clamp(136px, 38vw, 178px);
+    font-size: clamp(106px, 30vw, 146px);
+  }
+
+  .pure-bottom-cluster {
+    gap: 10px;
+  }
+
+  .pure-word-pill {
+    padding: 5px 14px;
+    font-size: 15px;
   }
 
   .pure-stamp {
@@ -547,7 +616,6 @@
   }
 
   .pure-card-sound {
-    bottom: 18px;
     padding: 6px 14px;
     font-size: 13px;
   }

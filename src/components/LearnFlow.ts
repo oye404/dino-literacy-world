@@ -4,7 +4,7 @@ import {
   REGION_ADVENTURE_SCENES,
   type AdventureHotspotDef,
 } from '../data/adventureData';
-import { CHARACTERS, REGIONS, type CharacterDef } from '../data/gameData';
+import { CHARACTERS, REGIONS, getCharPhotoAsset, type CharacterDef } from '../data/gameData';
 import { CHAR_LITERACY_META } from '../data/literacyMeta';
 import { OFFLINE_STROKE_DATA } from '../data/strokeData';
 import { renderPropSvg } from '../data/propArt';
@@ -1282,7 +1282,8 @@ export class LearnFlow {
    */
   private mountIndependentRead(body: HTMLElement) {
     const meta = CHAR_LITERACY_META[this.charDef.char];
-    const dinoAsset = getLookCompanionDino(this.charDef.regionId);
+    const charPhotoAsset = getCharPhotoAsset(this.charDef.id);
+    const photoLabel = `${this.charDef.char}（${meta.commonWords[0]}）`;
     let recorded = false;
 
     const recordReadDone = () => {
@@ -1320,7 +1321,15 @@ export class LearnFlow {
           </button>
 
           <div class="read-voice-panel">
-            <img src="${dinoAsset}" alt="" class="read-dino-companion" id="read-dino-img" aria-hidden="true" />
+            <img
+              src="${charPhotoAsset}"
+              alt="${photoLabel}"
+              class="read-dino-companion read-char-photo"
+              id="read-dino-img"
+              role="button"
+              tabindex="0"
+              aria-label="点击听「${this.charDef.char}」字读音：${meta.commonWords[0]}"
+            />
 
             <div class="read-phonetic-group">
               <div class="read-pinyin-text">${this.charDef.pinyin}</div>
@@ -1375,7 +1384,14 @@ export class LearnFlow {
     voiceBtn.addEventListener('click', triggerPronunciation);
     glyphTile.addEventListener('click', triggerPronunciation);
     wordsPill.addEventListener('click', triggerPronunciation);
+    dinoImg.addEventListener('click', triggerPronunciation);
     wordsPill.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerPronunciation();
+      }
+    });
+    dinoImg.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         triggerPronunciation();

@@ -108,6 +108,10 @@ export interface DinoCardDef {
   weight: number;
   asset: string;
   fact: string;
+  discoveryPlace: string;
+  discoveryPlaceShort: string;
+  discoveryEraShort: string;
+  chinaMapDot: { x: number; y: number };
   voiceId: string;
   voiceText: string;
   science: DinoScienceInfo;
@@ -872,6 +876,12 @@ export const CHARACTERS: Record<string, CharacterDef> = {
   },
 };
 
+export function getCharPhotoAsset(charOrId: string): string {
+  const def = CHARACTERS[charOrId];
+  const id = def ? def.id : charOrId;
+  return `./assets/chars/char-${id}.webp`;
+}
+
 export const DINO_CARDS: DinoCardDef[] = [
   // ==================== 普通 (4) ====================
   {
@@ -882,6 +892,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 40,
     asset: './assets/dinos/dino-mamenchisaurus.webp',
     fact: '发现于四川自贡，超长脖子几乎占了身体的一半，最爱吃高树梢上的嫩叶！',
+    discoveryPlace: '四川自贡',
+    discoveryPlaceShort: '四川自贡',
+    discoveryEraShort: '侏罗纪晚期',
+    chinaMapDot: { x: 33.5, y: 36.5 },
     voiceId: 'dino_mamenchisaurus',
     voiceText: '哇！你抽到了普通中国恐龙，马门溪龙！它住在四川自贡，长着占身体一半的超长脖子！',
     science: {
@@ -902,6 +916,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 40,
     asset: './assets/dinos/dino-lufengosaurus.webp',
     fact: '发现于云南禄丰，被誉为“中国第一龙”，是中国人自己发掘装架的第一具恐龙！',
+    discoveryPlace: '云南禄丰',
+    discoveryPlaceShort: '云南禄丰',
+    discoveryEraShort: '侏罗纪早期',
+    chinaMapDot: { x: 31, y: 43.5 },
     voiceId: 'dino_lufengosaurus',
     voiceText: '太棒了！你抽到了普通中国恐龙，许氏禄丰龙！它是发现于云南禄丰的中国第一龙！',
     science: {
@@ -922,6 +940,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 40,
     asset: './assets/dinos/dino-psittacosaurus.webp',
     fact: '发现于辽宁、山东与内蒙古，长着弯弯的鹦鹉嘴，还会一起照顾小宝宝！',
+    discoveryPlace: '辽宁·山东·内蒙古',
+    discoveryPlaceShort: '辽/鲁/内蒙',
+    discoveryEraShort: '白垩纪早期',
+    chinaMapDot: { x: 46, y: 19.5 },
     voiceId: 'dino_psittacosaurus',
     voiceText: '哇！你抽到了普通中国恐龙，鹦鹉嘴龙！它长着可爱的弯弯鹦鹉嘴，还是暖心的恐龙托儿所园长哦！',
     science: {
@@ -942,6 +964,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 40,
     asset: './assets/dinos/dino-shantungosaurus.webp',
     fact: '发现于山东诸城，是世界上已知体型最大的鸭嘴龙，温柔又高大！',
+    discoveryPlace: '山东诸城',
+    discoveryPlaceShort: '山东诸城',
+    discoveryEraShort: '白垩纪晚期',
+    chinaMapDot: { x: 52.5, y: 27.5 },
     voiceId: 'dino_shantungosaurus',
     voiceText: '太棒了！你抽到了普通中国恐龙，巨型山东龙！它来自山东诸城，是世界最大的鸭嘴龙！',
     science: {
@@ -964,6 +990,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 28,
     asset: './assets/dinos/dino-huayangosaurus.webp',
     fact: '发现于四川自贡，是最古老的剑龙家族成员，肩膀上还长着威风的大肩刺！',
+    discoveryPlace: '四川自贡',
+    discoveryPlaceShort: '四川自贡',
+    discoveryEraShort: '侏罗纪中期',
+    chinaMapDot: { x: 33.5, y: 36.5 },
     voiceId: 'dino_huayangosaurus',
     voiceText: '好厉害！你抽到了稀有中国恐龙，太白华阳龙！它来自四川自贡，肩膀上有超威风的防身大肩刺！',
     science: {
@@ -984,6 +1014,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 28,
     asset: './assets/dinos/dino-tuojiangosaurus.webp',
     fact: '发现于四川自贡沱江畔，背上排着整整齐齐的 15 对三角骨板！',
+    discoveryPlace: '四川自贡',
+    discoveryPlaceShort: '四川自贡',
+    discoveryEraShort: '侏罗纪晚期',
+    chinaMapDot: { x: 33.5, y: 36.5 },
     voiceId: 'dino_tuojiangosaurus',
     voiceText: '好厉害！你抽到了稀有中国恐龙，沱江龙！它住在四川自贡，背上有十五对漂亮的三角骨板！',
     science: {
@@ -1004,6 +1038,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 28,
     asset: './assets/dinos/dino-sinosauropteryx.webp',
     fact: '发现于辽宁北票，是世界最早发现原始羽毛的恐龙，尾巴像小浣熊一样带条纹！',
+    discoveryPlace: '辽宁北票',
+    discoveryPlaceShort: '辽宁北票',
+    discoveryEraShort: '白垩纪早期',
+    chinaMapDot: { x: 53.5, y: 18 },
     voiceId: 'dino_sinosauropteryx',
     voiceText: '好酷呀！你抽到了稀有中国恐龙，中华龙鸟！它来自辽宁北票，是世界最早发现长羽毛的恐龙哦！',
     science: {
@@ -1024,6 +1062,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 28,
     asset: './assets/dinos/dino-guanlong.webp',
     fact: '发现于新疆准噶尔五彩湾，是霸王龙的古老祖先，头顶戴着薄薄的彩色小皇冠！',
+    discoveryPlace: '新疆准噶尔',
+    discoveryPlaceShort: '新疆准噶尔',
+    discoveryEraShort: '侏罗纪晚期',
+    chinaMapDot: { x: 17, y: 20 },
     voiceId: 'dino_guanlong',
     voiceText: '真不错！你抽到了稀有中国恐龙，五彩冠龙！它来自新疆准噶尔，头顶戴着漂亮的彩色小皇冠！',
     science: {
@@ -1046,6 +1088,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 18,
     asset: './assets/dinos/dino-microraptor.webp',
     fact: '发现于辽宁朝阳，前肢和后腿都长着长长羽毛翅膀，能在树林间优雅滑翔！',
+    discoveryPlace: '辽宁朝阳',
+    discoveryPlaceShort: '辽宁朝阳',
+    discoveryEraShort: '白垩纪早期',
+    chinaMapDot: { x: 53.5, y: 18 },
     voiceId: 'dino_microraptor',
     voiceText: '哇哦！你抽到了史诗中国恐龙，四翼小盗龙！它来自辽宁朝阳，有四只亮晶晶的羽毛翅膀会滑翔！',
     science: {
@@ -1066,6 +1112,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 18,
     asset: './assets/dinos/dino-yangchuanosaurus.webp',
     fact: '发现于重庆永川，是中国侏罗纪最威风的大型肉食恐龙霸主！',
+    discoveryPlace: '重庆永川',
+    discoveryPlaceShort: '重庆永川',
+    discoveryEraShort: '侏罗纪晚期',
+    chinaMapDot: { x: 36.5, y: 36.5 },
     voiceId: 'dino_yangchuanosaurus',
     voiceText: '哇哦！你抽到了史诗中国恐龙，永川龙！它发现于重庆永川，是中国侏罗纪最威风的大霸主！',
     science: {
@@ -1086,6 +1136,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 18,
     asset: './assets/dinos/dino-beibeilong.webp',
     fact: '发现于河南西峡、亲戚遍布江西赣州，是从超大恐龙蛋里发现的毛茸茸护蛋小宝贝！',
+    discoveryPlace: '河南西峡·江西赣州',
+    discoveryPlaceShort: '河南·江西',
+    discoveryEraShort: '白垩纪晚期',
+    chinaMapDot: { x: 47, y: 39.5 },
     voiceId: 'dino_beibeilong',
     voiceText: '太惊喜了！你抽到了史诗中国恐龙，中华贝贝龙！它是从巨型恐龙蛋化石里发现的毛茸茸小宝贝！',
     science: {
@@ -1108,6 +1162,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 10,
     asset: './assets/dinos/dino-yutyrannus.webp',
     fact: '发现于辽宁北票，体长 9 米却浑身披着厚厚暖暖的羽毛，是最大的羽毛霸王！',
+    discoveryPlace: '辽宁北票',
+    discoveryPlaceShort: '辽宁北票',
+    discoveryEraShort: '白垩纪早期',
+    chinaMapDot: { x: 53.5, y: 18 },
     voiceId: 'dino_yutyrannus',
     voiceText: '太了不起了！你抽到了传说中国恐龙，华丽羽王龙！它来自辽宁北票，是9米长毛茸茸的羽翼大霸王！',
     science: {
@@ -1128,6 +1186,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 10,
     asset: './assets/dinos/dino-zhuchengtyrannus.webp',
     fact: '发现于山东诸城，是亚洲白垩纪最庞大的巨型暴龙之一，气势超级威风！',
+    discoveryPlace: '山东诸城',
+    discoveryPlaceShort: '山东诸城',
+    discoveryEraShort: '白垩纪晚期',
+    chinaMapDot: { x: 52.5, y: 27.5 },
     voiceId: 'dino_zhuchengtyrannus',
     voiceText: '太了不起了！你抽到了传说中国恐龙，诸城暴龙！它是山东诸城最威风的亚洲巨型暴龙大明星！',
     science: {
@@ -1150,6 +1212,10 @@ export const DINO_CARDS: DinoCardDef[] = [
     weight: 4,
     asset: './assets/dinos/dino-guanling_ichthyosaur.webp',
     fact: '灵感源自贵州关岭三叠纪鱼龙化石群，跃出东海浪花时浑身闪耀金色光芒！',
+    discoveryPlace: '贵州关岭',
+    discoveryPlaceShort: '贵州关岭',
+    discoveryEraShort: '三叠纪晚期',
+    chinaMapDot: { x: 36.5, y: 42 },
     voiceId: 'dino_guanling_ichthyosaur',
     voiceText: '不可思议！你抽到了隐藏款中国明星，关岭黄金鱼龙！它是贵州关岭远古海洋里闪耀金光的神秘精灵！',
     science: {

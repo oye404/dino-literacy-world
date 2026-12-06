@@ -1,4 +1,5 @@
 import { CHARACTERS, REGIONS } from '../data/gameData';
+import { CHAR_LITERACY_META } from '../data/literacyMeta';
 import { audio } from '../services/audio';
 import { storage } from '../services/storage';
 
@@ -22,8 +23,20 @@ const FAST_SWIPE_DISTANCE = 44;
 const FAST_SWIPE_VELOCITY = 0.48; // px/ms
 const FLYOUT_DURATION_MS = 280;
 
-function getFirstWord(wordField: string): string {
-  return wordField.split(/[、，,]/)[0]?.trim() || wordField;
+function getReviewWords(ch: string, fallbackWordField: string): string[] {
+  const metaWords = CHAR_LITERACY_META[ch]?.commonWords;
+  if (metaWords && metaWords.length >= 2) {
+    return metaWords.slice(0, 2);
+  }
+  return fallbackWordField
+    .split(/[、，,]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 2);
+}
+
+function renderHighlightedWord(word: string, targetChar: string): string {
+  return word.split(targetChar).join(`<span class="pure-word-hl">${targetChar}</span>`);
 }
 
 export function getLearnedCharsForReview(): string[] {
@@ -362,6 +375,10 @@ export function showSwipeReviewModal(modalLayer: HTMLElement, onClose?: () => vo
     const behindCount = deck.length - 1 - currentIndex;
     const showBack2 = behindCount >= 2;
     const showBack1 = behindCount >= 1;
+    const reviewWords = getReviewWords(charDef.char, charDef.word);
+    const wordsHtml = reviewWords
+      .map((w) => `<span class="pure-word-pill">${renderHighlightedWord(w, charDef.char)}</span>`)
+      .join('');
 
     stageEl.innerHTML = `
       <div class="pure-card-stack">
@@ -370,12 +387,21 @@ export function showSwipeReviewModal(modalLayer: HTMLElement, onClose?: () => vo
         <div class="pure-card-front ${animateEnter ? 'is-entering' : ''}" data-role="card" data-char="${charDef.char}">
           <div class="pure-stamp know" data-role="stamp-know" aria-hidden="true">认识了</div>
           <div class="pure-stamp unknown" data-role="stamp-unknown" aria-hidden="true">不认识</div>
-          ${MIZIGE_SVG}
-          <div class="pure-hanzi kaiti-font" data-role="glyph">${charDef.char}</div>
-          <button class="pure-card-sound" type="button" data-role="sound-btn" aria-label="听读音">
-            <span aria-hidden="true">🔊</span>
-            <span data-role="sound-txt">听读音</span>
-          </button>
+          <div class="pure-hero-area">
+            <div class="pure-grid-box">
+              ${MIZIGE_SVG}
+              <div class="pure-hanzi kaiti-font" data-role="glyph">${charDef.char}</div>
+            </div>
+          </div>
+          <div class="pure-bottom-cluster">
+            <div class="pure-words-row" aria-label="常用组词">
+              ${wordsHtml}
+            </div>
+            <button class="pure-card-sound" type="button" data-role="sound-btn" aria-label="听读音与组词">
+              <span aria-hidden="true">🔊</span>
+              <span data-role="sound-txt">听读音</span>
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -391,12 +417,11 @@ export function showSwipeReviewModal(modalLayer: HTMLElement, onClose?: () => vo
       if (isAnimating || closed) return;
       audio.unlock();
       usedPeekVoice = true;
-      const firstWord = getFirstWord(charDef.word);
       if (activeSoundTxt) {
-        activeSoundTxt.textContent = `${charDef.pinyin} · ${firstWord}`;
+        activeSoundTxt.textContent = charDef.pinyin;
       }
       activeSoundBtn?.classList.add('is-revealed');
-      void audio.playVoice(`char_${charDef.id}_single`);
+      void audio.playVoice(`char_${charDef.id}_read`);
     });
 
     bindCardDrag(activeCardEl);
@@ -436,15 +461,14 @@ export function showSwipeReviewModal(modalLayer: HTMLElement, onClose?: () => vo
       activeUnknownStamp?.classList.add('is-visible');
       activeKnowStamp?.classList.remove('is-visible');
 
-      const firstWord = getFirstWord(charDef.word);
       if (activeSoundTxt) {
-        activeSoundTxt.textContent = `${charDef.pinyin} · ${firstWord}`;
+        activeSoundTxt.textContent = charDef.pinyin;
       }
       activeSoundBtn?.classList.add('is-revealed');
 
       audio.sfxGentleNudge();
       scheduleTimer(() => {
-        void audio.playVoice(`char_${charDef.id}_single`);
+        void audio.playVoice(`char_${charDef.id}_read`);
       }, 110);
 
       storage.recordObservation(ch, {

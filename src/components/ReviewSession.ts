@@ -1,4 +1,4 @@
-import { CHARACTERS, type RegionId } from '../data/gameData';
+import { CHARACTERS, getCharPhotoAsset, type RegionId } from '../data/gameData';
 import { CHAR_LITERACY_META } from '../data/literacyMeta';
 import { audio } from '../services/audio';
 import { storage } from '../services/storage';
@@ -61,16 +61,6 @@ function buildReviewChoices(targetChar: string): string[] {
  * - 交替呈现「无提示独立认读」「更换生活语境场景迁移」「场景回看巩固」；
  * - 根据真实表现动态更新 6 级掌握状态与下一次建议复习间隔。
  */
-const REVIEW_DINO_BY_REGION: Record<RegionId, string> = {
-  forest: './assets/dinos/dino-huayangosaurus.webp',
-  volcano: './assets/dinos/dino-lufengosaurus.webp',
-  bay: './assets/dinos/dino-shantungosaurus.webp',
-  grassland: './assets/dinos/dino-psittacosaurus.webp',
-  rainbow: './assets/dinos/dino-microraptor.webp',
-  tribe: './assets/dinos/dino-guanlong.webp',
-  starforest: './assets/dinos/dino-beibeilong.webp',
-};
-
 export class ReviewSession {
   private container: HTMLElement;
   private options: ReviewSessionOptions;
@@ -208,7 +198,8 @@ export class ReviewSession {
   private renderIndependentRead(item: ReviewItem) {
     const def = CHARACTERS[item.char];
     const meta = CHAR_LITERACY_META[item.char];
-    const dinoAsset = REVIEW_DINO_BY_REGION[def.regionId] ?? './assets/dinos/dino-huayangosaurus.webp';
+    const charPhotoAsset = getCharPhotoAsset(def.id);
+    const photoLabel = `${item.char}（${meta.commonWords[0]}）`;
     const isLast = this.idx >= this.items.length - 1;
     let locked = false;
 
@@ -235,7 +226,15 @@ export class ReviewSession {
         </button>
 
         <div class="read-voice-panel">
-          <img src="${dinoAsset}" alt="" class="read-dino-companion" id="rev-dino-img" aria-hidden="true" />
+          <img
+            src="${charPhotoAsset}"
+            alt="${photoLabel}"
+            class="read-dino-companion read-char-photo"
+            id="rev-dino-img"
+            role="button"
+            tabindex="0"
+            aria-label="点击听「${item.char}」字读音：${meta.commonWords[0]}"
+          />
 
           <div class="read-phonetic-group">
             <div class="read-pinyin-text">${def.pinyin}</div>
@@ -293,7 +292,14 @@ export class ReviewSession {
     voiceBtn.addEventListener('click', triggerVoice);
     glyphTile.addEventListener('click', triggerVoice);
     wordsPill.addEventListener('click', triggerVoice);
+    dinoImg.addEventListener('click', triggerVoice);
     wordsPill.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerVoice();
+      }
+    });
+    dinoImg.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         triggerVoice();
