@@ -1244,6 +1244,161 @@ body,
   font-weight: 800;
 }
 
+/* Surprise random treasure chest drop ceremony */
+.chest-drop-backdrop {
+  background: radial-gradient(circle at 50% 44%, rgba(64, 42, 16, 0.72) 0%, rgba(18, 13, 8, 0.78) 100%);
+}
+
+.chest-drop-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: chestDropFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chest-drop-kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 224, 128, 0.2);
+  border: 1.5px solid rgba(255, 226, 136, 0.65);
+  color: #ffea9c;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.chest-drop-title {
+  margin: 0;
+  color: #fffaf0;
+  font-size: clamp(24px, 4.4vw, 32px);
+  font-weight: 900;
+  text-shadow: 0 4px 16px rgba(24, 12, 4, 0.5);
+}
+
+.chest-drop-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 28px 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: chestFallBounce 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chest-drop-btn:active {
+  transform: scale(0.95);
+}
+
+.chest-drop-rays {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 140, 0.56) 0%,
+    rgba(255, 198, 72, 0.22) 45%,
+    rgba(255, 198, 72, 0) 72%
+  );
+  pointer-events: none;
+  animation: chestGlowPulse 2.1s ease-in-out infinite;
+}
+
+.chest-drop-svg {
+  position: relative;
+  z-index: 2;
+  width: clamp(190px, 42vw, 236px);
+  height: auto;
+  filter: drop-shadow(0 18px 28px rgba(18, 10, 4, 0.48));
+  animation: chestIdleWiggle 2.2s ease-in-out 0.72s infinite;
+}
+
+.chest-drop-tip {
+  position: relative;
+  z-index: 2;
+  padding: 11px 28px;
+  font-size: 20px;
+  background: linear-gradient(180deg, #ffe37d 0%, #f7b831 100%);
+  border: 3px solid #fff7d4;
+  box-shadow: 0 8px 20px rgba(247, 184, 49, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  animation: chestTipPulse 1.5s ease-in-out infinite;
+}
+
+.chest-drop-sparkle {
+  position: absolute;
+  z-index: 3;
+  color: #ffe993;
+  font-size: 22px;
+  text-shadow: 0 0 12px rgba(255, 214, 92, 0.9);
+  pointer-events: none;
+  animation: chestSparkleFloat 1.8s ease-in-out infinite;
+}
+
+.chest-drop-sparkle.s1 { top: 14px; left: 22px; animation-delay: 0s; }
+.chest-drop-sparkle.s2 { top: 20px; right: 20px; font-size: 26px; animation-delay: 0.35s; }
+.chest-drop-sparkle.s3 { bottom: 72px; left: 12px; font-size: 18px; animation-delay: 0.7s; }
+.chest-drop-sparkle.s4 { bottom: 68px; right: 10px; font-size: 22px; animation-delay: 1.05s; }
+
+@keyframes chestFallBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-130px) scale(0.76);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(12px) scale(1.06, 0.94);
+  }
+  74% {
+    transform: translateY(-10px) scale(0.98, 1.03);
+  }
+  88% {
+    transform: translateY(4px) scale(1.02, 0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chestIdleWiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  20% { transform: rotate(-3.5deg) translateY(-4px); }
+  35% { transform: rotate(3.5deg) translateY(-5px); }
+  50% { transform: rotate(-2deg) translateY(-2px); }
+  65% { transform: rotate(0deg) translateY(0); }
+}
+
+@keyframes chestGlowPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.78; }
+  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+}
+
+@keyframes chestTipPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes chestSparkleFloat {
+  0%, 100% { transform: translateY(0) scale(0.88); opacity: 0.65; }
+  50% { transform: translateY(-8px) scale(1.15); opacity: 1; }
+}
+
+@keyframes chestDropFadeIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .revealed-dino-card {
   position: relative;
   width: 300px;

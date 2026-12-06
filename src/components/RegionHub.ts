@@ -406,6 +406,7 @@ export class RegionHub {
   private onBack: () => void;
   private onSelectChar: (ch: string, mode?: 'adventure' | 'write') => void;
   private onOpenChest: (regionId: RegionId, chestType: 'main' | 'review') => void;
+  private onTryRandomChest: (source: 'review', label: string) => void;
   private onOpenAlbum: () => void;
   private onOpenStory: (regionId: RegionId) => void;
   private bubbleTimer: number | null = null;
@@ -419,6 +420,7 @@ export class RegionHub {
       onBack: () => void;
       onSelectChar: (ch: string, mode?: 'adventure' | 'write') => void;
       onOpenChest: (regionId: RegionId, chestType: 'main' | 'review') => void;
+      onTryRandomChest: (source: 'review', label: string) => void;
       onOpenAlbum: () => void;
       onOpenStory: (regionId: RegionId) => void;
     }
@@ -428,6 +430,7 @@ export class RegionHub {
     this.onBack = callbacks.onBack;
     this.onSelectChar = callbacks.onSelectChar;
     this.onOpenChest = callbacks.onOpenChest;
+    this.onTryRandomChest = callbacks.onTryRandomChest;
     this.onOpenAlbum = callbacks.onOpenAlbum;
     this.onOpenStory = callbacks.onOpenStory;
     this.render();
@@ -716,11 +719,9 @@ export class RegionHub {
       regionId: this.region.id,
       onExit: (completedAll) => {
         this.activeReview = null;
-        if (completedAll && !storage.isReviewChestClaimed(this.region.id)) {
-          audio.sfxChestOpen();
-          this.onOpenChest(this.region.id, 'review');
-        } else {
-          this.render(false);
+        this.render(false);
+        if (completedAll) {
+          this.onTryRandomChest('review', '跨场景巩固');
         }
       },
     });

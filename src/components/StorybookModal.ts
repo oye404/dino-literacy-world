@@ -22,7 +22,7 @@ function renderInteractiveSentence(page: StoryPageDef, foundTarget: boolean): st
 export function showStorybookModal(
   modalLayer: HTMLElement,
   regionId: RegionId,
-  onClose?: () => void
+  onClose?: (completed: boolean) => void
 ) {
   const book: StoryBookDef = getStoryBookByRegion(regionId);
   const totalSteps = book.pages.length + 1; // 4 pages + 1 fun quiz/ending page
@@ -46,7 +46,7 @@ export function showStorybookModal(
     audio.sfxPageFlip();
     window.removeEventListener('keydown', onKeyDown);
     backdrop.remove();
-    onClose?.();
+    onClose?.(quizSolved);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {

@@ -176,6 +176,7 @@ export interface SaveState {
   chars: Record<string, CharProgress>;
   claimedRegionChests: Record<string, boolean>;
   claimedReviewChests: Record<string, boolean>;
+  chestDropStreak: number;
   collectedDinos: string[];
   completedStories: string[];
   metDinos: string[];
@@ -380,6 +381,7 @@ function createDefaultState(): SaveState {
     chars: {},
     claimedRegionChests: {},
     claimedReviewChests: {},
+    chestDropStreak: 0,
     collectedDinos: [],
     completedStories: [],
     metDinos: [],
@@ -453,6 +455,10 @@ class StorageService {
         chars: migratedChars,
         claimedRegionChests: parsed.claimedRegionChests ?? {},
         claimedReviewChests: parsed.claimedReviewChests ?? {},
+        chestDropStreak:
+          typeof parsed.chestDropStreak === 'number' && parsed.chestDropStreak >= 0
+            ? Math.floor(parsed.chestDropStreak)
+            : 0,
         collectedDinos: migrateCollectedDinos(parsed.collectedDinos),
         completedStories: Array.isArray(parsed.completedStories)
           ? Array.from(new Set(parsed.completedStories.filter((s): s is string => typeof s === 'string')))
@@ -1081,6 +1087,63 @@ class StorageService {
     return {
       card: picked,
       alreadyClaimed: false,
+      allCollected: this.state.collectedDinos.length >= DINO_CARDS.length,
+    };
+  }
+
+  /**
+   * 学习过程中随机掉落神秘恐龙宝箱（带伪随机递增保底，不重复抽取未收集恐龙）：
+   * - 首张恐龙：第 1 次完成 50% 掉落，第 2 次必掉，让孩子快速获得第一张图鉴惊喜
+   * - 日常学字（learn）：连续 0 次未掉 30% -> 1 次未掉 62% -> 2 次未掉 100% 保底（约每学 2 个字掉 1 个）
+   * - 巩固复习 / 绘本阅读（review / story）：55% 起步，1 次未掉必掉
+   * - 全部 14 只集齐后不再掉落空宝箱
+   */
+  rollRandomLearningChest(
+    source: 'learn' | 'review' | 'story' = 'learn'
+  ): { dropped: boolean; card: DinoCardDef | null; allCollected: boolean } {
+    const pool = DINO_CARDS.filter((d) => !this.state.collectedDinos.includes(d.id));
+    if (pool.length === 0) {
+      return { dropped: false, card: null, allCollected: true };
+    }
+
+    const streak = this.state.chestDropStreak;
+    let dropChance: number;
+    if (source === 'review' || source === 'story') {
+      dropChance = streak >= 1 ? 1 : 0.55;
+    } else if (this.state.collectedDinos.length === 0) {
+      dropChance = streak >= 1 ? 1 : 0.5;
+    } else if (streak >= 2) {
+      dropChance = 1;
+    } else if (streak === 1) {
+      dropChance = 0.62;
+    } else {
+      dropChance = 0.3;
+    }
+
+    if (Math.random() >= dropChance) {
+      this.state.chestDropStreak = streak + 1;
+      this.save();
+      return { dropped: false, card: null, allCollected: false };
+    }
+
+    const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
+    let roll = Math.random() * totalWeight;
+    let picked = pool[pool.length - 1];
+    for (const item of pool) {
+      roll -= item.weight;
+      if (roll <= 0) {
+        picked = item;
+        break;
+      }
+    }
+
+    this.state.chestDropStreak = 0;
+    this.state.collectedDinos.push(picked.id);
+    this.save();
+
+    return {
+      dropped: true,
+      card: picked,
       allCollected: this.state.collectedDinos.length >= DINO_CARDS.length,
     };
   }

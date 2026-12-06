@@ -40,6 +40,7 @@ VOICE_ITEMS: dict[str, str] = {
     "write_wrong_stroke": "顺着亮亮的提示线慢慢画，你一定可以的！",
     "write_complete": "写得太漂亮了！你学会这个字啦！",
     "chest_ready": "哇！五个字都学完啦！快点一点闪闪发光的宝箱吧！",
+    "chest_random_drop": "哇！天上掉下一个闪闪发光的恐龙宝箱！快点开看看里面藏着哪只神秘恐龙吧！",
     "chest_locked": "把这里的五个字都学完，就能打开神秘宝箱啦！",
     "chest_all_collected": "哇塞！太了不起了！你已经集齐了全部14只中国恐龙图鉴！",
     "review_intro": "欢迎来到独立认字挑战！听一听声音，选出正确的汉字吧！",

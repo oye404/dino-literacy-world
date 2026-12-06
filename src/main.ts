@@ -18,7 +18,11 @@ import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
 import { LearnFlow } from './components/LearnFlow';
 import { ReviewSession } from './components/ReviewSession';
-import { showChestRewardModal, showDinoAlbumModal } from './components/ChestAndAlbum';
+import {
+  showChestRewardModal,
+  showDinoAlbumModal,
+  showRandomChestDropModal,
+} from './components/ChestAndAlbum';
 import { showEyeCareModal } from './components/EyeCareModal';
 import { showParentModal } from './components/ParentModal';
 import { showStorybookModal, showStoryBookshelfModal } from './components/StorybookModal';
@@ -423,6 +427,9 @@ class DinoLiteracyApp {
       onBack: () => this.returnToMap(),
       onSelectChar: (ch, mode) => this.enterLearnChar(ch, mode),
       onOpenChest: (rid, chestType) => this.openChest(rid, chestType),
+      onTryRandomChest: (source, label) => {
+        this.tryTriggerRandomChest(source, label);
+      },
       onOpenAlbum: () => this.openAlbum(),
       onOpenStory: (rid) => this.openStorybook(rid),
     });
@@ -440,7 +447,11 @@ class DinoLiteracyApp {
       (completedAll) => {
         this.learnFlow = null;
         this.diorama?.syncLandmarks();
-        this.enterRegion(this.activeRegionId, completedAll && storage.canOpenRegionChest(this.activeRegionId));
+        this.enterRegion(this.activeRegionId, false);
+        this.refreshMapUI();
+        if (completedAll) {
+          this.tryTriggerRandomChest('learn', `学会「${ch}」字`);
+        }
       },
       { initialStep: mode }
     );
@@ -465,13 +476,42 @@ class DinoLiteracyApp {
   private openStorybook(regionId: RegionId) {
     if (this.isStoryOpen) return;
     this.isStoryOpen = true;
-    showStorybookModal(this.modalLayer, regionId, () => {
+    showStorybookModal(this.modalLayer, regionId, (completed) => {
       this.isStoryOpen = false;
       this.refreshMapUI();
       if (this.mode === 'region') {
         this.regionHub?.render(false);
       }
+      if (completed) {
+        this.tryTriggerRandomChest('story', '读完恐龙绘本');
+      }
     });
+  }
+
+  private tryTriggerRandomChest(
+    source: 'learn' | 'review' | 'story',
+    sourceLabel: string
+  ): boolean {
+    const result = storage.rollRandomLearningChest(source);
+    if (!result.dropped || !result.card) {
+      return false;
+    }
+    this.refreshMapUI();
+    eyeCare.setDeferred(true);
+    showRandomChestDropModal(
+      this.modalLayer,
+      result.card,
+      result.allCollected,
+      sourceLabel,
+      () => {
+        this.refreshMapUI();
+        if (this.mode === 'region') {
+          this.regionHub?.render(false);
+        }
+        eyeCare.setDeferred(false);
+      }
+    );
+    return true;
   }
 
   private openChest(regionId: RegionId, chestType: 'main' | 'review') {
