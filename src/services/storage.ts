@@ -75,10 +75,26 @@ export type TaskRecordType =
   | 'play'
   | 'look'
   | 'listen_find'
+  | 'comprehension'
   | 'context_transfer'
+  | 'story_reading'
   | 'independent_read'
   | 'review'
   | 'write_optional';
+
+export interface FourDimMetricItem {
+  rate: number | null;
+  passed: number;
+  total: number;
+}
+
+export interface FourDimMetrics {
+  independentRead: FourDimMetricItem;
+  comprehension: FourDimMetricItem;
+  transfer: FourDimMetricItem;
+  retention: FourDimMetricItem;
+  fragileChars: string[];
+}
 
 export type ReviewReason =
   | 'need_scene_revisit'
@@ -134,9 +150,13 @@ export interface CharProgress {
   completedTaskTypes: TaskRecordType[];
   usedHintCount: number;
   independentReadCount: number;
+  independentReadFailCount: number;
+  comprehensionPassCount: number;
+  comprehensionFailCount: number;
   transferPassCount: number;
   transferFailCount: number;
   delayedRetentionCount: number;
+  delayedRetentionFailCount: number;
   consecutiveMisses: number;
   /** 描红作为可选书写练习，单独记录，绝不与识字掌握混为一谈 */
   writingPracticed: boolean;
@@ -157,6 +177,8 @@ export interface SaveState {
   claimedRegionChests: Record<string, boolean>;
   claimedReviewChests: Record<string, boolean>;
   collectedDinos: string[];
+  completedStories: string[];
+  metDinos: string[];
   builtLandmarks: Record<string, boolean>;
   seenUnlockedRoutes: string[];
   recentEvents: LearningObservationEvent[];
@@ -232,9 +254,13 @@ function createDefaultCharProgress(): CharProgress {
     completedTaskTypes: [],
     usedHintCount: 0,
     independentReadCount: 0,
+    independentReadFailCount: 0,
+    comprehensionPassCount: 0,
+    comprehensionFailCount: 0,
     transferPassCount: 0,
     transferFailCount: 0,
     delayedRetentionCount: 0,
+    delayedRetentionFailCount: 0,
     consecutiveMisses: 0,
     writingPracticed: false,
     lastObservation: '尚未开始接触',
@@ -334,9 +360,13 @@ function migrateCharProgress(raw: Partial<CharProgress> | undefined): CharProgre
     completedTaskTypes,
     usedHintCount: typeof raw.usedHintCount === 'number' ? raw.usedHintCount : 0,
     independentReadCount: typeof raw.independentReadCount === 'number' ? raw.independentReadCount : 0,
+    independentReadFailCount: typeof raw.independentReadFailCount === 'number' ? raw.independentReadFailCount : 0,
+    comprehensionPassCount: typeof raw.comprehensionPassCount === 'number' ? raw.comprehensionPassCount : 0,
+    comprehensionFailCount: typeof raw.comprehensionFailCount === 'number' ? raw.comprehensionFailCount : 0,
     transferPassCount: typeof raw.transferPassCount === 'number' ? raw.transferPassCount : 0,
     transferFailCount: typeof raw.transferFailCount === 'number' ? raw.transferFailCount : 0,
     delayedRetentionCount: typeof raw.delayedRetentionCount === 'number' ? raw.delayedRetentionCount : 0,
+    delayedRetentionFailCount: typeof raw.delayedRetentionFailCount === 'number' ? raw.delayedRetentionFailCount : 0,
     consecutiveMisses: typeof raw.consecutiveMisses === 'number' ? raw.consecutiveMisses : 0,
     writingPracticed: Boolean(raw.writingPracticed) || stepsDone.write,
     legacyListenPassed,
@@ -346,11 +376,13 @@ function migrateCharProgress(raw: Partial<CharProgress> | undefined): CharProgre
 
 function createDefaultState(): SaveState {
   return {
-    version: 2,
+    version: 3,
     chars: {},
     claimedRegionChests: {},
     claimedReviewChests: {},
     collectedDinos: [],
+    completedStories: [],
+    metDinos: [],
     builtLandmarks: {},
     seenUnlockedRoutes: [],
     recentEvents: [],
@@ -417,12 +449,17 @@ class StorageService {
 
       return {
         ...def,
-        ...parsed,
-        version: 2,
+        version: 3,
         chars: migratedChars,
         claimedRegionChests: parsed.claimedRegionChests ?? {},
         claimedReviewChests: parsed.claimedReviewChests ?? {},
         collectedDinos: migrateCollectedDinos(parsed.collectedDinos),
+        completedStories: Array.isArray(parsed.completedStories)
+          ? Array.from(new Set(parsed.completedStories.filter((s): s is string => typeof s === 'string')))
+          : [],
+        metDinos: Array.isArray(parsed.metDinos)
+          ? Array.from(new Set(parsed.metDinos.filter((d): d is string => typeof d === 'string')))
+          : [],
         builtLandmarks: parsed.builtLandmarks ?? {},
         seenUnlockedRoutes: Array.isArray(parsed.seenUnlockedRoutes)
           ? Array.from(new Set(parsed.seenUnlockedRoutes.filter((r): r is string => typeof r === 'string')))
@@ -585,6 +622,20 @@ class StorageService {
         }
         break;
 
+      case 'comprehension':
+        next.seen = true;
+        next.stepsDone.play = true;
+        next.mastery = promoteMastery(next.mastery, 'introduced');
+        if (input.independent && !input.usedHint) {
+          next.comprehensionPassCount += 1;
+        } else {
+          next.comprehensionFailCount += 1;
+        }
+        if (next.nextReviewAt === 0) {
+          next.nextReviewAt = now + DAY_MS;
+        }
+        break;
+
       case 'independent_read':
         next.seen = true;
         next.guided = true;
@@ -607,6 +658,10 @@ class StorageService {
           next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
         } else {
           // 需要语音提示或未独立读出 → 诚实记为 prompted，缩短复习间隔
+          next.independentReadFailCount += 1;
+          if (input.isReview && isDelayedGap) {
+            next.delayedRetentionFailCount += 1;
+          }
           next.mastery = promoteMastery(next.mastery, 'prompted');
           if (!input.independent) {
             next.consecutiveMisses += 1;
@@ -616,6 +671,7 @@ class StorageService {
         }
         break;
 
+      case 'story_reading':
       case 'context_transfer':
         next.seen = true;
         next.guided = true;
@@ -638,6 +694,9 @@ class StorageService {
           next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
         } else {
           next.transferFailCount += 1;
+          if (input.isReview && isDelayedGap) {
+            next.delayedRetentionFailCount += 1;
+          }
           next.consecutiveMisses += 1;
           next.mastery = promoteMastery(next.mastery, 'prompted');
           next.reviewIntervalDays = 1;
@@ -662,6 +721,10 @@ class StorageService {
           next.reviewIntervalDays = nextLongerInterval(prev.reviewIntervalDays);
           next.nextReviewAt = now + next.reviewIntervalDays * DAY_MS;
         } else {
+          next.independentReadFailCount += 1;
+          if (isDelayedGap) {
+            next.delayedRetentionFailCount += 1;
+          }
           next.consecutiveMisses += 1;
           next.mastery = promoteMastery(next.mastery, 'prompted');
           next.reviewIntervalDays = 1;
@@ -789,6 +852,110 @@ class StorageService {
 
   getRecentEvents(limit = 8): LearningObservationEvent[] {
     return this.state.recentEvents.slice(0, limit);
+  }
+
+  /** 记录场景探索/恐龙任务/救援中的语义理解表现 */
+  recordComprehension(ch: string, passedCleanly: boolean, note: string) {
+    this.recordObservation(ch, {
+      taskType: 'comprehension',
+      independent: passedCleanly,
+      usedHint: !passedCleanly,
+      note,
+    });
+  }
+
+  /** 记录绘本阅读中的熟字迁移与理解表现 */
+  recordStoryReading(chars: string[], passedCleanly: boolean, bookTitle: string) {
+    for (const ch of chars) {
+      if (!CHARACTERS[ch]) continue;
+      this.recordObservation(ch, {
+        taskType: 'story_reading',
+        independent: passedCleanly,
+        usedHint: !passedCleanly,
+        note: `在绘本《${bookTitle}》中${passedCleanly ? '独立认出并理解' : '跟随朗读巩固'}`,
+      });
+    }
+  }
+
+  /** 判断某字当前是否属于「容易遗忘」（将自动在熟悉场景里温柔点亮提示回流） */
+  isCharFragile(ch: string): boolean {
+    const p = this.state.chars[ch];
+    if (!p || p.mastery === 'unseen') return false;
+    return (
+      p.consecutiveMisses >= 2 ||
+      p.delayedRetentionFailCount > p.delayedRetentionCount ||
+      (p.transferFailCount >= 2 && p.transferFailCount > p.transferPassCount)
+    );
+  }
+
+  getFragileChars(): string[] {
+    return Object.keys(CHARACTERS).filter((ch) => this.isCharFragile(ch));
+  }
+
+  /** 四维科学识字核心指标：独立认读率 / 理解率 / 迁移率 / 延迟保持率 */
+  getFourDimMetrics(): FourDimMetrics {
+    let irPass = 0;
+    let irFail = 0;
+    let compPass = 0;
+    let compFail = 0;
+    let trPass = 0;
+    let trFail = 0;
+    let retPass = 0;
+    let retFail = 0;
+
+    for (const ch of Object.keys(CHARACTERS)) {
+      const p = this.state.chars[ch];
+      if (!p) continue;
+      irPass += p.independentReadCount;
+      irFail += p.independentReadFailCount;
+      compPass += p.comprehensionPassCount;
+      compFail += p.comprehensionFailCount;
+      trPass += p.transferPassCount;
+      trFail += p.transferFailCount;
+      retPass += p.delayedRetentionCount;
+      retFail += p.delayedRetentionFailCount;
+    }
+
+    const mk = (passed: number, failed: number): FourDimMetricItem => {
+      const total = passed + failed;
+      return {
+        rate: total > 0 ? Math.round((passed / total) * 100) : null,
+        passed,
+        total,
+      };
+    };
+
+    return {
+      independentRead: mk(irPass, irFail),
+      comprehension: mk(compPass, compFail),
+      transfer: mk(trPass, trFail),
+      retention: mk(retPass, retFail),
+      fragileChars: this.getFragileChars(),
+    };
+  }
+
+  // ==================== 绘本故事、恐龙相遇收藏 ====================
+
+  isStoryCompleted(regionId: RegionId): boolean {
+    return this.state.completedStories.includes(regionId);
+  }
+
+  getCompletedStories(): string[] {
+    return this.state.completedStories;
+  }
+
+  markStoryCompleted(regionId: RegionId): void {
+    if (!this.state.completedStories.includes(regionId)) {
+      this.state.completedStories.push(regionId);
+      this.save();
+    }
+  }
+
+  markDinoMet(dinoId: string) {
+    if (!this.state.metDinos.includes(dinoId)) {
+      this.state.metDinos.push(dinoId);
+      this.save();
+    }
   }
 
   private recomputeLandmarks() {
@@ -920,43 +1087,6 @@ class StorageService {
 
   updateSettings(patch: Partial<SaveState['settings']>) {
     this.state.settings = { ...this.state.settings, ...patch };
-    this.save();
-  }
-
-  /**
-   * 仅限开发阶段使用：一键解锁完整版授权、全部 7 大区域、7 座永久地标、全部路线与 14 张中国恐龙图鉴。
-   */
-  devUnlockEverything() {
-    const now = Date.now();
-    this.state.license = {
-      unlocked: true,
-      code: 'DEV-LOCAL-UNLOCK',
-      unlockedAt: now,
-    };
-    this.state.settings.unlockAllRegions = true;
-
-    for (const ch of Object.keys(CHARACTERS)) {
-      const prev = this.getCharProgress(ch);
-      if (!this.isCharLearned(ch)) {
-        this.state.chars[ch] = {
-          ...prev,
-          seen: true,
-          guided: true,
-          stepsDone: { ...prev.stepsDone, play: true, look: true, find: true },
-          mastery: promoteMastery(prev.mastery, 'prompted'),
-          firstSeenAt: prev.firstSeenAt > 0 ? prev.firstSeenAt : now,
-          lastPracticedAt: now,
-          nextReviewAt: now + DAY_MS,
-          lastObservation: '开发模式一键全解锁',
-        };
-      }
-    }
-
-    for (const region of REGIONS) {
-      this.state.builtLandmarks[region.id] = true;
-    }
-
-    this.state.collectedDinos = DINO_CARDS.map((d) => d.id);
     this.save();
   }
 

@@ -1,0 +1,642 @@
+/* ==================== SCHEME C: MINIMAL VERMILION MI-ZI-GE WRITING BOARD ==================== */
+
+/* Topbar 4-step trail polish & right-side "回探险场景 ›" button (shown in Step 4 write mode) */
+.wc-return-scene-btn {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(196, 146, 98, 0.36);
+  background: linear-gradient(180deg, #ffffff 0%, #fcf5e8 100%);
+  color: #5c3a1e;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(84, 52, 22, 0.08), inset 0 1px 0 #fff;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wc-return-scene-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(214, 86, 64, 0.48);
+  box-shadow: 0 5px 14px rgba(132, 60, 36, 0.12);
+}
+
+.wc-return-scene-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Step 4 Write Mode Screen Shell */
+.learn-flow-screen.is-write-mode {
+  background: radial-gradient(circle at 50% 44%, #fffdf7 0%, #fcf4e3 58%, #f6e9d0 100%);
+  overflow: hidden;
+}
+
+.learn-flow-screen.is-write-mode .learn-topbar {
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.96), rgba(252, 245, 230, 0.92));
+  border-bottom: 1.5px solid rgba(206, 164, 114, 0.24);
+  padding: 12px 22px;
+}
+
+.learn-flow-screen.is-write-mode .adventure-mode-chip,
+.learn-flow-screen.is-write-mode .theater-voice-fab {
+  display: none;
+}
+
+.learn-flow-screen.is-write-mode .wc-return-scene-btn {
+  display: inline-flex;
+}
+
+.learn-flow-screen.is-write-mode .learn-body {
+  padding: 12px 20px 18px;
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.learn-flow-screen.is-write-mode .learn-footer {
+  display: none;
+}
+
+/* Main Minimal Rice-Paper Stage */
+.wc-stage {
+  width: 100%;
+  max-width: 960px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+}
+
+/* ==================== TOP SINGLE-LINE STROKE VOICE CAPSULE ==================== */
+
+.wc-voice-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 10px 26px;
+  border-radius: 999px;
+  border: 2px solid rgba(214, 86, 64, 0.34);
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf4 100%);
+  color: #4f311c;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow:
+    0 8px 22px rgba(176, 72, 52, 0.1),
+    0 2px 6px rgba(96, 54, 24, 0.06),
+    inset 0 2px 0 rgba(255, 255, 255, 0.96);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, background 0.2s ease;
+  flex-shrink: 0;
+}
+
+.wc-voice-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(214, 86, 64, 0.56);
+}
+
+.wc-voice-pill:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.wc-voice-pill.is-demo {
+  border-color: rgba(78, 168, 110, 0.45);
+  background: linear-gradient(180deg, #ffffff 0%, #f4fcf6 100%);
+}
+
+.wc-voice-pill.is-complete {
+  border-color: rgba(68, 172, 104, 0.56);
+  background: linear-gradient(180deg, #f8fff9 0%, #e8faee 100%);
+  color: #1f683a;
+}
+
+.wc-voice-pill.is-pulsing {
+  animation: wcPillPulse 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes wcPillPulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+}
+
+.wc-pill-icon {
+  font-size: 19px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.wc-pill-text {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.wc-pill-stroke {
+  color: #d65640;
+  font-size: 20px;
+  font-weight: 900;
+  margin: 0 2px;
+}
+
+.wc-voice-pill.is-demo .wc-pill-stroke {
+  color: #c94630;
+}
+
+.wc-pill-char {
+  color: #d65640;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+/* ==================== CENTER GIANT VERMILION MI-ZI-GE BOARD ==================== */
+
+.wc-board-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wc-board-shell {
+  position: relative;
+  padding: 14px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf6 100%);
+  border: 2.5px solid rgba(214, 86, 64, 0.16);
+  box-shadow:
+    0 20px 44px rgba(132, 62, 40, 0.13),
+    0 6px 14px rgba(132, 62, 40, 0.07),
+    inset 0 2px 0 #ffffff;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.wc-board-shell.is-demo-active {
+  border-color: rgba(214, 86, 64, 0.26);
+  box-shadow:
+    0 0 0 4px rgba(214, 86, 64, 0.08),
+    0 20px 44px rgba(132, 62, 40, 0.14);
+}
+
+.wc-board-shell.is-complete {
+  border-color: rgba(68, 172, 104, 0.42);
+  box-shadow:
+    0 0 0 5px rgba(82, 194, 120, 0.14),
+    0 22px 46px rgba(42, 118, 66, 0.16);
+}
+
+.wc-mi-grid {
+  position: relative;
+  border-radius: 20px;
+  background: #fffdf9;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wc-mi-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wc-hanzi-target {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.wc-mi-grid.is-demo-locked .wc-hanzi-target {
+  pointer-events: none;
+  cursor: default;
+}
+
+.wc-stroke-guide-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.22s ease;
+}
+
+.wc-stroke-guide-svg.is-hidden {
+  opacity: 0;
+}
+
+.wc-guide-start-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wcStartPulse 1.75s ease-in-out infinite;
+}
+
+@keyframes wcStartPulse {
+  0%, 100% { transform: scale(1); opacity: 0.42; }
+  50% { transform: scale(1.26); opacity: 0.12; }
+}
+
+.wc-guide-dash {
+  animation: wcDashFlow 1.2s linear infinite;
+}
+
+@keyframes wcDashFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -24; }
+}
+
+/* ==================== BOTTOM SINGLE-ROW COMPACT CONTROL DOCK ==================== */
+
+.wc-dock {
+  width: 100%;
+  max-width: 880px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: rgba(255, 254, 250, 0.96);
+  border: 2px solid rgba(214, 166, 124, 0.28);
+  box-shadow:
+    0 12px 30px rgba(96, 56, 28, 0.1),
+    0 3px 8px rgba(96, 56, 28, 0.05),
+    inset 0 2px 0 #ffffff;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Left: Horizontally Scrollable Stroke Step Chips */
+.wc-stroke-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 2px;
+}
+
+.wc-stroke-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.wc-stroke-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 13px;
+  border: 1.8px solid rgba(206, 174, 134, 0.48);
+  background: #fdf9f1;
+  color: #6f533a;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wc-stroke-chip.is-done {
+  background: #eaf8ee;
+  border-color: #6bc489;
+  color: #1f6f3d;
+}
+
+.wc-stroke-chip.is-active {
+  background: linear-gradient(180deg, #e5583d 0%, #c83d25 100%);
+  border-color: #b4311b;
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(146, 36, 18, 0.34), 0 6px 14px rgba(200, 61, 37, 0.28);
+  transform: translateY(-1px);
+}
+
+.wc-chip-badge {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Right: 3 Compact Capsule Tool Buttons */
+.wc-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wc-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #e4c48e;
+  background: linear-gradient(180deg, #ffffff 0%, #fff9ee 100%);
+  color: #513318;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(168, 124, 62, 0.2), 0 4px 10px rgba(72, 44, 18, 0.06);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
+}
+
+.wc-tool-btn:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.01);
+}
+
+.wc-tool-btn:active {
+  transform: translateY(1.5px) scale(0.98);
+}
+
+.wc-tool-btn.is-demo-btn {
+  border-color: #66be84;
+  background: linear-gradient(180deg, #f5fdf7 0%, #e1f6e8 100%);
+  color: #1c6236;
+  box-shadow: 0 3px 0 rgba(42, 134, 74, 0.22), 0 4px 10px rgba(42, 118, 66, 0.08);
+}
+
+.wc-tool-btn.is-replay-btn {
+  border-color: #e6ba6c;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff3d6 100%);
+  color: #6a3e10;
+}
+
+.wc-tool-btn.is-reset-btn {
+  border-color: #dfbe84;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf0dc 100%);
+  color: #5c3d1e;
+}
+
+/* Completion CTA buttons inside dock */
+.wc-complete-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.wc-complete-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #5cc775 0%, #379951 100%);
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #246d38, 0 8px 18px rgba(36, 109, 56, 0.26);
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wc-complete-primary-btn:hover {
+  transform: translateY(-1.5px) scale(1.02);
+}
+
+.wc-complete-primary-btn:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.wc-complete-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 2px solid #e4c48e;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7e6 100%);
+  color: #5e3c1b;
+  font-size: 13.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(164, 118, 56, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.wc-complete-secondary-btn:active {
+  transform: translateY(1.5px);
+}
+
+/* ==================== 4-STEP TOPBAR MOBILE ZERO-OVERFLOW GUARD ==================== */
+
+@media (max-width: 720px) {
+  .learn-topbar.adventure-topbar {
+    padding: 10px 10px;
+    gap: 6px;
+  }
+
+  .adventure-topbar .round-nav-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .adventure-topbar .round-nav-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .adventure-trail-pills {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .adventure-trail-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trail-connector {
+    display: none;
+  }
+
+  .adventure-trail-pill {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .adventure-topbar-right {
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .wc-return-scene-btn {
+    padding: 6px 10px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+
+  .learn-flow-screen.is-write-mode .learn-topbar {
+    padding: 9px 10px;
+  }
+
+  .learn-flow-screen.is-write-mode .learn-body {
+    padding: 8px 12px 12px;
+  }
+
+  .wc-stage {
+    gap: 10px;
+  }
+
+  .wc-voice-pill {
+    padding: 8px 14px;
+    font-size: 13px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+
+  .wc-pill-icon {
+    font-size: 15px;
+  }
+
+  .wc-pill-stroke {
+    font-size: 15.5px;
+  }
+
+  .wc-pill-char {
+    font-size: 17px;
+  }
+
+  .wc-board-shell {
+    padding: 10px;
+    border-radius: 24px;
+  }
+
+  .wc-mi-grid {
+    border-radius: 16px;
+  }
+
+  .wc-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 18px;
+  }
+
+  .wc-stroke-chips {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .wc-stroke-chip {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    border-radius: 10px;
+  }
+
+  .wc-dock-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wc-tool-btn {
+    padding: 8px 6px;
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .wc-complete-actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .wc-complete-primary-btn {
+    flex: 1;
+    padding: 9px 14px;
+    font-size: 13.5px;
+  }
+
+  .wc-complete-secondary-btn {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 520px) {
+  .learn-topbar.adventure-topbar,
+  .learn-flow-screen.is-write-mode .learn-topbar {
+    padding: 8px 8px;
+    gap: 5px;
+  }
+
+  .adventure-topbar .round-nav-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .adventure-topbar .round-nav-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .adventure-trail-pills {
+    gap: 3px;
+    justify-content: center;
+  }
+
+  /* Keep all 4 step titles fully visible without any edge clipping on 390px screens */
+  .adventure-trail-pill .trail-icon {
+    display: none;
+  }
+
+  .adventure-trail-pill {
+    padding: 4px 6px;
+    font-size: 10.5px;
+    border-width: 1.5px;
+  }
+
+  .learn-flow-screen.is-theater-mode .adventure-trail-pill {
+    padding: 4px 6px;
+    font-size: 10.5px;
+  }
+
+  .wc-return-scene-btn {
+    padding: 5px 7px;
+    font-size: 10.5px;
+    border-width: 1.5px;
+  }
+}

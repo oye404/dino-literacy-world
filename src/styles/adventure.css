@@ -1,0 +1,1104 @@
+/* ==================== LIVING 2.5D/3D PREHISTORIC ADVENTURE SCENE ==================== */
+
+.adventure-world-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+
+.adventure-world-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.adventure-scene-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.adventure-scene-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.adventure-scene-atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 250, 232, 0.1) 0%, rgba(28, 20, 12, 0.22) 100%),
+    linear-gradient(180deg, rgba(255, 248, 226, 0.2) 0%, rgba(255, 248, 226, 0) 20%, rgba(26, 18, 10, 0.34) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.adventure-world-topbar {
+  position: relative;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.adventure-world-topbar > * {
+  pointer-events: auto;
+}
+
+.adventure-region-pill {
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.96), rgba(250, 239, 214, 0.94));
+  border: 2.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 22px rgba(42, 28, 12, 0.22), inset 0 2px 0 #fff;
+}
+
+.region-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 52px;
+  gap: 8px;
+}
+
+/* Ambient floating sparkles */
+.adv-ambient-sparkle {
+  position: absolute;
+  font-size: 20px;
+  opacity: 0.65;
+  pointer-events: none;
+  animation: advFloatSparkle 5.2s ease-in-out infinite;
+}
+.adv-ambient-sparkle.s1 { left: 14%; top: 18%; animation-delay: 0s; }
+.adv-ambient-sparkle.s2 { left: 82%; top: 20%; animation-delay: 1.6s; }
+.adv-ambient-sparkle.s3 { left: 52%; top: 14%; animation-delay: 3.1s; }
+
+@keyframes advFloatSparkle {
+  0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.45; }
+  50% { transform: translateY(-12px) scale(1.12); opacity: 0.85; }
+}
+
+/* Interactive Dinosaur NPCs */
+.scene-dino-npc {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scene-dino-npc:hover {
+  transform: translate(-50%, -54%) scale(1.06);
+}
+
+.scene-dino-shadow {
+  position: absolute;
+  bottom: 18px;
+  width: 72%;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(36, 24, 10, 0.38) 0%, rgba(36, 24, 10, 0) 75%);
+  pointer-events: none;
+}
+
+.scene-dino-img {
+  width: var(--dino-size, 144px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(32, 22, 10, 0.3));
+  animation: dinoBreathe 3.4s ease-in-out infinite;
+}
+
+.scene-dino-npc.facing-left .scene-dino-img {
+  transform: scaleX(-1);
+  animation-name: dinoBreatheFlip;
+}
+
+@keyframes dinoBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-5px) scaleY(1.025); }
+}
+
+@keyframes dinoBreatheFlip {
+  0%, 100% { transform: scaleX(-1) translateY(0) scaleY(1); }
+  50% { transform: scaleX(-1) translateY(-5px) scaleY(1.025); }
+}
+
+.scene-dino-npc.is-hopping {
+  animation: dinoHappyHop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes dinoHappyHop {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  38% { transform: translate(-50%, -68%) scale(1.1); }
+  70% { transform: translate(-50%, -48%) scale(0.96); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+.scene-dino-tag {
+  margin-top: -6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 252, 242, 0.94);
+  border: 2px solid rgba(196, 138, 66, 0.5);
+  color: #4d2e12;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(42, 28, 12, 0.18);
+  white-space: nowrap;
+}
+
+/* 5 Hidden Dinosaur Egg Hotspots tucked into natural artwork spots */
+.adventure-hotspot {
+  position: absolute;
+  transform: translate(-50%, -62%) scale(var(--egg-scale, 0.8));
+  border: none;
+  background: transparent;
+  min-width: 68px;
+  min-height: 68px;
+  padding: 6px;
+  cursor: pointer;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.24s ease, z-index 0s;
+}
+
+.adventure-hotspot.is-undiscovered.biome-forest {
+  filter: saturate(0.92) brightness(0.93);
+}
+.adventure-hotspot.is-undiscovered.biome-volcano {
+  filter: sepia(0.16) saturate(0.96) brightness(0.94);
+}
+.adventure-hotspot.is-undiscovered.biome-bay {
+  filter: saturate(0.94) brightness(0.97);
+}
+.adventure-hotspot.is-undiscovered.biome-grassland {
+  filter: saturate(0.94) brightness(0.96);
+}
+.adventure-hotspot.is-undiscovered.biome-rainbow {
+  filter: saturate(0.92) brightness(1.01);
+}
+.adventure-hotspot.is-undiscovered.biome-tribe {
+  filter: sepia(0.14) saturate(0.95) brightness(0.95);
+}
+.adventure-hotspot.is-undiscovered.biome-starforest {
+  filter: brightness(0.8) saturate(0.86) hue-rotate(-10deg);
+}
+
+.adventure-hotspot:hover,
+.adventure-hotspot:focus-visible {
+  z-index: 11;
+  filter: brightness(1.06) saturate(1.06);
+  transform: translate(-50%, -68%) scale(calc(var(--egg-scale, 0.8) * 1.1));
+  outline: none;
+}
+
+.egg-ground-shadow {
+  position: absolute;
+  bottom: 10px;
+  width: 68px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(22, 16, 6, 0.42) 0%, rgba(22, 16, 6, 0.14) 55%, rgba(22, 16, 6, 0) 78%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.adventure-hotspot.hide-spot-cloud .egg-ground-shadow {
+  background: radial-gradient(ellipse, rgba(120, 164, 214, 0.28) 0%, rgba(120, 164, 214, 0) 72%);
+}
+
+.hotspot-aura,
+.egg-glow-aura {
+  position: absolute;
+  top: 6px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 184, 0.42) 0%, rgba(255, 224, 120, 0.1) 46%, rgba(255, 224, 102, 0) 72%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  animation: eggAuraBreathe 6.8s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.adventure-hotspot.is-restored .hotspot-aura {
+  width: 78px;
+  height: 78px;
+  top: -2px;
+  opacity: 0.52;
+  background: radial-gradient(circle, rgba(146, 240, 178, 0.46) 0%, rgba(132, 232, 166, 0) 70%);
+  animation: eggRestoredAura 3.6s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.adventure-hotspot.is-fragile .hotspot-aura {
+  width: 82px;
+  height: 82px;
+  top: -2px;
+  opacity: 0.72;
+  background: radial-gradient(circle, rgba(255, 184, 96, 0.72) 0%, rgba(255, 174, 96, 0) 72%);
+  animation: eggRestoredAura 2.2s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.adventure-hotspot.is-discovering .hotspot-aura {
+  background: radial-gradient(circle, rgba(255, 246, 176, 0.95) 0%, rgba(255, 214, 92, 0.45) 45%, rgba(255, 214, 92, 0) 74%);
+  transform: scale(1.55);
+  opacity: 1;
+}
+
+@keyframes eggAuraBreathe {
+  0%, 78%, 100% { transform: scale(0.8); opacity: 0; }
+  86% { transform: scale(1.06); opacity: 0.56; }
+  93% { transform: scale(0.92); opacity: 0.12; }
+}
+
+@keyframes eggRestoredAura {
+  0%, 100% { transform: scale(0.9); opacity: 0.36; }
+  50% { transform: scale(1.08); opacity: 0.68; }
+}
+
+.egg-visual-stack {
+  position: relative;
+  width: 82px;
+  height: 72px;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Undiscovered Dinosaur Egg tucked naturally into its hiding spot */
+.egg-body-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 44px;
+  height: 54px;
+  z-index: 2;
+  transform-origin: 50% 88%;
+  transform: translateX(-50%) rotate(var(--egg-tilt, -8deg));
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: eggHideWiggle 6.8s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.egg-shell-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(24, 16, 6, 0.36));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.35) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0.35) 86%, transparent 100%);
+  transition: -webkit-mask-image 0.22s ease, mask-image 0.22s ease;
+}
+
+.adventure-hotspot.is-undiscovered:hover .egg-shell-svg,
+.adventure-hotspot.is-undiscovered:focus-visible .egg-shell-svg,
+.adventure-hotspot.is-undiscovered.is-discovering .egg-shell-svg {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.72) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 84%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.egg-secret-glint {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  font-size: 13px;
+  line-height: 1;
+  color: #fffbe0;
+  text-shadow:
+    0 0 6px rgba(255, 224, 102, 0.92),
+    0 0 12px rgba(255, 196, 62, 0.75);
+  animation: eggGlintTwinkle 6.8s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.adventure-hotspot.is-undiscovered:hover .egg-body-wrap,
+.adventure-hotspot.is-undiscovered:focus-visible .egg-body-wrap {
+  animation: none;
+  transform: translateX(-50%) translateY(-11px) rotate(0deg) scale(1.12);
+}
+
+.adventure-hotspot.is-undiscovered.is-discovering .egg-body-wrap {
+  animation: eggDiscoverPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes eggHideWiggle {
+  0%, 79%, 100% {
+    transform: translateX(-50%) translateY(0) rotate(var(--egg-tilt, -8deg));
+  }
+  83% {
+    transform: translateX(-50%) translateY(-3px) rotate(calc(var(--egg-tilt, -8deg) - 7deg));
+  }
+  87% {
+    transform: translateX(-50%) translateY(-1.5px) rotate(calc(var(--egg-tilt, -8deg) + 7deg));
+  }
+  91% {
+    transform: translateX(-50%) translateY(-2px) rotate(calc(var(--egg-tilt, -8deg) - 3deg));
+  }
+  95% {
+    transform: translateX(-50%) translateY(0) rotate(var(--egg-tilt, -8deg));
+  }
+}
+
+@keyframes eggGlintTwinkle {
+  0%, 76%, 100% { opacity: 0; transform: scale(0.55) rotate(0deg); }
+  85% { opacity: 0.95; transform: scale(1.15) rotate(22deg); }
+  92% { opacity: 0.25; transform: scale(0.75) rotate(45deg); }
+}
+
+@keyframes eggDiscoverPop {
+  0% { transform: translateX(-50%) translateY(0) rotate(var(--egg-tilt, -8deg)) scale(1); }
+  55% { transform: translateX(-50%) translateY(-16px) rotate(6deg) scale(1.22); }
+  100% { transform: translateX(-50%) translateY(-12px) rotate(0deg) scale(1.15); }
+}
+
+/* Delicate foreground camouflage matched to the hiding spot (leaves, pebbles, sand rim, cloud) */
+.egg-cover-front-svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 78px;
+  height: 40px;
+  transform: translateX(-50%);
+  transform-origin: 50% 88%;
+  z-index: 3;
+  filter: drop-shadow(0 3px 5px rgba(20, 14, 6, 0.22));
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.adventure-hotspot.is-undiscovered:hover .egg-cover-front-svg,
+.adventure-hotspot.is-undiscovered:focus-visible .egg-cover-front-svg {
+  transform: translateX(-50%) scaleX(1.05) scaleY(0.88);
+}
+
+.adventure-hotspot.is-restored .egg-cover-front-svg,
+.adventure-hotspot.is-fragile .egg-cover-front-svg {
+  bottom: -2px;
+  transform: translateX(-50%) scaleY(0.78);
+  opacity: 0.92;
+}
+
+/* Hatched Cracked Eggshell + Discovered Character Emblem nestled in place */
+.egg-hatched-nest {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 68px;
+  height: 60px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.egg-hatched-svg {
+  position: relative;
+  width: 60px;
+  height: 44px;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(0 4px 7px rgba(28, 20, 8, 0.28));
+}
+
+.egg-hatched-char-badge {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #edfdf2 62%, #a9eab9 100%);
+  border: 2.5px solid #359c5b;
+  box-shadow:
+    0 3px 0 rgba(34, 118, 64, 0.34),
+    0 6px 14px rgba(30, 96, 52, 0.28),
+    inset 0 2px 5px rgba(255, 255, 255, 0.92);
+  z-index: 1;
+  animation: eggCharFloat 3.4s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+.adventure-hotspot.is-fragile .egg-hatched-char-badge {
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #fff2df 62%, #ffc985 100%);
+  border-color: #df7b20;
+  box-shadow:
+    0 3px 0 rgba(184, 92, 16, 0.34),
+    0 6px 14px rgba(184, 92, 16, 0.28),
+    inset 0 2px 5px rgba(255, 255, 255, 0.92);
+}
+
+.adventure-hotspot.is-fragile .egg-hatched-nest {
+  animation: eggHideWiggle 3.1s ease-in-out var(--egg-delay, 0s) infinite;
+}
+
+@keyframes eggCharFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+
+.hotspot-char {
+  font-size: 25px;
+  line-height: 1;
+  color: #19542d;
+}
+
+.adventure-hotspot.is-fragile .hotspot-char {
+  color: #7c3b08;
+}
+
+/* Subtle Labels: revealed cleanly on hover/focus so the illustrated world stays uncluttered */
+.hotspot-label-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  border: 1.8px solid rgba(184, 116, 57, 0.38);
+  color: #4a2d13;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px rgba(42, 28, 12, 0.18);
+  white-space: nowrap;
+  z-index: 4;
+}
+
+.egg-hover-clue,
+.egg-status-pill.is-hover-status {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translate(-50%, 6px) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.egg-hover-clue {
+  background: linear-gradient(180deg, #fffef8, #ffefc6);
+  border-color: #df9f3d;
+  color: #5b330c;
+  font-size: 11.5px;
+  padding: 2px 9px;
+}
+
+.egg-status-pill.is-hover-status {
+  top: auto;
+  bottom: -14px;
+  background: rgba(255, 253, 246, 0.96);
+  border-color: rgba(53, 156, 91, 0.45);
+  color: #1f5c35;
+}
+
+.adventure-hotspot.is-undiscovered:hover .egg-hover-clue,
+.adventure-hotspot.is-undiscovered:focus-visible .egg-hover-clue,
+.adventure-hotspot.is-restored:hover .egg-status-pill.is-hover-status,
+.adventure-hotspot.is-restored:focus-visible .egg-status-pill.is-hover-status {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.egg-status-pill.is-fragile-pill {
+  margin-top: -4px;
+  background: linear-gradient(180deg, #fff8ec, #ffe1b0);
+  border-color: #df7b20;
+  color: #7a3908;
+}
+
+/* Bottom Speech + Dock Actions */
+.adventure-bottom-dock {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.adventure-dino-toast {
+  pointer-events: auto;
+  flex: 1;
+  max-width: 620px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 20px;
+  background: rgba(255, 253, 246, 0.95);
+  border: 2.5px solid rgba(196, 140, 72, 0.42);
+  box-shadow: 0 10px 24px rgba(32, 20, 8, 0.22);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #462a12;
+  line-height: 1.4;
+}
+
+.adventure-dino-toast.is-highlight {
+  border-color: #5bbf7d;
+  background: rgba(242, 252, 245, 0.97);
+}
+
+.toast-speaker-badge {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.adventure-dock-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.dock-review-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 2.5px solid #64b880;
+  background: linear-gradient(180deg, #f0fbf3, #d5f3df);
+  color: #1d6335;
+  font-size: 14.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(36, 122, 66, 0.28), 0 10px 20px rgba(42, 28, 12, 0.18);
+  transition: transform 0.16s ease;
+}
+
+/* Optional Trace Picker Popover */
+.trace-picker-popover {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  z-index: 20;
+  width: min(300px, calc(100% - 36px));
+  background: #fffdf8;
+  border: 2.5px solid #dfa852;
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: 0 16px 36px rgba(36, 24, 10, 0.28);
+}
+
+.trace-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #5c3818;
+  margin-bottom: 10px;
+}
+
+.trace-picker-close {
+  border: none;
+  background: #f5ecdc;
+  color: #6b4624;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.trace-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.trace-pick-btn {
+  height: 46px;
+  border-radius: 14px;
+  border: 2px solid #dfa852;
+  background: linear-gradient(180deg, #fffdf8, #ffefd0);
+  color: #4a2a0e;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.trace-pick-btn.is-locked {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ==================== DE-COURSEWARED ADVENTURE TRAIL & EVENTS (LearnFlow) ==================== */
+
+.adventure-topbar {
+  background: linear-gradient(180deg, rgba(255, 252, 243, 0.96), rgba(250, 241, 222, 0.94));
+}
+
+.adventure-trail-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adventure-trail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 2px solid rgba(184, 116, 57, 0.2);
+  background: #fffdf8;
+  color: #7c6047;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.adventure-trail-pill.done {
+  background: #eaf8ee;
+  border-color: #76c790;
+  color: #216e3d;
+}
+
+.adventure-trail-pill.active {
+  background: linear-gradient(180deg, #ffc354, #f09422);
+  border-color: #d6760d;
+  color: #fff;
+  box-shadow: 0 3px 0 #c26706, 0 6px 14px rgba(214, 118, 13, 0.28);
+}
+
+.trail-connector {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(184, 116, 57, 0.24);
+}
+
+.adventure-mode-chip,
+.trace-board-title-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: 2px solid rgba(184, 116, 57, 0.18);
+  background: #fffdf8;
+  color: #4d2e12;
+  white-space: nowrap;
+}
+
+/* Quest / Rescue / Treasure Stage */
+.adv-event-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 26px;
+  overflow: hidden;
+}
+
+.adv-event-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.82), rgba(246, 236, 214, 0.9));
+  backdrop-filter: blur(4px);
+}
+
+.adv-event-card {
+  position: relative;
+  z-index: 2;
+  width: min(820px, 100%);
+  background: linear-gradient(180deg, #fffef9 0%, #fcf4e2 100%);
+  border: 3px solid rgba(214, 162, 86, 0.5);
+  border-radius: 30px;
+  padding: 24px 28px;
+  box-shadow: 0 20px 44px rgba(54, 34, 12, 0.18), inset 0 2px 0 #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.adv-event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 6px 15px;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.adv-quest-top,
+.adv-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.adv-dino-speaker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.adv-dino-img {
+  width: 142px;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 10px 16px rgba(42, 28, 12, 0.22));
+  animation: dinoBreathe 3.2s ease-in-out infinite;
+}
+
+.adv-dino-img.is-cheering {
+  animation: dinoHappyHop 0.6s ease 2;
+}
+
+.adv-speech-bubble {
+  flex: 1;
+  background: #ffffff;
+  border: 2.5px solid #e7c280;
+  border-radius: 22px;
+  padding: 15px 18px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #462b12;
+  line-height: 1.55;
+  box-shadow: 0 6px 16px rgba(138, 86, 30, 0.1);
+}
+
+.adv-choices-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.adv-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 14px;
+  border-radius: 24px;
+  border: 3px solid #e0c394;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7e8 100%);
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(164, 114, 52, 0.24), 0 10px 20px rgba(42, 28, 12, 0.1);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease;
+}
+
+.adv-choice-card:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+
+.adv-choice-card.is-correct {
+  border-color: #36a45e;
+  background: linear-gradient(180deg, #effcf3 0%, #ccf2d9 100%);
+  box-shadow: 0 6px 0 rgba(36, 134, 72, 0.34), 0 14px 26px rgba(36, 134, 72, 0.22);
+}
+
+.adv-choice-card.is-dim {
+  opacity: 0.4;
+  transform: scale(0.95);
+}
+
+.adv-choice-card.is-wobble {
+  animation: advWobble 0.4s ease;
+  border-color: #e49b40;
+}
+
+@keyframes advWobble {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px) rotate(-3deg); }
+  75% { transform: translateX(7px) rotate(3deg); }
+}
+
+.adv-choice-emoji {
+  font-size: 46px;
+  line-height: 1;
+}
+
+.adv-choice-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: #462a12;
+}
+
+/* Treasure Chest Interactive */
+.adv-treasure-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+.adv-chest-interactive {
+  position: relative;
+  border: 3px solid #e5a33b;
+  background: radial-gradient(circle at 35% 28%, #fffdf5, #ffe7a8 70%, #f3c45f 100%);
+  border-radius: 28px;
+  padding: 24px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(164, 98, 22, 0.34), 0 18px 34px rgba(164, 98, 22, 0.22);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.adv-chest-interactive:hover {
+  transform: scale(1.05);
+}
+
+.adv-chest-interactive.is-shaking {
+  animation: advWobble 0.38s ease;
+}
+
+.adv-chest-interactive.is-opened {
+  display: none;
+}
+
+.adv-chest-emoji {
+  font-size: 74px;
+  line-height: 1;
+}
+
+.adv-chest-tap-hint {
+  font-size: 15px;
+  font-weight: 900;
+  color: #6b3c0b;
+}
+
+.adv-hanzi-reveal,
+.adv-quest-reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 20px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #fffdf6, #eefaf1);
+  border: 2.5px solid #75c790;
+}
+
+.adv-hanzi-reveal {
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 34px;
+}
+
+.adv-reveal-orb {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 3.5px solid #e09c38;
+  background: radial-gradient(circle at 32% 24%, #ffffff, #fff5da 68%, #f8d88e 100%);
+  color: #3d220d;
+  font-size: 56px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 0 rgba(164, 98, 22, 0.3), 0 12px 24px rgba(164, 98, 22, 0.2);
+}
+
+.adv-reveal-pinyin {
+  font-size: 16px;
+  font-weight: 800;
+  color: #21733f;
+}
+
+.adv-reveal-words,
+.adv-reveal-meaning {
+  font-size: 15px;
+  font-weight: 700;
+  color: #4d3017;
+  line-height: 1.45;
+}
+
+/* Mobile Responsive Adaptation (390×844 zero overflow!) */
+@media (max-width: 720px) {
+  .adventure-world-stage {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 12px 110px;
+  }
+
+  .adventure-scene-canvas {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .adventure-scene-bg {
+    display: none;
+  }
+
+  .scene-dino-npc {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    --dino-size: 102px;
+  }
+
+  .adventure-hotspot {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: calc(33.33% - 10px);
+  }
+
+  .egg-visual-stack {
+    width: 78px;
+    height: 68px;
+  }
+
+  .egg-body-wrap {
+    width: 44px;
+    height: 54px;
+    bottom: 6px;
+  }
+
+  .egg-cover-front-svg {
+    width: 74px;
+    height: 36px;
+  }
+
+  .egg-hatched-nest {
+    width: 64px;
+    height: 58px;
+  }
+
+  .egg-hatched-svg {
+    width: 58px;
+    height: 42px;
+  }
+
+  .egg-hatched-char-badge {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hotspot-char {
+    font-size: 24px;
+  }
+
+  .adventure-bottom-dock {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .adventure-dino-toast {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+
+  .adventure-dock-actions {
+    justify-content: space-between;
+  }
+
+  .dock-review-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .adventure-trail-pill {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+
+  .adventure-mode-chip {
+    display: none;
+  }
+
+  .adv-event-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .adv-quest-top,
+  .adv-hero-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .adv-dino-img {
+    width: 104px;
+  }
+
+  .adv-speech-bubble {
+    font-size: 14.5px;
+    padding: 12px 14px;
+  }
+
+  .adv-choices-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .adv-choice-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 16px;
+  }
+
+  .adv-choice-emoji {
+    font-size: 32px;
+  }
+}

@@ -1,0 +1,380 @@
+/* ==================== WORLDVIEW STORY MODAL ==================== */
+
+.worldview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(33, 24, 15, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: worldviewFadeIn 0.22s ease-out;
+}
+
+@keyframes worldviewFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.worldview-modal {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100dvh - 36px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 0%, #fffef8 0%, #fdf5e4 72%, #f6e7cb 100%);
+  border: 3px solid rgba(204, 146, 68, 0.45);
+  box-shadow: 0 24px 56px rgba(32, 20, 8, 0.34), inset 0 0 0 4px rgba(255, 255, 255, 0.65);
+  animation: worldviewPopIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@keyframes worldviewPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.worldview-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(107, 61, 24, 0.2);
+  background: rgba(255, 253, 248, 0.92);
+  color: var(--wood-dark);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.worldview-close-btn:hover {
+  transform: scale(1.06);
+  background: #fff;
+}
+
+.worldview-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 58px 16px 24px;
+  background: linear-gradient(180deg, rgba(255, 244, 214, 0.85), rgba(255, 250, 238, 0.35));
+  border-bottom: 2px dashed rgba(184, 116, 57, 0.24);
+  flex-shrink: 0;
+}
+
+.worldview-hero-art {
+  width: 86px;
+  height: 86px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #e9f7eb 70%, #d4eed9 100%);
+  border: 2.5px solid #8cc796;
+  box-shadow: 0 8px 18px rgba(48, 108, 64, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.worldview-hero-art img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(45, 32, 16, 0.16));
+}
+
+.worldview-title-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.worldview-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #fff2d4;
+  border: 1.5px solid #e6b55f;
+  color: #8c5210;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.worldview-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #3e2512;
+  line-height: 1.2;
+}
+
+.worldview-voice-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7c6047;
+}
+
+.worldview-voice-status.is-speaking {
+  color: #21753f;
+}
+
+.voice-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+
+.voice-wave i {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.worldview-voice-status.is-speaking .voice-wave i {
+  opacity: 1;
+  animation: worldviewWave 0.9s ease-in-out infinite;
+}
+
+.worldview-voice-status.is-speaking .voice-wave i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.worldview-voice-status.is-speaking .voice-wave i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes worldviewWave {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
+.worldview-body {
+  padding: 18px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.worldview-story-box {
+  background: rgba(255, 253, 248, 0.92);
+  border: 2px solid rgba(196, 140, 72, 0.24);
+  border-radius: 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 16px rgba(107, 61, 24, 0.06);
+}
+
+.worldview-para {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 700;
+  color: #462d18;
+}
+
+.worldview-missions-card {
+  background: linear-gradient(180deg, #fffdf8, #f4fbf3);
+  border: 2px solid rgba(110, 178, 126, 0.34);
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: 0 6px 16px rgba(42, 110, 62, 0.07);
+}
+
+.worldview-missions-lead {
+  margin: 0 0 12px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #266439;
+  line-height: 1.5;
+}
+
+.worldview-missions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.worldview-mission-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid rgba(126, 184, 138, 0.28);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #3e2b1b;
+  line-height: 1.4;
+}
+
+.worldview-mission-icon {
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.worldview-footer {
+  padding: 14px 24px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 2px solid rgba(184, 116, 57, 0.14);
+  background: rgba(255, 250, 238, 0.85);
+  flex-shrink: 0;
+}
+
+.worldview-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  border: 2px solid #d5a35c;
+  background: #fffaf0;
+  color: #7c4a12;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.worldview-audio-btn.is-playing {
+  border-color: #6dbe86;
+  background: #edf9f0;
+  color: #1f6d3b;
+}
+
+.worldview-audio-btn:hover {
+  transform: translateY(-1px);
+}
+
+.worldview-start-btn {
+  flex: 1;
+  max-width: 260px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(180deg, #56c978, #319d52);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #21723a, 0 8px 18px rgba(38, 135, 72, 0.28);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.worldview-start-btn:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.worldview-start-btn:active {
+  transform: translateY(2px);
+}
+
+@media (max-width: 640px) {
+  .worldview-backdrop {
+    padding: 12px;
+  }
+
+  .worldview-modal {
+    border-radius: 24px;
+    max-height: calc(100dvh - 24px);
+  }
+
+  .worldview-header {
+    padding: 18px 48px 14px 16px;
+    gap: 12px;
+  }
+
+  .worldview-hero-art {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+  }
+
+  .worldview-hero-art img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .worldview-title {
+    font-size: 20px;
+  }
+
+  .worldview-body {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .worldview-para {
+    font-size: 15px;
+  }
+
+  .worldview-missions-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .worldview-footer {
+    padding: 12px 16px 16px;
+    flex-wrap: wrap;
+  }
+
+  .worldview-audio-btn,
+  .worldview-start-btn {
+    flex: 1 1 135px;
+    max-width: none;
+    padding: 11px 14px;
+    font-size: 14.5px;
+  }
+}

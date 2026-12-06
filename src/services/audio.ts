@@ -182,6 +182,74 @@ class AudioService {
     this.playTone(690, 0.12, 'triangle', 0.08, 0.09, 540);
   }
 
+  /** Crisp, playful eggshell crack ("ka-da" / "ka-cha") via short filtered noise + shell tick */
+  sfxEggCrack(intensity = 1) {
+    if (!storage.getState().settings.sfxEnabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const triggerSnap = (delay: number, gainPeak: number, pitchBase: number) => {
+      const now = ctx.currentTime + delay;
+      const sampleCount = Math.floor(ctx.sampleRate * 0.045);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        const env = Math.pow(1 - i / sampleCount, 2.6);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(pitchBase, now);
+      filter.Q.setValueAtTime(2.4, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+
+      this.playTone(pitchBase * 0.48, 0.045, 'triangle', gainPeak * 0.42, delay, pitchBase * 0.28);
+    };
+
+    if (intensity >= 6) {
+      triggerSnap(0.0, 0.14, 1750);
+      triggerSnap(0.11, 0.16, 2050);
+      triggerSnap(0.24, 0.19, 2350);
+    } else {
+      const baseFreq = 1650 + Math.min(intensity, 5) * 110;
+      triggerSnap(0.0, 0.11 + Math.min(intensity, 5) * 0.01, baseFreq);
+      if (intensity >= 3) {
+        triggerSnap(0.065, 0.085, baseFreq + 280);
+      }
+    }
+  }
+
+  /** Joyful eggshell pop + celebratory chime chord + cute baby dino chirp on hatch */
+  sfxEggHatch() {
+    if (!storage.getState().settings.sfxEnabled) return;
+    this.sfxEggCrack(6);
+
+    // Warm celebratory ascending chord right as the cap pops open
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => {
+      const t = 0.08 + idx * 0.065;
+      this.playTone(n, 0.34, 'triangle', 0.12, t);
+      this.playTone(n * 2, 0.18, 'sine', 0.038, t + 0.01);
+    });
+
+    // Cute baby dino greeting chirp as it hops out
+    this.playTone(540, 0.12, 'sine', 0.1, 0.36, 880);
+    this.playTone(880, 0.14, 'triangle', 0.085, 0.45, 720);
+  }
+
   /** Soft lullaby wind-chime when entering an eye-care rest break */
   sfxGentleRest() {
     const notes = [523.25, 659.25, 783.99, 659.25];

@@ -1,0 +1,1383 @@
+/* ==================== SCHEME A: FULL-BLEED 3D THEATER ADVENTURE DISCOVERY ==================== */
+
+/* Hide the theater voice button outside Step 1 theater mode */
+.adventure-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.theater-voice-fab {
+  display: none;
+}
+
+/* ==================== FLOATING GLASSMORPHIC TOPBAR (ONLY IN STEP 1 THEATER MODE) ==================== */
+
+.learn-flow-screen.is-theater-mode {
+  position: relative;
+  overflow: hidden;
+  background: #233b24;
+}
+
+.learn-flow-screen.is-theater-mode .learn-topbar {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  z-index: 30;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.learn-flow-screen.is-theater-mode .learn-topbar > * {
+  pointer-events: auto;
+}
+
+.learn-flow-screen.is-theater-mode .round-nav-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.94);
+  background: rgba(255, 253, 246, 0.92);
+  color: #5a3414;
+  box-shadow:
+    0 5px 0 rgba(76, 48, 16, 0.24),
+    0 10px 20px rgba(24, 16, 8, 0.24);
+}
+
+.learn-flow-screen.is-theater-mode .round-nav-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.learn-flow-screen.is-theater-mode .adventure-trail-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 22px rgba(24, 16, 8, 0.22);
+}
+
+.learn-flow-screen.is-theater-mode .adventure-trail-pill {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  color: #7c5e41;
+  font-size: 13.5px;
+  font-weight: 900;
+  box-shadow: none;
+}
+
+.learn-flow-screen.is-theater-mode .adventure-trail-pill.active {
+  background: linear-gradient(180deg, #ffc454, #ef911e);
+  color: #ffffff;
+  box-shadow: 0 3px 0 #bf6708;
+}
+
+.learn-flow-screen.is-theater-mode .adventure-trail-pill.done {
+  background: #e4f8ea;
+  color: #1f733e;
+}
+
+.learn-flow-screen.is-theater-mode .trail-connector {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(140, 102, 60, 0.42);
+}
+
+.learn-flow-screen.is-theater-mode .adventure-mode-chip {
+  display: none;
+}
+
+.learn-flow-screen.is-theater-mode .theater-voice-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(180deg, #62cf82 0%, #32a056 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    0 5px 0 #1f733b,
+    0 10px 20px rgba(24, 16, 8, 0.24);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.learn-flow-screen.is-theater-mode .theater-voice-fab:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.03);
+}
+
+.learn-flow-screen.is-theater-mode .theater-voice-fab:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+.learn-flow-screen.is-theater-mode .theater-voice-fab.is-pulsing {
+  animation: theaterVoicePulse 0.48s ease;
+}
+
+@keyframes theaterVoicePulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.09); }
+}
+
+.learn-flow-screen.is-theater-mode .learn-body {
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  display: block;
+}
+
+.learn-flow-screen.is-theater-mode .learn-footer {
+  display: none;
+}
+
+/* ==================== FULL-BLEED 3D THEATER STAGE ==================== */
+
+.theater-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+  user-select: none;
+}
+
+.theater-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 250, 232, 0) 36%, rgba(20, 32, 16, 0.32) 100%),
+    linear-gradient(
+      180deg,
+      rgba(22, 34, 18, 0.18) 0%,
+      rgba(22, 34, 18, 0) 20%,
+      rgba(22, 34, 18, 0) 64%,
+      rgba(18, 28, 14, 0.5) 100%
+    );
+  pointer-events: none;
+}
+
+/* ==================== LIVE 3D DINOSAUR ACTOR + EMOTION CLOUD ==================== */
+
+.theater-dino-actor {
+  position: absolute;
+  left: clamp(32px, 8vw, 130px);
+  bottom: clamp(188px, 24vh, 224px);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.theater-mode-treasure .theater-dino-actor {
+  bottom: clamp(104px, 16vh, 152px);
+}
+
+.theater-emotion-cloud {
+  position: relative;
+  margin-bottom: 10px;
+  background: rgba(255, 254, 248, 0.96);
+  border: 3px solid #72c5f2;
+  border-radius: 26px;
+  padding: 12px 18px;
+  box-shadow: 0 12px 26px rgba(24, 36, 20, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: clamp(290px, 34vw, 410px);
+  transition: border-color 0.28s ease, background 0.28s ease;
+}
+
+.theater-emotion-cloud::after {
+  content: '';
+  position: absolute;
+  left: 64px;
+  bottom: -13px;
+  width: 20px;
+  height: 20px;
+  background: #fffef8;
+  border-right: 3px solid #72c5f2;
+  border-bottom: 3px solid #72c5f2;
+  transform: rotate(45deg);
+  transition: border-color 0.28s ease, background 0.28s ease;
+}
+
+.theater-emotion-cloud.is-happy {
+  border-color: #4ec978;
+  background: rgba(246, 255, 249, 0.97);
+}
+
+.theater-emotion-cloud.is-happy::after {
+  background: #f6fff9;
+  border-color: #4ec978;
+}
+
+.theater-emotion-cloud.is-nudge {
+  animation: theaterCloudNudge 0.42s ease;
+}
+
+@keyframes theaterCloudNudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.theater-emotion-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e3f7ff 0%, #b3e8ff 100%);
+  border: 2.5px solid #58bce8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.theater-emotion-cloud.is-happy .theater-emotion-badge {
+  background: linear-gradient(180deg, #fff6c9 0%, #ffe078 100%);
+  border-color: #f0a824;
+}
+
+.theater-emotion-text {
+  font-size: 16px;
+  font-weight: 900;
+  color: #2f2010;
+  line-height: 1.42;
+}
+
+.theater-emotion-text small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2b7ca8;
+  margin-top: 3px;
+}
+
+.theater-emotion-cloud.is-happy .theater-emotion-text small {
+  color: #1e7b44;
+}
+
+.theater-dino-tap-wrap {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theater-dino-shadow {
+  position: absolute;
+  bottom: -6px;
+  width: 82%;
+  max-width: 220px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(20, 30, 14, 0.5) 0%, rgba(20, 30, 14, 0) 74%);
+  pointer-events: none;
+}
+
+.theater-dino-img {
+  width: clamp(190px, 21vw, 268px);
+  height: auto;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 16px 24px rgba(18, 28, 12, 0.36));
+  animation: theaterDinoBreathe 3.4s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theater-dino-img.is-tapped-hop {
+  animation: theaterDinoTapHop 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theater-dino-img.is-happy {
+  animation: theaterDinoCheer 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2, theaterDinoHappyFloat 2.4s ease-in-out 1.8s infinite;
+}
+
+@keyframes theaterDinoBreathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-6px) scaleY(1.024); }
+}
+
+@keyframes theaterDinoTapHop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-22px) scale(1.07); }
+  72% { transform: translateY(-4px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes theaterDinoCheer {
+  0% { transform: translateY(0) scale(1) rotate(0deg); }
+  35% { transform: translateY(-28px) scale(1.08) rotate(-3deg); }
+  65% { transform: translateY(-8px) scale(1.03) rotate(3deg); }
+  100% { transform: translateY(-10px) scale(1.05) rotate(0deg); }
+}
+
+@keyframes theaterDinoHappyFloat {
+  0%, 100% { transform: translateY(-8px) scale(1.04); }
+  50% { transform: translateY(-16px) scale(1.06); }
+}
+
+/* Floating Hearts & Sparkles above Dinosaur */
+.theater-dino-hearts {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.theater-float-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 28px;
+  line-height: 1;
+  opacity: 0;
+  animation: theaterHeartRise 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theaterHeartRise {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--hx, 0px) * 0.4), 10px) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(var(--hx, 0px), -22px) scale(1.16);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--hx, 0px) * 1.3), -108px) scale(0.9);
+  }
+}
+
+/* ==================== TOP-RIGHT SCENERY CALLOUT (QUEST / RESCUE) ==================== */
+
+.theater-scene-callout {
+  position: absolute;
+  right: clamp(36px, 9vw, 130px);
+  top: clamp(112px, 21vh, 198px);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.36s ease, transform 0.36s ease;
+}
+
+.theater-scene-callout.is-morphing-out {
+  opacity: 0;
+  transform: scale(0.55);
+  pointer-events: none;
+}
+
+.theater-callout-ring {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(126, 224, 255, 0.44) 0%, rgba(126, 224, 255, 0.08) 60%, rgba(126, 224, 255, 0) 74%);
+  border: 3px dashed rgba(255, 255, 255, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px rgba(126, 224, 255, 0.52);
+  animation: theaterCalloutPulse 3s ease-in-out infinite;
+}
+
+.theater-callout-spark {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  font-size: 24px;
+  line-height: 1;
+  animation: theaterSparkTwinkle 2.2s ease-in-out infinite;
+}
+
+@keyframes theaterCalloutPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(126, 224, 255, 0.45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(126, 224, 255, 0.72); }
+}
+
+@keyframes theaterSparkTwinkle {
+  0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.75; }
+  50% { transform: scale(1.22) rotate(14deg); opacity: 1; }
+}
+
+.theater-callout-tag {
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  color: #176999;
+  font-size: 13.5px;
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(18, 28, 12, 0.24);
+  white-space: nowrap;
+}
+
+/* ==================== UNIFIED AWAKENING HANZI ENERGY ORB ==================== */
+
+.theater-reveal-orb {
+  position: absolute;
+  right: clamp(32px, 8.5vw, 124px);
+  top: clamp(92px, 17vh, 166px);
+  z-index: 15;
+  width: clamp(224px, 21vw, 264px);
+  padding: 18px 18px 16px;
+  border-radius: 34px;
+  background: radial-gradient(circle at 40% 24%, #ffffff 0%, #e6f9ff 62%, #c2efff 100%);
+  border: 4px solid #ffffff;
+  box-shadow:
+    0 0 0 8px rgba(114, 224, 255, 0.42),
+    0 24px 48px rgba(16, 56, 86, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.theater-reveal-orb.hidden {
+  display: none;
+}
+
+.theater-reveal-orb.is-awakening {
+  animation:
+    theaterOrbPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    theaterOrbGlow 3.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes theaterOrbPop {
+  0% { opacity: 0; transform: scale(0.35) translateY(34px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes theaterOrbGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 8px rgba(114, 224, 255, 0.38),
+      0 22px 44px rgba(16, 56, 86, 0.32);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 13px rgba(126, 232, 255, 0.56),
+      0 0 54px rgba(126, 224, 255, 0.68),
+      0 26px 50px rgba(16, 56, 86, 0.36);
+    transform: translateY(-6px);
+  }
+}
+
+.theater-orb-pill {
+  font-size: 13px;
+  font-weight: 900;
+  color: #166ea3;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #bce9ff;
+  padding: 4px 13px;
+  border-radius: 999px;
+}
+
+.theater-orb-char-btn {
+  position: relative;
+  border: none;
+  background: radial-gradient(circle at 38% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(224, 248, 255, 0.72) 100%);
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.95),
+    0 8px 20px rgba(22, 108, 162, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theater-orb-char-btn:hover {
+  transform: scale(1.06);
+}
+
+.theater-orb-char-btn:active {
+  transform: scale(0.95);
+}
+
+.theater-orb-char-btn.is-speaking {
+  animation: theaterVoicePulse 0.45s ease;
+}
+
+.theater-orb-glyph {
+  font-size: 108px;
+  line-height: 1;
+  color: #115887;
+  text-shadow: 0 3px 0 rgba(255, 255, 255, 0.85);
+}
+
+.theater-orb-sound-chip {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #62cf82, #32a056);
+  border: 2.5px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  box-shadow: 0 4px 10px rgba(20, 88, 42, 0.28);
+}
+
+.theater-orb-py {
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #166ea3;
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* ==================== FLOATING 3D CLAY PROP DOCK (QUEST / RESCUE) ==================== */
+
+.theater-bottom-dock {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(16px, 3vh, 26px);
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(740px, calc(100% - 36px));
+}
+
+.theater-prop-dock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(14px, 2.5vw, 28px);
+  width: 100%;
+  transition: gap 0.3s ease;
+}
+
+.theater-prop-card {
+  width: clamp(150px, 16.5vw, 186px);
+  padding: 14px 12px 12px;
+  border-radius: 30px;
+  border: 3.5px solid rgba(255, 255, 255, 0.95);
+  background: radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 248, 232, 0.94) 100%);
+  box-shadow:
+    0 10px 0 rgba(96, 62, 22, 0.3),
+    0 20px 36px rgba(16, 26, 12, 0.36),
+    inset 0 3px 0 #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.28s ease,
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theater-prop-card:hover {
+  transform: translateY(-8px) scale(1.06);
+}
+
+.theater-prop-card:active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.theater-prop-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.prop-art-svg {
+  display: block;
+  filter: drop-shadow(0 5px 8px rgba(48, 32, 12, 0.16));
+}
+
+.theater-prop-label {
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #3c2410;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.theater-prop-card.is-correct {
+  border-color: #62dcff;
+  background: radial-gradient(circle at 35% 22%, #ffffff 0%, #e8fbff 100%);
+  box-shadow:
+    0 0 0 6px rgba(114, 224, 255, 0.42),
+    0 9px 0 rgba(25, 118, 174, 0.36),
+    0 20px 38px rgba(16, 46, 72, 0.38);
+  transform: translateY(-5px) scale(1.04);
+}
+
+.theater-prop-card.is-dim {
+  opacity: 0.34;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.theater-prop-card.is-wobble {
+  animation: theaterPropWobble 0.42s ease;
+  border-color: #f0ae4a;
+}
+
+@keyframes theaterPropWobble {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  22% { transform: translateX(-8px) rotate(-4deg); }
+  52% { transform: translateX(8px) rotate(4deg); }
+  78% { transform: translateX(-4px) rotate(-2deg); }
+}
+
+/* Compact solved prop row so the green CTA bar never collides with dino/orb */
+.theater-prop-dock.is-solved {
+  gap: 12px;
+}
+
+.theater-prop-dock.is-solved .theater-prop-card {
+  width: auto;
+  flex-direction: row;
+  padding: 8px 16px;
+  border-radius: 999px;
+  gap: 8px;
+  box-shadow:
+    0 5px 0 rgba(76, 52, 22, 0.24),
+    0 12px 24px rgba(16, 26, 12, 0.26);
+}
+
+.theater-prop-dock.is-solved .theater-prop-card.is-correct {
+  box-shadow:
+    0 0 0 5px rgba(114, 224, 255, 0.42),
+    0 5px 0 rgba(25, 118, 174, 0.34),
+    0 12px 24px rgba(16, 46, 72, 0.3);
+}
+
+.theater-prop-dock.is-solved .theater-prop-art svg {
+  width: 38px;
+  height: 38px;
+}
+
+.theater-prop-dock.is-solved .theater-prop-label {
+  font-size: 15px;
+}
+
+/* ==================== TREASURE CHEST INTERACTIVE (MODE 3) ==================== */
+
+.theater-treasure-spot {
+  position: absolute;
+  right: clamp(48px, 11vw, 154px);
+  bottom: clamp(114px, 18vh, 168px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theater-chest-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 16px 22px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.theater-chest-btn:hover {
+  transform: translateY(-6px) scale(1.06);
+}
+
+.theater-chest-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 210px;
+  height: 210px;
+  transform: translate(-50%, -56%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 122, 0.72) 0%,
+    rgba(255, 198, 66, 0.28) 48%,
+    rgba(255, 198, 66, 0) 74%
+  );
+  pointer-events: none;
+  animation: theaterChestAura 2.4s ease-in-out infinite;
+}
+
+.theater-chest-btn.is-cracking .theater-chest-aura {
+  width: 248px;
+  height: 248px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 249, 176, 0.94) 0%,
+    rgba(255, 206, 62, 0.48) 52%,
+    rgba(255, 198, 66, 0) 76%
+  );
+}
+
+@keyframes theaterChestAura {
+  0%, 100% { transform: translate(-50%, -56%) scale(0.92); opacity: 0.78; }
+  50% { transform: translate(-50%, -56%) scale(1.12); opacity: 1; }
+}
+
+.theater-chest-art {
+  position: relative;
+  z-index: 2;
+  display: block;
+  filter: drop-shadow(0 16px 24px rgba(42, 24, 6, 0.42));
+}
+
+.theater-chest-btn.is-shaking .theater-chest-art {
+  animation: theaterChestShake 0.44s ease;
+}
+
+@keyframes theaterChestShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-10deg) scale(1.08); }
+  45% { transform: rotate(10deg) scale(1.12); }
+  70% { transform: rotate(-7deg) scale(1.06); }
+  88% { transform: rotate(5deg) scale(1.03); }
+}
+
+.theater-chest-hint {
+  position: relative;
+  z-index: 2;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf4 0%, #ffe69c 100%);
+  border: 2.5px solid #ffffff;
+  color: #6b3b06;
+  font-size: 15.5px;
+  font-weight: 900;
+  box-shadow:
+    0 5px 0 rgba(164, 98, 16, 0.34),
+    0 12px 24px rgba(24, 16, 8, 0.28);
+  white-space: nowrap;
+}
+
+.theater-chest-btn.is-opened {
+  display: none;
+}
+
+.theater-chest-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.theater-burst-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 30px;
+  line-height: 1;
+  animation: theaterBurstFly 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theaterBurstFly {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  55% { opacity: 1; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.25); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx) * 1.25), calc(-50% + var(--by) * 1.25)) scale(0.75); }
+}
+
+/* ==================== EXPLORE MODE (WRAPPING PLAYSTAGE IN FULL-BLEED 3D THEATER) ==================== */
+
+.theater-explore-play-slot {
+  position: absolute;
+  inset: 72px 24px 104px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.theater-explore-play-slot.is-explore-done {
+  transform: translateX(-8%) scale(0.9);
+  opacity: 0.72;
+}
+
+.theater-explore-play-slot .play-stage-wrap {
+  width: 100%;
+  max-width: 920px;
+  height: 100%;
+  max-height: 540px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.theater-explore-play-slot .play-stage-bg,
+.theater-explore-play-slot #play-voice-btn,
+.theater-explore-play-slot #play-emerging-char {
+  display: none;
+}
+
+.theater-explore-companion {
+  position: absolute;
+  left: 22px;
+  bottom: 16px;
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+  max-width: min(520px, 56vw);
+}
+
+.theater-explore-companion .theater-dino-tap-wrap {
+  order: -1;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.theater-explore-companion .theater-dino-img {
+  width: clamp(94px, 10.5vw, 136px);
+}
+
+.theater-explore-companion .theater-dino-shadow {
+  width: 82%;
+  height: 18px;
+  bottom: -2px;
+}
+
+.theater-explore-cloud {
+  margin-bottom: 12px;
+  padding: 10px 15px;
+  border-radius: 22px;
+  max-width: clamp(240px, 34vw, 370px);
+}
+
+.theater-explore-cloud::after {
+  display: none;
+}
+
+.theater-explore-cloud .theater-emotion-badge {
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+}
+
+.theater-explore-cloud .theater-emotion-text {
+  font-size: 14.5px;
+}
+
+.theater-mode-explore .theater-reveal-orb {
+  top: 50%;
+  transform: translateY(-56%);
+}
+
+.theater-mode-explore .theater-reveal-orb.is-awakening {
+  animation:
+    theaterExploreOrbPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    theaterExploreOrbGlow 3.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes theaterExploreOrbPop {
+  0% { opacity: 0; transform: translateY(-30%) scale(0.35); }
+  100% { opacity: 1; transform: translateY(-56%) scale(1); }
+}
+
+@keyframes theaterExploreOrbGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 8px rgba(114, 224, 255, 0.4), 0 22px 44px rgba(16, 56, 86, 0.34);
+    transform: translateY(-56%);
+  }
+  50% {
+    box-shadow: 0 0 0 13px rgba(126, 232, 255, 0.58), 0 0 54px rgba(126, 224, 255, 0.68), 0 26px 50px rgba(16, 56, 86, 0.38);
+    transform: translateY(-60%);
+  }
+}
+
+/* ==================== UNIFIED GREEN CAPSULE CTA BAR ==================== */
+
+.theater-cta-bar {
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theater-cta-bar.hidden {
+  display: none;
+}
+
+/* Standalone placement for Treasure & Explore modes */
+.theater-mode-treasure > .theater-cta-bar {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 3.8vh, 34px);
+  transform: translateX(-50%);
+}
+
+.theater-mode-explore > .theater-cta-bar {
+  position: absolute;
+  right: clamp(28px, 7.5vw, 114px);
+  bottom: clamp(20px, 3.5vh, 32px);
+}
+
+.theater-cta-bar.is-rising {
+  animation: theaterCtaRise 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes theaterCtaRise {
+  0% { opacity: 0; transform: translateY(20px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.theater-mode-treasure > .theater-cta-bar.is-rising {
+  animation: theaterCtaRiseCenter 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes theaterCtaRiseCenter {
+  0% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.88); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+.theater-next-egg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 32px;
+  border-radius: 999px;
+  border: 3.5px solid #ffffff;
+  background: linear-gradient(180deg, #5cd480 0%, #2ea153 100%);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 0 #1c7038,
+    0 14px 28px rgba(18, 56, 30, 0.38);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.theater-next-egg-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  filter: brightness(1.04);
+}
+
+.theater-next-egg-btn:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+.theater-next-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.theater-next-egg-btn:hover .theater-next-arrow {
+  transform: translateX(4px);
+}
+
+/* ==================== MOBILE PORTRAIT ADAPTATION (390×844 ZERO OVERFLOW / ZERO OVERLAP) ==================== */
+
+@media (max-width: 720px) {
+  .learn-flow-screen.is-theater-mode .learn-topbar {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+
+  .learn-flow-screen.is-theater-mode .round-nav-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  .learn-flow-screen.is-theater-mode .round-nav-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .learn-flow-screen.is-theater-mode .adventure-trail-pills {
+    padding: 3px 5px;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .learn-flow-screen.is-theater-mode .adventure-trail-pill {
+    padding: 5px 7px;
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .learn-flow-screen.is-theater-mode .trail-connector {
+    display: none;
+  }
+
+  .learn-flow-screen.is-theater-mode .theater-voice-fab {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    gap: 4px;
+    box-shadow:
+      0 3px 0 #1f733b,
+      0 6px 14px rgba(24, 16, 8, 0.22);
+  }
+
+  /* Flow layout on portrait mobile: zero overlap, zero horizontal overflow */
+  .theater-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(60px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .theater-dino-actor,
+  .theater-mode-treasure .theater-dino-actor,
+  .theater-scene-callout,
+  .theater-reveal-orb,
+  .theater-mode-explore .theater-reveal-orb,
+  .theater-bottom-dock,
+  .theater-treasure-spot,
+  .theater-mode-treasure > .theater-cta-bar,
+  .theater-mode-explore > .theater-cta-bar,
+  .theater-explore-companion {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    transform: none;
+  }
+
+  /* Compact top scenery callout bar on mobile */
+  .theater-scene-callout {
+    flex-direction: row;
+    gap: 8px;
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    background: rgba(255, 253, 246, 0.92);
+    border: 2px solid rgba(114, 212, 255, 0.72);
+    box-shadow: 0 8px 18px rgba(18, 28, 12, 0.22);
+    order: 1;
+  }
+
+  .theater-scene-callout.is-morphing-out {
+    display: none;
+  }
+
+  .theater-callout-ring {
+    width: 38px;
+    height: 38px;
+    border-width: 2px;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .theater-callout-ring svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .theater-callout-spark {
+    display: none;
+  }
+
+  .theater-callout-tag {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    font-size: 12.5px;
+  }
+
+  /* Live 3D Dinosaur Actor */
+  .theater-dino-actor {
+    order: 2;
+    width: 100%;
+    max-width: 366px;
+  }
+
+  .theater-emotion-cloud {
+    width: 100%;
+    max-width: 366px;
+    padding: 10px 13px;
+    border-radius: 22px;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .theater-emotion-cloud::after {
+    left: 50%;
+    margin-left: -10px;
+    bottom: -11px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .theater-emotion-badge {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+  }
+
+  .theater-emotion-text {
+    font-size: 14.5px;
+  }
+
+  .theater-emotion-text small {
+    font-size: 12px;
+  }
+
+  .theater-dino-img {
+    width: 162px;
+  }
+
+  .theater-stage.is-solved .theater-dino-img {
+    width: 124px;
+  }
+
+  .theater-dino-shadow {
+    width: 140px;
+    height: 22px;
+  }
+
+  /* Reveal Orb on mobile */
+  .theater-reveal-orb {
+    order: 3;
+    width: min(260px, 100%);
+    padding: 12px 16px;
+    border-radius: 28px;
+    gap: 6px;
+    box-shadow:
+      0 0 0 6px rgba(114, 224, 255, 0.42),
+      0 16px 32px rgba(16, 56, 86, 0.32);
+  }
+
+  .theater-mode-explore .theater-reveal-orb.is-awakening {
+    animation:
+      theaterOrbPop 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+      theaterOrbGlow 3.2s ease-in-out 0.6s infinite;
+  }
+
+  .theater-orb-char-btn {
+    width: 106px;
+    height: 106px;
+  }
+
+  .theater-orb-glyph {
+    font-size: 74px;
+  }
+
+  .theater-orb-sound-chip {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .theater-orb-py {
+    font-size: 14.5px;
+  }
+
+  /* Bottom Prop Dock (3 crisp clay cards side-by-side) */
+  .theater-bottom-dock {
+    order: 4;
+    width: 100%;
+    max-width: 366px;
+    gap: 10px;
+  }
+
+  .theater-prop-dock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .theater-prop-card {
+    width: 100%;
+    padding: 10px 6px 9px;
+    border-radius: 22px;
+    border-width: 3px;
+    box-shadow:
+      0 6px 0 rgba(96, 62, 22, 0.28),
+      0 12px 22px rgba(16, 26, 12, 0.3);
+  }
+
+  .theater-prop-art svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .theater-prop-label {
+    font-size: 13px;
+  }
+
+  /* Hide dimmed distractor cards on mobile after solving to keep layout airy */
+  .theater-prop-dock.is-solved {
+    display: flex;
+    justify-content: center;
+  }
+
+  .theater-prop-dock.is-solved .theater-prop-card.is-dim {
+    display: none;
+  }
+
+  .theater-prop-dock.is-solved .theater-prop-card.is-correct {
+    padding: 6px 14px;
+  }
+
+  .theater-prop-dock.is-solved .theater-prop-art svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Treasure Spot on mobile */
+  .theater-treasure-spot {
+    order: 3;
+    width: 100%;
+  }
+
+  .theater-chest-aura {
+    width: 170px;
+    height: 170px;
+  }
+
+  .theater-chest-art svg {
+    width: 106px;
+    height: 106px;
+  }
+
+  .theater-chest-hint {
+    font-size: 14px;
+    padding: 7px 16px;
+  }
+
+  /* Explore Mode on mobile */
+  .theater-explore-play-slot {
+    position: relative;
+    inset: auto;
+    order: 2;
+    width: 100%;
+    flex: 1;
+    min-height: 230px;
+    max-height: 340px;
+  }
+
+  .theater-explore-play-slot.is-explore-done {
+    transform: none;
+    max-height: 168px;
+    min-height: 140px;
+    flex: 0 0 auto;
+    opacity: 0.78;
+  }
+
+  .theater-explore-companion {
+    order: 1;
+    width: 100%;
+    max-width: 366px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theater-explore-companion .theater-dino-img {
+    width: 78px;
+  }
+
+  .theater-explore-cloud {
+    margin-bottom: 0;
+    padding: 8px 12px;
+    flex: 1;
+    max-width: none;
+  }
+
+  .theater-explore-cloud .theater-emotion-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .theater-explore-cloud .theater-emotion-text {
+    font-size: 13px;
+  }
+
+  .theater-explore-cloud .theater-emotion-text small {
+    font-size: 11px;
+  }
+
+  /* CTA bar on mobile */
+  .theater-cta-bar,
+  .theater-mode-treasure > .theater-cta-bar,
+  .theater-mode-explore > .theater-cta-bar {
+    order: 5;
+    width: 100%;
+    max-width: 366px;
+  }
+
+  .theater-mode-treasure > .theater-cta-bar.is-rising {
+    animation: theaterCtaRise 0.46s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .theater-next-egg-btn {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 360px) {
+  .learn-flow-screen.is-theater-mode .theater-voice-fab span:last-child {
+    display: none;
+  }
+}

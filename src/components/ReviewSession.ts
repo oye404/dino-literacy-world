@@ -61,6 +61,16 @@ function buildReviewChoices(targetChar: string): string[] {
  * - 交替呈现「无提示独立认读」「更换生活语境场景迁移」「场景回看巩固」；
  * - 根据真实表现动态更新 6 级掌握状态与下一次建议复习间隔。
  */
+const REVIEW_DINO_BY_REGION: Record<RegionId, string> = {
+  forest: './assets/dinos/dino-huayangosaurus.webp',
+  volcano: './assets/dinos/dino-lufengosaurus.webp',
+  bay: './assets/dinos/dino-shantungosaurus.webp',
+  grassland: './assets/dinos/dino-psittacosaurus.webp',
+  rainbow: './assets/dinos/dino-microraptor.webp',
+  tribe: './assets/dinos/dino-guanlong.webp',
+  starforest: './assets/dinos/dino-beibeilong.webp',
+};
+
 export class ReviewSession {
   private container: HTMLElement;
   private options: ReviewSessionOptions;
@@ -194,90 +204,115 @@ export class ReviewSession {
     });
   }
 
-  /** 无自动语音、无选项提示的独立认读卡片 */
+  /** 极简童趣读音卡（只保留汉字、拼音词组与听读音按钮） */
   private renderIndependentRead(item: ReviewItem) {
     const def = CHARACTERS[item.char];
     const meta = CHAR_LITERACY_META[item.char];
+    const dinoAsset = REVIEW_DINO_BY_REGION[def.regionId] ?? './assets/dinos/dino-huayangosaurus.webp';
+    const isLast = this.idx >= this.items.length - 1;
     let locked = false;
 
     this.renderShell(`
-      <div class="independent-card pop-in">
-        <div class="independent-badge">🗣️ 独立认读 · 不放声音，看看自己认不认识</div>
-        <div class="independent-glyph kaiti-font">${item.char}</div>
+      <div class="read-spell-card review-read-card pop-in">
+        <span class="read-sparkle s1" aria-hidden="true">✨</span>
+        <span class="read-sparkle s2" aria-hidden="true">🎵</span>
 
-        <div class="independent-reveal-box hidden" id="rev-reveal">
-          <span class="indep-pinyin">${def.pinyin}</span>
-          <span class="indep-words">${meta.commonWords.slice(0, 2).join(' · ')}</span>
-        </div>
-
-        <button type="button" class="indep-check-voice-btn" id="rev-voice-btn">
-          <span>🔊</span> 听读音核对
+        <button
+          type="button"
+          class="read-glyph-tile"
+          id="rev-glyph-tile"
+          aria-label="点击听「${item.char}」字读音"
+        >
+          <span class="read-sound-ripple" aria-hidden="true"></span>
+          <svg class="independent-grid-svg" viewBox="0 0 240 240" aria-hidden="true">
+            <rect x="6" y="6" width="228" height="228" rx="22" fill="none" stroke="rgba(214, 173, 108, 0.42)" stroke-width="2" />
+            <line x1="120" y1="8" x2="120" y2="232" stroke="rgba(214, 173, 108, 0.36)" stroke-width="1.5" stroke-dasharray="6 6" />
+            <line x1="8" y1="120" x2="232" y2="120" stroke="rgba(214, 173, 108, 0.36)" stroke-width="1.5" stroke-dasharray="6 6" />
+            <line x1="14" y1="14" x2="226" y2="226" stroke="rgba(214, 173, 108, 0.18)" stroke-width="1.2" stroke-dasharray="5 7" />
+            <line x1="226" y1="14" x2="14" y2="226" stroke="rgba(214, 173, 108, 0.18)" stroke-width="1.2" stroke-dasharray="5 7" />
+          </svg>
+          <span class="independent-glyph kaiti-font">${item.char}</span>
         </button>
 
-        <div class="independent-judge-row">
-          <button type="button" class="judge-btn judge-direct" id="rev-direct-btn">
-            <span class="judge-emoji">🌟</span>
-            <span>直接读出来了</span>
+        <div class="read-voice-panel">
+          <img src="${dinoAsset}" alt="" class="read-dino-companion" id="rev-dino-img" aria-hidden="true" />
+
+          <div class="read-phonetic-group">
+            <div class="read-pinyin-text">${def.pinyin}</div>
+            <div class="read-words-pill" id="rev-words-pill" role="button" tabindex="0" aria-label="点击听「${item.char}」字读音和组词">${meta.commonWords.slice(0, 2).join(' · ')}</div>
+          </div>
+
+          <button type="button" class="read-audio-btn" id="rev-voice-btn" aria-label="听「${item.char}」字读音和组词">
+            <span class="read-audio-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
+                <path class="wave-inner" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path class="wave-outer" d="M18.8 5.8a9 9 0 0 1 0 12.4"/>
+              </svg>
+            </span>
+            <span>听读音</span>
           </button>
-          <button type="button" class="judge-btn judge-hint" id="rev-hint-btn">
-            <span class="judge-emoji">💡</span>
-            <span>提示后认出</span>
-          </button>
-          <button type="button" class="judge-btn judge-revisit" id="rev-miss-btn">
-            <span class="judge-emoji">🌱</span>
-            <span>还不认识</span>
+
+          <button type="button" class="read-next-btn" id="rev-next-btn">
+            <span>${isLast ? '完成复习 ✨' : '下一个 ›'}</span>
           </button>
         </div>
       </div>
     `);
 
-    const reveal = this.container.querySelector('#rev-reveal') as HTMLElement;
-    this.container.querySelector('#rev-voice-btn')?.addEventListener('click', () => {
-      reveal.classList.remove('hidden');
-      audio.playVoice(`char_${def.id}_single`);
-    });
+    const voiceBtn = this.container.querySelector('#rev-voice-btn') as HTMLButtonElement;
+    const glyphTile = this.container.querySelector('#rev-glyph-tile') as HTMLButtonElement;
+    const wordsPill = this.container.querySelector('#rev-words-pill') as HTMLElement;
+    const dinoImg = this.container.querySelector('#rev-dino-img') as HTMLElement;
+    const nextBtn = this.container.querySelector('#rev-next-btn') as HTMLButtonElement;
+    let speakRunId = 0;
 
-    const settle = (mode: 'direct' | 'hint' | 'miss') => {
-      if (locked) return;
-      locked = true;
-      reveal.classList.remove('hidden');
-      if (mode === 'direct') {
-        audio.sfxCorrect();
-        audio.playVoice(`char_${def.id}_single`);
-        storage.recordObservation(item.char, {
-          taskType: 'independent_read',
-          independent: true,
-          usedHint: false,
-          isReview: true,
-          note: '复习环节无提示直接独立读出',
-        });
-      } else if (mode === 'hint') {
-        audio.sfxPop(1.0);
-        audio.playVoice(`char_${def.id}_single`);
-        storage.recordObservation(item.char, {
-          taskType: 'independent_read',
-          independent: false,
-          usedHint: true,
-          isReview: true,
-          note: '复习环节听提示后认出',
-        });
-      } else {
-        audio.sfxPop(0.9);
-        audio.playVoice(`char_${def.id}_look`);
-        storage.recordObservation(item.char, {
-          taskType: 'independent_read',
-          independent: false,
-          usedHint: true,
-          isReview: true,
-          note: '复习时暂未认出，已安排优先回场景巩固',
-        });
-      }
-      this.addTimer(() => this.advance(), 850);
+    const triggerVoice = () => {
+      const runId = ++speakRunId;
+      voiceBtn.classList.remove('is-speaking');
+      glyphTile.classList.remove('is-speaking');
+      wordsPill.classList.remove('is-speaking');
+      dinoImg.classList.remove('is-cheering');
+      void voiceBtn.offsetWidth;
+      voiceBtn.classList.add('is-speaking');
+      glyphTile.classList.add('is-speaking');
+      wordsPill.classList.add('is-speaking');
+      dinoImg.classList.add('is-cheering');
+      this.addTimer(() => {
+        if (speakRunId !== runId) return;
+        glyphTile.classList.remove('is-speaking');
+        dinoImg.classList.remove('is-cheering');
+      }, 760);
+      audio.playVoice(`char_${def.id}_read`).finally(() => {
+        if (speakRunId !== runId) return;
+        voiceBtn.classList.remove('is-speaking');
+        wordsPill.classList.remove('is-speaking');
+      });
     };
 
-    this.container.querySelector('#rev-direct-btn')?.addEventListener('click', () => settle('direct'));
-    this.container.querySelector('#rev-hint-btn')?.addEventListener('click', () => settle('hint'));
-    this.container.querySelector('#rev-miss-btn')?.addEventListener('click', () => settle('miss'));
+    voiceBtn.addEventListener('click', triggerVoice);
+    glyphTile.addEventListener('click', triggerVoice);
+    wordsPill.addEventListener('click', triggerVoice);
+    wordsPill.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerVoice();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (locked) return;
+      locked = true;
+      audio.sfxCorrect();
+      storage.recordObservation(item.char, {
+        taskType: 'independent_read',
+        independent: true,
+        usedHint: false,
+        isReview: true,
+        note: '复习环节完成读音认读',
+      });
+      this.advance();
+    });
   }
 
   /** 换生活图片与生活词组语境迁移识别（无自动提示，使用第 2 套生活场景） */

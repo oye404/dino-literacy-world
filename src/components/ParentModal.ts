@@ -1,4 +1,5 @@
 import { CHARACTERS, DINO_CARDS, REGIONS } from '../data/gameData';
+import { STORY_BOOKS } from '../data/storyBooks';
 import { audio } from '../services/audio';
 import { eyeCare } from '../services/eyeCare';
 import { maskLicenseCode, redeemLicenseCode } from '../services/license';
@@ -373,6 +374,11 @@ export function showParentModal(
     };
 
     const extraReviewCount = Math.max(0, reviewRecs.length - 10);
+    const fourDim = storage.getFourDimMetrics();
+    const formatDimRate = (item: { rate: number | null; passed: number; total: number }) =>
+      item.rate === null
+        ? `<div class="fourdim-val is-empty">待观察</div><div class="fourdim-sub">暂无样本</div>`
+        : `<div class="fourdim-val">${item.rate}%</div><div class="fourdim-sub">${item.passed}/${item.total} 次通过</div>`;
 
     overlay.innerHTML = `
       <div class="parent-dialog parent-dashboard-mode pop-in" role="dialog" aria-modal="true" aria-label="家长中心科学识字报告">
@@ -437,11 +443,44 @@ export function showParentModal(
               </div>
             </section>
 
+            <section class="parent-card">
+              <div class="parent-card-head">
+                <h3 class="parent-card-title">🧠 四维科学识字核心指标</h3>
+                <span class="parent-card-pill">真实过程观察</span>
+              </div>
+              <div class="fourdim-grid">
+                <div class="fourdim-card">
+                  <div class="fourdim-label">独立认读率</div>
+                  ${formatDimRate(fourDim.independentRead)}
+                </div>
+                <div class="fourdim-card">
+                  <div class="fourdim-label">语境理解率</div>
+                  ${formatDimRate(fourDim.comprehension)}
+                </div>
+                <div class="fourdim-card">
+                  <div class="fourdim-label">跨场景迁移率</div>
+                  ${formatDimRate(fourDim.transfer)}
+                </div>
+                <div class="fourdim-card">
+                  <div class="fourdim-label">延迟保持率</div>
+                  ${formatDimRate(fourDim.retention)}
+                </div>
+              </div>
+              ${
+                fourDim.fragileChars.length > 0
+                  ? `<div class="fragile-alert-box">🌱 <strong>容易遗忘回流提示：</strong>「${fourDim.fragileChars.join('、')}」近期多次未独立认出，系统已在对应省份探索场景里自动亮起“再陪小恐龙探一次险”引导回流复习。</div>`
+                  : ''
+              }
+              <div class="adventure-collection-strip">
+                <div class="adventure-collection-pill">🦕 中国恐龙图鉴 ${state.collectedDinos.length}/${DINO_CARDS.length}</div>
+                <div class="adventure-collection-pill">📚 恐龙绘本故事 ${state.completedStories.length}/${STORY_BOOKS.length}</div>
+              </div>
+            </section>
+
             <div class="parent-honesty-card">
               <div class="parent-honesty-text">
                 🧭 <strong>学习观察说明：</strong>${honestyNote}
               </div>
-              <span class="parent-dino-count-pill">🦕 中国恐龙图鉴 ${state.collectedDinos.length}/${DINO_CARDS.length}</span>
             </div>
 
             <section class="parent-review-card">

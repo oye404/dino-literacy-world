@@ -724,18 +724,38 @@ export class PlayStage {
     slot.innerHTML = `
       <svg class="scene-svg" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet">
         <!-- Soft twilight sky dome -->
+        <defs>
+          <radialGradient id="yue-moon-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff4a8" stop-opacity="0.42"/>
+            <stop offset="65%" stop-color="#ffe066" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#ffe066" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="yue-moon-fill" cx="32%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#fff9c4"/>
+            <stop offset="52%" stop-color="#ffe46b"/>
+            <stop offset="100%" stop-color="#f5ba34"/>
+          </radialGradient>
+        </defs>
         <rect x="40" y="20" width="720" height="420" rx="34" fill="#233666" opacity="0.88"/>
         <!-- Twinkling stars -->
-        <g fill="#ffe885" opacity="0.85">
+        <g fill="#ffe885" opacity="0.88">
           <circle cx="150" cy="95" r="5"/>
           <circle cx="245" cy="140" r="4"/>
           <circle cx="620" cy="110" r="6"/>
           <circle cx="670" cy="210" r="4"/>
           <circle cx="180" cy="310" r="5"/>
+          <circle cx="585" cy="325" r="4.5"/>
         </g>
-        <!-- Crescent Moon -->
-        <g id="yue-moon" transform="translate(400, 215) scale(0.3)" opacity="0" style="transition: transform 0.8s cubic-bezier(0.34,1.4,0.64,1), opacity 0.7s">
-          <path d="M40 -125 A125 125 0 1 0 40 125 A92 92 0 1 1 40 -125 Z" fill="#ffe570" stroke="#f0b630" stroke-width="6"/>
+        <!-- Plump Glowing Crescent Moon -->
+        <g id="yue-moon" transform="translate(400, 220) scale(0.3)" opacity="0" style="transition: transform 0.8s cubic-bezier(0.34,1.4,0.64,1), opacity 0.7s">
+          <circle cx="-12" cy="0" r="146" fill="url(#yue-moon-glow)"/>
+          <path d="M86 -92 A112 112 0 1 0 86 92 A92 92 0 1 1 86 -92 Z" fill="url(#yue-moon-fill)" stroke="#e8a420" stroke-width="6" stroke-linejoin="round"/>
+          <!-- Soft sunlit rim highlight -->
+          <path d="M-24 -86 A94 94 0 0 0 -72 28" fill="none" stroke="#fffce0" stroke-width="8" stroke-linecap="round" opacity="0.65"/>
+          <!-- Cute gentle moon craters -->
+          <circle cx="-54" cy="-26" r="13" fill="#f0b02a" opacity="0.32"/>
+          <circle cx="-38" cy="24" r="17" fill="#f0b02a" opacity="0.28"/>
+          <circle cx="-58" cy="54" r="9" fill="#f0b02a" opacity="0.26"/>
         </g>
         <!-- Star cloud veil -->
         <g id="yue-veil" class="pulse-target" style="cursor:pointer; transition: transform 0.7s, opacity 0.7s">
@@ -755,7 +775,7 @@ export class PlayStage {
       veil.style.transform = 'translate(180px, -90px)';
       veil.style.opacity = '0';
       moon.setAttribute('opacity', '1');
-      moon.setAttribute('transform', 'translate(400, 215) scale(1.05)');
+      moon.setAttribute('transform', 'translate(400, 220) scale(1.05)');
       this.spawnSparkle(slot, 50, 46);
       this.completeDiscovery(650);
     });

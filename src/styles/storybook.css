@@ -1,0 +1,641 @@
+/* ==================== INTERACTIVE DINOSAUR STORYBOOK & BOOKSHELF ==================== */
+
+.storybook-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(28, 20, 12, 0.62);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.storybook-modal,
+.bookshelf-modal {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #fffef8 0%, #fcf4e2 100%);
+  border: 3px solid rgba(214, 158, 76, 0.55);
+  box-shadow: 0 28px 60px rgba(26, 16, 6, 0.36), inset 0 2px 0 #fff;
+}
+
+.storybook-header,
+.bookshelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  background: linear-gradient(180deg, rgba(255, 245, 218, 0.9), rgba(255, 250, 238, 0.5));
+  border-bottom: 2px dashed rgba(184, 116, 57, 0.24);
+  flex-shrink: 0;
+}
+
+.storybook-sub,
+.bookshelf-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8c5416;
+}
+
+.storybook-title,
+.bookshelf-title {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #3f2410;
+}
+
+.storybook-head-right,
+.bookshelf-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.story-selfread-toggle {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid #75bd8b;
+  background: #edf9f0;
+  color: #1f6b3a;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.story-selfread-toggle.is-on {
+  border-color: #e39a36;
+  background: #fff3da;
+  color: #8c4d0a;
+}
+
+.storybook-close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(107, 61, 24, 0.22);
+  background: #fffdf8;
+  color: var(--wood-dark);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Open Picture Book Spread */
+.storybook-spread {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: 20px;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.story-illustration-pane {
+  position: relative;
+  min-height: 300px;
+  border-radius: 24px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 28px rgba(42, 28, 12, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.story-illu-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 252, 240, 0.25), rgba(32, 22, 10, 0.34));
+}
+
+.story-scene-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  border: 1.5px solid rgba(184, 116, 57, 0.32);
+  font-size: 13px;
+  font-weight: 800;
+  color: #4d2e12;
+}
+
+.story-dino-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.story-dino-actor {
+  width: 196px;
+  max-width: 82%;
+  height: auto;
+  filter: drop-shadow(0 14px 20px rgba(32, 20, 8, 0.32));
+  animation: dinoBreathe 3.2s ease-in-out infinite;
+}
+
+.story-dino-caption {
+  margin-top: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 242, 0.94);
+  color: #4c2d12;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.story-page-num {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(46, 30, 14, 0.72);
+  color: #fffaf0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Text Pane with Interactive Clickable Word Gems */
+.story-text-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.story-sentence-box {
+  background: rgba(255, 254, 250, 0.95);
+  border: 2.5px solid rgba(204, 148, 72, 0.32);
+  border-radius: 24px;
+  padding: 22px 20px;
+  font-size: 24px;
+  line-height: 2.05;
+  font-weight: 700;
+  color: #402712;
+  box-shadow: 0 8px 20px rgba(107, 61, 24, 0.08);
+}
+
+.story-word-gem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 44px;
+  margin: 0 3px;
+  padding: 0 6px;
+  border-radius: 13px;
+  border: 2.5px solid #e0a13e;
+  background: linear-gradient(180deg, #fffdf4, #ffe7aa);
+  color: #4a2505;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.story-word-gem:hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.story-word-gem.is-find-target {
+  border-color: #ef8b20;
+  animation: storyGemPulse 1.8s ease-in-out infinite;
+}
+
+.story-word-gem.is-found {
+  border-color: #2f9653;
+  background: linear-gradient(180deg, #e7faee, #9ce6b6);
+  color: #134a26;
+  animation: none;
+}
+
+.story-word-gem.gem-bounce {
+  animation: storyGemPop 0.36s ease;
+}
+
+@keyframes storyGemPulse {
+  0%, 100% { box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28), 0 0 0 0 rgba(239, 139, 32, 0.45); }
+  50% { box-shadow: 0 3px 0 rgba(168, 102, 20, 0.28), 0 0 0 8px rgba(239, 139, 32, 0); }
+}
+
+@keyframes storyGemPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.story-find-banner,
+.story-tip-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-radius: 16px;
+  background: #fff7e2;
+  border: 2px solid #ecc06f;
+  color: #7c480e;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.story-find-banner.is-done {
+  background: #e9f9ee;
+  border-color: #6bc288;
+  color: #1d6b38;
+}
+
+.story-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.story-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2px solid #6bc088;
+  background: linear-gradient(180deg, #f3fcf6, #d9f5e3);
+  color: #1c6937;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.story-read-btn.mini {
+  padding: 6px 13px;
+  font-size: 13px;
+}
+
+.story-featured-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.story-mini-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #fffaf0;
+  border: 1.5px solid #e0ba78;
+  color: #5b3714;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* Quiz Page */
+.story-quiz-body {
+  flex: 1;
+  padding: 22px 26px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.story-quiz-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #fffdf8;
+  border: 2.5px solid #e6c281;
+  border-radius: 24px;
+  padding: 16px 20px;
+}
+
+.story-quiz-dino {
+  width: 112px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.story-quiz-qcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.story-quiz-qtext {
+  font-size: 20px;
+  font-weight: 900;
+  color: #3f2410;
+  line-height: 1.45;
+}
+
+.story-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.story-quiz-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  border-radius: 24px;
+  border: 3px solid #e2c28e;
+  background: linear-gradient(180deg, #ffffff, #fff6e6);
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(164, 114, 52, 0.24);
+  transition: transform 0.16s ease, opacity 0.2s ease;
+}
+
+.story-quiz-opt:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+
+.story-quiz-opt.is-correct {
+  border-color: #34a05b;
+  background: linear-gradient(180deg, #effcf3, #ccf2d8);
+}
+
+.story-quiz-opt.is-dim {
+  opacity: 0.4;
+}
+
+.story-quiz-opt.is-wobble {
+  animation: advWobble 0.38s ease;
+}
+
+.quiz-opt-emoji {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.quiz-opt-char {
+  font-size: 38px;
+  color: #3d220d;
+  line-height: 1;
+}
+
+.quiz-opt-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: #6b4827;
+}
+
+.story-quiz-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.story-quiz-feedback.is-success {
+  background: #e9f9ee;
+  border: 2px solid #6ac287;
+  color: #1c6936;
+}
+
+.story-quiz-feedback.is-nudge {
+  background: #fff6df;
+  border: 2px solid #ecc06d;
+  color: #7c480d;
+}
+
+/* Footer */
+.storybook-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px 18px;
+  border-top: 2px solid rgba(184, 116, 57, 0.14);
+  background: rgba(255, 250, 238, 0.9);
+  flex-shrink: 0;
+}
+
+.story-nav-btn {
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.story-nav-btn.secondary {
+  border: 2px solid #d5a864;
+  background: #fffdf8;
+  color: #6d4217;
+}
+
+.story-nav-btn.secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.story-nav-btn.primary {
+  border: none;
+  background: linear-gradient(180deg, #56c978, #309c51);
+  color: #fff;
+  box-shadow: 0 4px 0 #217139;
+}
+
+.story-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.story-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(184, 116, 57, 0.24);
+}
+
+.story-dot.done {
+  background: #67c486;
+}
+
+.story-dot.active {
+  width: 26px;
+  border-radius: 999px;
+  background: #f09523;
+}
+
+/* ==================== STORY BOOKSHELF MODAL ==================== */
+.bookshelf-count-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff2d4;
+  border: 1.5px solid #e6b45c;
+  color: #7c480d;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.bookshelf-grid {
+  padding: 18px 22px 24px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.bookshelf-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 2.5px solid rgba(196, 146, 76, 0.36);
+  background: #fffdf8;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 8px 18px rgba(45, 32, 16, 0.1);
+  transition: transform 0.18s ease;
+}
+
+.bookshelf-card.is-readable:hover {
+  transform: translateY(-4px);
+  border-color: var(--book-accent, #e09f3e);
+}
+
+.bookshelf-card.is-locked {
+  opacity: 0.68;
+}
+
+.bookshelf-cover {
+  position: relative;
+  height: 126px;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bookshelf-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(24, 16, 8, 0.16), rgba(24, 16, 8, 0.42));
+}
+
+.bookshelf-cover-dino {
+  position: relative;
+  z-index: 2;
+  height: 98px;
+  width: auto;
+  filter: drop-shadow(0 6px 10px rgba(24, 16, 8, 0.34));
+}
+
+.bookshelf-status-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.94);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4f3112;
+}
+
+.bookshelf-meta {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bookshelf-book-title {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #3d2310;
+}
+
+.bookshelf-book-chars {
+  display: flex;
+  gap: 6px;
+}
+
+.bookshelf-book-chars span {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff5df;
+  border: 1.5px solid #e4bd77;
+  color: #5b3714;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+@media (max-width: 720px) {
+  .storybook-backdrop {
+    padding: 10px;
+  }
+
+  .storybook-spread {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .story-illustration-pane {
+    min-height: 190px;
+  }
+
+  .story-dino-actor {
+    width: 132px;
+  }
+
+  .story-sentence-box {
+    font-size: 19px;
+    padding: 14px;
+  }
+
+  .story-word-gem {
+    min-width: 34px;
+    height: 36px;
+    font-size: 22px;
+  }
+
+  .story-quiz-options {
+    grid-template-columns: 1fr;
+  }
+
+  .story-quiz-opt {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 16px;
+  }
+}

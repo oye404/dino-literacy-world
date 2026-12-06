@@ -57,7 +57,6 @@ export function showChestRewardModal(
     const stage = overlay.querySelector('#mystery-stage') as HTMLElement;
     stage.innerHTML = `
       <div class="revealed-dino-card pop-in" style="--rarity-color: ${rarityStyle.color}; --rarity-glow: ${rarityStyle.glow}; background: ${rarityStyle.bgGradient}">
-        <div class="rarity-ribbon" style="background: ${rarityStyle.color}">${rarityStyle.label}</div>
         <div class="revealed-art-box">
           <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
         </div>
@@ -183,16 +182,17 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
   const zoom = document.createElement('div');
   zoom.className = 'modal-backdrop zoom-backdrop';
   zoom.innerHTML = `
-    <div class="revealed-dino-card zoom-card pop-in" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow}; background: ${r.bgGradient}">
+    <div class="zoom-stage pop-in" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow};">
       <button class="zoom-close-btn" id="zoom-close-btn" aria-label="关闭放大">✕</button>
-      <div class="rarity-ribbon" style="background: ${r.color}">${r.label}</div>
-      <div class="revealed-art-box large">
-        <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+      <div class="revealed-dino-card zoom-card" style="--rarity-color: ${r.color}; --rarity-glow: ${r.glow}; background: ${r.bgGradient}">
+        <div class="revealed-art-box large">
+          <img src="${card.asset}" alt="${card.name}" class="revealed-dino-img" />
+        </div>
+        <div class="revealed-dino-name">${card.name}</div>
+        <div class="revealed-dino-fact">${card.fact}</div>
+        <button class="big-speaker-btn compact" id="zoom-voice-btn" aria-expanded="false" aria-controls="dino-science-panel">🔊 听恐龙介绍</button>
       </div>
-      <div class="revealed-dino-name">${card.name}</div>
-      <div class="revealed-dino-fact">${card.fact}</div>
-      <button class="big-speaker-btn compact" id="zoom-voice-btn" aria-expanded="false" aria-controls="dino-science-panel">🔊 听恐龙介绍</button>
-      <section class="dino-science-panel" id="dino-science-panel" hidden>
+      <aside class="dino-science-panel" id="dino-science-panel" aria-label="${card.name}科普介绍" hidden>
         <div class="dino-science-header">
           <span class="dino-science-title">🦕 中国恐龙科普小档案</span>
           <span class="dino-science-speaking-dot" id="dino-science-badge" hidden>讲解中…</span>
@@ -204,13 +204,14 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
         </div>
         <div class="dino-science-feature">✨ 拿手本领：${science.feature}</div>
         <p class="dino-science-intro">${science.intro}</p>
-      </section>
+      </aside>
     </div>
   `;
   parentOverlay.appendChild(zoom);
 
   audio.stopVoice();
 
+  const stageEl = zoom.querySelector('.zoom-stage') as HTMLElement;
   const cardEl = zoom.querySelector('.zoom-card') as HTMLElement;
   const voiceBtn = zoom.querySelector('#zoom-voice-btn') as HTMLButtonElement;
   const sciencePanel = zoom.querySelector('#dino-science-panel') as HTMLElement;
@@ -229,10 +230,11 @@ function openZoomCard(parentOverlay: HTMLElement, card: DinoCardDef) {
     const firstReveal = sciencePanel.hidden;
     if (firstReveal) {
       sciencePanel.hidden = false;
+      stageEl.classList.add('has-science');
       cardEl.classList.add('has-science');
       voiceBtn.setAttribute('aria-expanded', 'true');
       requestAnimationFrame(() => {
-        sciencePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        sciencePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       });
     }
 

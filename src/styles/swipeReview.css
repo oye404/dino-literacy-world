@@ -1,0 +1,563 @@
+/* ==================== MINIMALIST SWIPE REVIEW FLASHCARD MODAL (SCHEME A) ==================== */
+
+.swipe-review-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  background: rgba(29, 24, 18, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(20px + env(safe-area-inset-top, 0px))
+    calc(28px + env(safe-area-inset-right, 0px))
+    calc(26px + env(safe-area-inset-bottom, 0px))
+    calc(28px + env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  animation: swipeBackdropIn 0.2s ease-out;
+}
+
+@keyframes swipeBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Whisper-quiet Top Strip */
+.swipe-review-top {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 8;
+}
+
+.swipe-set-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.16);
+  border: 1.5px solid rgba(255, 252, 244, 0.24);
+  max-width: 100%;
+}
+
+.swipe-set-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 250, 240, 0.88);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.swipe-set-pill:hover:not(.active) {
+  background: rgba(255, 252, 244, 0.12);
+}
+
+.swipe-set-pill.active {
+  background: #fffdf8;
+  color: #3f2410;
+  box-shadow: 0 3px 10px rgba(24, 16, 8, 0.18);
+}
+
+.swipe-top-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.swipe-counter {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.18);
+  border: 1.5px solid rgba(255, 252, 244, 0.28);
+  color: #fffdf8;
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.swipe-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 252, 244, 0.34);
+  background: rgba(255, 252, 244, 0.2);
+  color: #fffdf8;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.swipe-close-btn:hover {
+  background: rgba(255, 252, 244, 0.3);
+}
+
+.swipe-close-btn:active {
+  transform: scale(0.94);
+}
+
+/* ==================== PURE CHARACTER CARD STACK ==================== */
+.pure-stack-stage {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 0;
+}
+
+.pure-card-stack {
+  position: relative;
+  width: min(392px, calc(100vw - 44px));
+  height: min(468px, calc(100dvh - 178px));
+  min-height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pure-card-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 38px;
+  background: #fffdf8;
+  border: 3px solid rgba(226, 192, 134, 0.42);
+  box-shadow: 0 14px 34px rgba(18, 11, 4, 0.22);
+  pointer-events: none;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+
+.pure-card-back.b2 {
+  transform: translateY(22px) scale(0.9) rotate(2.4deg);
+  opacity: 0.52;
+  z-index: 1;
+}
+
+.pure-card-back.b1 {
+  transform: translateY(11px) scale(0.95) rotate(-1.5deg);
+  opacity: 0.78;
+  z-index: 2;
+}
+
+.pure-card-front {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 38px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fffbf2 72%, #faefd9 100%);
+  border: 4px solid rgba(232, 186, 108, 0.85);
+  box-shadow:
+    0 28px 64px rgba(18, 11, 4, 0.34),
+    inset 0 3px 0 rgba(255, 255, 255, 0.96);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pure-card-front.is-dragging {
+  cursor: grabbing;
+}
+
+.pure-card-front.is-preview-know {
+  border-color: #34a85e;
+  box-shadow:
+    0 26px 56px rgba(34, 150, 76, 0.32),
+    inset 0 3px 0 rgba(255, 255, 255, 0.98);
+}
+
+.pure-card-front.is-preview-unknown {
+  border-color: #eb8f24;
+  box-shadow:
+    0 26px 56px rgba(220, 128, 22, 0.32),
+    inset 0 3px 0 rgba(255, 255, 255, 0.98);
+}
+
+.pure-card-front.is-entering {
+  animation: pureCardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pureCardEnter {
+  from {
+    opacity: 0.55;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pure-grid-svg {
+  position: absolute;
+  width: min(300px, 76%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  margin-top: -14px;
+}
+
+.pure-hanzi {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(144px, 26vh, 214px);
+  line-height: 1;
+  color: #321f0e;
+  margin-top: -14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Tiny discreet sound pill at bottom of card */
+.pure-card-sound {
+  position: absolute;
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(196, 154, 92, 0.34);
+  background: rgba(255, 253, 248, 0.92);
+  color: #7c5c39;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 5;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.pure-card-sound:hover {
+  background: #fffdf7;
+  border-color: rgba(196, 154, 92, 0.62);
+}
+
+.pure-card-sound:active {
+  transform: scale(0.96);
+}
+
+.pure-card-sound.is-revealed {
+  color: #5c3e1e;
+  border-color: rgba(214, 156, 78, 0.55);
+  background: #fffaf0;
+}
+
+/* Dynamic Swipe Stamp (ONLY visible while swiping) */
+.pure-stamp {
+  position: absolute;
+  top: 24px;
+  padding: 7px 18px;
+  border-radius: 14px;
+  font-size: 20px;
+  font-weight: 900;
+  border: 3.5px solid;
+  letter-spacing: 1px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.pure-stamp.is-visible {
+  opacity: 1;
+}
+
+.pure-stamp.know {
+  right: 22px;
+  color: #167a3b;
+  background: #e6faed;
+  border-color: #2ea85b;
+  transform: rotate(9deg);
+}
+
+.pure-stamp.unknown {
+  left: 22px;
+  color: #b55708;
+  background: #fff2dc;
+  border-color: #eb8f24;
+  transform: rotate(-9deg);
+}
+
+/* ==================== EMPTY & SUMMARY SINGLE CARDS ==================== */
+.pure-state-card {
+  width: min(392px, calc(100vw - 44px));
+  min-height: 360px;
+  padding: 34px 28px 30px;
+  border-radius: 38px;
+  background: radial-gradient(circle at 50% 25%, #ffffff 0%, #fffbf2 72%, #faefd9 100%);
+  border: 4px solid rgba(232, 186, 108, 0.85);
+  box-shadow:
+    0 28px 64px rgba(18, 11, 4, 0.34),
+    inset 0 3px 0 rgba(255, 255, 255, 0.96);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  animation: pureCardEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pure-state-icon {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.pure-state-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  color: #3d2612;
+  line-height: 1.4;
+}
+
+.pure-summary-stats {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.92);
+  border: 1.5px solid rgba(214, 173, 108, 0.38);
+  font-size: 16px;
+  font-weight: 800;
+  color: #5c4228;
+}
+
+.pure-stat-know {
+  color: #1c8041;
+}
+
+.pure-stat-unknown {
+  color: #c2640c;
+}
+
+.pure-stat-dot {
+  opacity: 0.45;
+}
+
+.pure-state-actions {
+  margin-top: 10px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pure-state-btn {
+  width: 100%;
+  max-width: 268px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  border: 2px solid rgba(214, 173, 108, 0.55);
+  background: #fffdf8;
+  color: #53361b;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.pure-state-btn:hover {
+  background: #fff7e6;
+}
+
+.pure-state-btn:active {
+  transform: scale(0.97);
+}
+
+.pure-state-btn.primary {
+  background: linear-gradient(180deg, #ffbd59 0%, #f09523 100%);
+  border-color: #e28312;
+  color: #fffdf8;
+  box-shadow: 0 4px 14px rgba(224, 132, 22, 0.28);
+}
+
+.pure-state-btn.primary:hover {
+  filter: brightness(1.03);
+}
+
+.pure-state-btn.subtle {
+  background: transparent;
+  border-color: rgba(186, 148, 96, 0.34);
+  color: #7c5c39;
+}
+
+/* ==================== WHISPER-LIGHT BOTTOM GESTURE CUE ==================== */
+.swipe-gesture-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  color: rgba(255, 250, 240, 0.86);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  z-index: 8;
+  min-height: 32px;
+}
+
+.swipe-gesture-cue.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cue-tap {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.cue-tap:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cue-tap:active {
+  transform: scale(0.96);
+}
+
+.cue-tap.know {
+  color: #9ff5bd;
+}
+
+.cue-tap.unknown {
+  color: #ffd799;
+}
+
+.cue-sep {
+  opacity: 0.42;
+}
+
+/* ==================== MOBILE RESPONSIVE (390x844 & COMPACT VIEWPORTS) ==================== */
+@media (max-width: 640px) {
+  .swipe-review-backdrop {
+    padding: calc(14px + env(safe-area-inset-top, 0px))
+      calc(14px + env(safe-area-inset-right, 0px))
+      calc(22px + env(safe-area-inset-bottom, 0px))
+      calc(14px + env(safe-area-inset-left, 0px));
+  }
+
+  .swipe-review-top {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .swipe-set-pills {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .swipe-set-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .swipe-top-right {
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .swipe-counter {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  .swipe-close-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+
+  .pure-card-stack {
+    width: min(326px, calc(100vw - 38px));
+    height: min(414px, calc(100dvh - 190px));
+    min-height: 296px;
+  }
+
+  .pure-card-front,
+  .pure-card-back,
+  .pure-state-card {
+    border-radius: 32px;
+  }
+
+  .pure-grid-svg {
+    width: min(244px, 76%);
+  }
+
+  .pure-hanzi {
+    font-size: clamp(136px, 38vw, 178px);
+  }
+
+  .pure-stamp {
+    top: 18px;
+    padding: 5px 14px;
+    font-size: 17px;
+    border-width: 3px;
+  }
+
+  .pure-stamp.know {
+    right: 16px;
+  }
+
+  .pure-stamp.unknown {
+    left: 16px;
+  }
+
+  .pure-card-sound {
+    bottom: 18px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+
+  .swipe-gesture-cue {
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .cue-tap {
+    padding: 4px 8px;
+  }
+}

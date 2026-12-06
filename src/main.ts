@@ -3,8 +3,17 @@ import './styles/eyeCare.css';
 import './styles/pwa.css';
 import './styles/license.css';
 import './styles/literacy.css';
+import './styles/practiceEgg.css';
 import './styles/parentReport.css';
+import './styles/worldview.css';
+import './styles/adventure.css';
+import './styles/theaterDiscovery.css';
+import './styles/storybook.css';
+import './styles/clay3d.css';
+import './styles/swipeReview.css';
+import './styles/writeGrid.css';
 import { DINO_CARDS, REGIONS, type RegionId } from './data/gameData';
+import { STORY_BOOKS } from './data/storyBooks';
 import { IslandDiorama, type LandmarkScreenPos } from './scenes/IslandDiorama';
 import { RegionHub } from './components/RegionHub';
 import { LearnFlow } from './components/LearnFlow';
@@ -12,7 +21,10 @@ import { ReviewSession } from './components/ReviewSession';
 import { showChestRewardModal, showDinoAlbumModal } from './components/ChestAndAlbum';
 import { showEyeCareModal } from './components/EyeCareModal';
 import { showParentModal } from './components/ParentModal';
+import { showStorybookModal, showStoryBookshelfModal } from './components/StorybookModal';
 import { showUnlockModal } from './components/UnlockModal';
+import { showWorldviewModal } from './components/WorldviewModal';
+import { getLearnedCharsForReview, showSwipeReviewModal } from './components/SwipeReviewModal';
 import { audio } from './services/audio';
 import { eyeCare } from './services/eyeCare';
 import { isFreeRegion, isRegionPaywalled } from './services/license';
@@ -35,6 +47,8 @@ class DinoLiteracyApp {
   private subLayer!: HTMLElement;
   private modalLayer!: HTMLElement;
   private albumCountBadge!: HTMLElement;
+  private storyCountBadge!: HTMLElement;
+  private homelandStatusEl!: HTMLElement;
   private reviewBtn!: HTMLButtonElement;
   private reviewCountBadge!: HTMLElement;
   private pinEls = new Map<RegionId, HTMLButtonElement>();
@@ -42,6 +56,9 @@ class DinoLiteracyApp {
   private isEyeCareOpen = false;
   private isParentModalOpen = false;
   private isUnlockModalOpen = false;
+  private isWorldviewOpen = false;
+  private isSwipeReviewOpen = false;
+  private isStoryOpen = false;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -87,28 +104,27 @@ class DinoLiteracyApp {
           <div class="landmark-pin-layer" id="landmark-pin-layer"></div>
 
           <header class="map-hud">
-            <div class="brand-pill">
+            <button
+              type="button"
+              class="brand-pill brand-pill-btn"
+              id="hud-brand-worldview-btn"
+              aria-label="中国恐龙汉字探险家 · 查看世界观故事"
+              title="点击查看恐龙汉字世界观"
+            >
               <span class="brand-emoji">🦕</span>
-              <span class="brand-title">中国恐龙识字地图</span>
-            </div>
+              <span class="brand-title">中国恐龙汉字探险家</span>
+            </button>
 
             <div class="hud-actions">
-              ${
-                import.meta.env.DEV
-                  ? `<button class="hud-pill-btn dev-unlock-btn" id="hud-dev-unlock-btn" title="仅开发模式可见：一键解锁全部区域与恐龙图鉴">
-                      <span>🛠️</span>
-                      <span class="hud-label">一键全解锁</span>
-                    </button>`
-                  : ''
-              }
-              <button class="hud-pill-btn review-hud-btn hidden" id="hud-review-btn" aria-label="恐龙脚印复习站">
-                <span>🐾</span>
+              <button class="hud-pill-btn review-hud-btn" id="hud-review-btn" aria-label="极简字卡复习">
+                <span>🃏</span>
                 <span class="hud-label">复习</span>
-                <span class="hud-count review-badge-count" id="hud-review-count">0</span>
+                <span class="hud-count review-badge-count hidden" id="hud-review-count"></span>
               </button>
-              <button class="hud-pill-btn" id="hud-guide-btn" aria-label="语音引导">
-                <span>🔊</span>
-                <span class="hud-label">引导</span>
+              <button class="hud-pill-btn story-hud-btn" id="hud-story-btn" aria-label="恐龙故事书">
+                <span>📚</span>
+                <span class="hud-label">故事书</span>
+                <span class="hud-count" id="hud-story-count">0/${STORY_BOOKS.length}</span>
               </button>
               <button class="hud-pill-btn album-btn" id="hud-album-btn" aria-label="恐龙图鉴">
                 <span>📖</span>
@@ -121,6 +137,12 @@ class DinoLiteracyApp {
               </button>
             </div>
           </header>
+
+          <!-- 恐龙家园生态成长浮标（与中国地图融为一体） -->
+          <div class="homeland-eco-pill" id="homeland-eco-pill" aria-live="polite">
+            <span class="eco-leaf">🌿</span>
+            <span class="eco-text" id="homeland-eco-text">恐龙家园修复 0/7 · 探索发现汉字能量</span>
+          </div>
         </section>
 
         <!-- Sub-screen Layer (Region Hub / Learn Flow) -->
@@ -136,46 +158,50 @@ class DinoLiteracyApp {
     this.subLayer = this.root.querySelector('#sub-layer') as HTMLElement;
     this.modalLayer = this.root.querySelector('#modal-layer') as HTMLElement;
     this.albumCountBadge = this.root.querySelector('#hud-album-count') as HTMLElement;
+    this.storyCountBadge = this.root.querySelector('#hud-story-count') as HTMLElement;
+    this.homelandStatusEl = this.root.querySelector('#homeland-eco-text') as HTMLElement;
     this.reviewBtn = this.root.querySelector('#hud-review-btn') as HTMLButtonElement;
     this.reviewCountBadge = this.root.querySelector('#hud-review-count') as HTMLElement;
 
     this.reviewBtn.addEventListener('click', () => {
+      if (this.hasBlockingModal()) return;
       audio.unlock();
       audio.sfxPageFlip();
-      const recs = storage.getReviewRecommendations().slice(0, 5).map((r) => r.char);
-      if (recs.length > 0) {
-        this.enterSpacedReview(recs, '恐龙脚印间隔复习');
-      }
+      this.isSwipeReviewOpen = true;
+      showSwipeReviewModal(this.modalLayer, () => {
+        this.isSwipeReviewOpen = false;
+        this.diorama?.syncLandmarks();
+        this.diorama?.syncRoutes(false);
+        this.refreshMapUI();
+      });
     });
 
-    if (import.meta.env.DEV) {
-      const devUnlockBtn = this.root.querySelector('#hud-dev-unlock-btn') as HTMLButtonElement | null;
-      devUnlockBtn?.addEventListener('click', () => {
-        audio.unlock();
-        audio.sfxChestOpen();
-        storage.devUnlockEverything();
-        this.diorama?.syncLandmarks();
-        this.diorama?.syncRoutes(true);
-        this.refreshMapUI();
-        devUnlockBtn.innerHTML = '<span>✅</span><span class="hud-label">已全解锁</span>';
-        devUnlockBtn.classList.add('is-done');
-      });
-    }
-
-    this.root.querySelector('#hud-guide-btn')?.addEventListener('click', () => {
+    this.root.querySelector('#hud-brand-worldview-btn')?.addEventListener('click', () => {
+      if (this.hasBlockingModal()) return;
       audio.unlock();
-      audio.sfxPop(1.0);
-      audio.playVoice('map_welcome');
+      audio.sfxPageFlip();
+      this.isWorldviewOpen = true;
+      showWorldviewModal(this.modalLayer, () => {
+        this.isWorldviewOpen = false;
+      });
+    });
+
+    this.root.querySelector('#hud-story-btn')?.addEventListener('click', () => {
+      if (this.hasBlockingModal()) return;
+      audio.unlock();
+      audio.sfxPageFlip();
+      this.openStoryBookshelf();
     });
 
     this.root.querySelector('#hud-album-btn')?.addEventListener('click', () => {
+      if (this.hasBlockingModal()) return;
       audio.unlock();
       audio.sfxPageFlip();
       this.openAlbum();
     });
 
     this.root.querySelector('#hud-parent-btn')?.addEventListener('click', () => {
-      if (this.isParentModalOpen || this.isEyeCareOpen || this.isUnlockModalOpen) return;
+      if (this.isParentModalOpen || this.isEyeCareOpen || this.isUnlockModalOpen || this.isSwipeReviewOpen) return;
       audio.unlock();
       audio.sfxPop(0.95);
       this.isParentModalOpen = true;
@@ -250,15 +276,35 @@ class DinoLiteracyApp {
     }
   }
 
+  private hasBlockingModal(): boolean {
+    return (
+      this.isWorldviewOpen ||
+      this.isSwipeReviewOpen ||
+      this.isParentModalOpen ||
+      this.isEyeCareOpen ||
+      this.isUnlockModalOpen ||
+      this.isStoryOpen
+    );
+  }
+
   private refreshMapUI() {
     const state = storage.getState();
     this.albumCountBadge.textContent = `${state.collectedDinos.length}/${DINO_CARDS.length}`;
-    const reviewRecs = storage.getReviewRecommendations();
-    if (reviewRecs.length > 0) {
-      this.reviewBtn.classList.remove('hidden');
-      this.reviewCountBadge.textContent = String(reviewRecs.length);
+    this.storyCountBadge.textContent = `${state.completedStories.length}/${STORY_BOOKS.length}`;
+
+    const completedRegions = REGIONS.filter((r) => storage.isRegionComplete(r.id)).length;
+    this.homelandStatusEl.textContent =
+      completedRegions >= REGIONS.length
+        ? `🏆 汉字世界已全部修复 (${completedRegions}/${REGIONS.length}) · 恐龙家园生机勃勃！`
+        : `恐龙家园生态修复 ${completedRegions}/${REGIONS.length} · 点击省份小岛开启探险`;
+    const learnedCount = getLearnedCharsForReview().length;
+    this.reviewBtn.classList.remove('hidden');
+    if (learnedCount > 0) {
+      this.reviewCountBadge.textContent = String(learnedCount);
+      this.reviewCountBadge.classList.remove('hidden');
     } else {
-      this.reviewBtn.classList.add('hidden');
+      this.reviewCountBadge.textContent = '';
+      this.reviewCountBadge.classList.add('hidden');
     }
 
     for (const region of REGIONS) {
@@ -375,22 +421,56 @@ class DinoLiteracyApp {
 
     this.regionHub = new RegionHub(this.subLayer, regionId, {
       onBack: () => this.returnToMap(),
-      onSelectChar: (ch) => this.enterLearnChar(ch),
+      onSelectChar: (ch, mode) => this.enterLearnChar(ch, mode),
       onOpenChest: (rid, chestType) => this.openChest(rid, chestType),
       onOpenAlbum: () => this.openAlbum(),
+      onOpenStory: (rid) => this.openStorybook(rid),
     });
     this.regionHub.render(announceVoice && !eyeCare.isPendingRest());
     eyeCare.setDeferred(false);
   }
 
-  private enterLearnChar(ch: string) {
+  private enterLearnChar(ch: string, mode: 'adventure' | 'write' = 'adventure') {
     this.mode = 'learn';
     eyeCare.setDeferred(true);
     this.learnFlow?.destroy();
-    this.learnFlow = new LearnFlow(this.subLayer, ch, (completedAll) => {
-      this.learnFlow = null;
-      this.diorama?.syncLandmarks();
-      this.enterRegion(this.activeRegionId, completedAll && storage.canOpenRegionChest(this.activeRegionId));
+    this.learnFlow = new LearnFlow(
+      this.subLayer,
+      ch,
+      (completedAll) => {
+        this.learnFlow = null;
+        this.diorama?.syncLandmarks();
+        this.enterRegion(this.activeRegionId, completedAll && storage.canOpenRegionChest(this.activeRegionId));
+      },
+      { initialStep: mode }
+    );
+  }
+
+  private openStoryBookshelf() {
+    if (this.isStoryOpen) return;
+    this.isStoryOpen = true;
+    showStoryBookshelfModal(
+      this.modalLayer,
+      (regionId) => {
+        this.isStoryOpen = false;
+        this.openStorybook(regionId);
+      },
+      () => {
+        this.isStoryOpen = false;
+        this.refreshMapUI();
+      }
+    );
+  }
+
+  private openStorybook(regionId: RegionId) {
+    if (this.isStoryOpen) return;
+    this.isStoryOpen = true;
+    showStorybookModal(this.modalLayer, regionId, () => {
+      this.isStoryOpen = false;
+      this.refreshMapUI();
+      if (this.mode === 'region') {
+        this.regionHub?.render(false);
+      }
     });
   }
 

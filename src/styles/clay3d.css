@@ -1,0 +1,251 @@
+/* ==================== 3D PIXAR / SOFT CLAY-CARTOON UI POLISH ==================== */
+
+.brand-pill {
+  background: linear-gradient(180deg, rgba(255, 254, 248, 0.98) 0%, rgba(255, 244, 214, 0.96) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 6px 0 rgba(138, 86, 30, 0.22),
+    0 12px 28px rgba(32, 22, 10, 0.22),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.brand-pill-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.brand-pill-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 8px 0 rgba(138, 86, 30, 0.22),
+    0 16px 30px rgba(32, 22, 10, 0.24),
+    inset 0 2px 0 rgba(255, 255, 255, 0.98);
+  filter: brightness(1.01);
+}
+
+.brand-pill-btn:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow:
+    0 2px 0 rgba(138, 86, 30, 0.24),
+    0 6px 14px rgba(32, 22, 10, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.brand-pill-btn:focus-visible {
+  outline: 3px solid rgba(235, 168, 62, 0.85);
+  outline-offset: 3px;
+}
+
+.hud-pill-btn {
+  background: linear-gradient(180deg, rgba(255, 254, 248, 0.98) 0%, rgba(252, 244, 226, 0.95) 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 5px 0 rgba(124, 82, 36, 0.22),
+    0 10px 22px rgba(32, 22, 10, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+}
+
+.hud-pill-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.hud-pill-btn:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.hud-pill-btn.story-hud-btn {
+  background: linear-gradient(180deg, #fffdf6 0%, #ffefc7 100%);
+  border-color: #ffe3a3;
+}
+
+.hud-pill-btn.review-hud-btn {
+  background: linear-gradient(180deg, #f3fdf6 0%, #d8f4e2 100%);
+  border-color: #92d8ac;
+  color: #195e33;
+}
+
+.hud-pill-btn.review-hud-btn .review-badge-count {
+  background: #2e9d56;
+}
+
+/* Integrated Dinosaur Homeland Ecological Growth Pill */
+.homeland-eco-pill {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 254, 248, 0.95) 0%, rgba(240, 250, 238, 0.94) 100%);
+  border: 2.5px solid rgba(114, 188, 126, 0.72);
+  box-shadow:
+    0 5px 0 rgba(48, 110, 62, 0.22),
+    0 12px 24px rgba(26, 46, 28, 0.2),
+    inset 0 2px 0 #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #215932;
+  pointer-events: none;
+  max-width: calc(100% - 40px);
+}
+
+.homeland-eco-pill .eco-leaf {
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* Enhanced 3D Clay Pin Depth + Ecological Glow on Restored Homeland Provinces */
+.landmark-pin {
+  box-shadow:
+    0 6px 0 rgba(112, 72, 28, 0.26),
+    0 12px 24px rgba(28, 18, 8, 0.24),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.landmark-pin.is-complete {
+  border-color: #6bd08b;
+  box-shadow:
+    0 0 0 4px rgba(107, 208, 139, 0.26),
+    0 6px 0 rgba(38, 122, 66, 0.3),
+    0 14px 28px rgba(32, 92, 52, 0.26),
+    inset 0 2px 0 #fff;
+}
+
+/* 4-Dimension Scientific Literacy Cards in ParentModal */
+.fourdim-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.fourdim-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fcf8ef 100%);
+  border: 2px solid rgba(196, 152, 86, 0.26);
+  border-radius: 16px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fourdim-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7c5b3b;
+}
+
+.fourdim-val {
+  font-size: 22px;
+  font-weight: 900;
+  color: #2d6f42;
+  line-height: 1.15;
+}
+
+.fourdim-val.is-empty {
+  font-size: 16px;
+  color: #9e8a74;
+}
+
+.fourdim-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c7258;
+}
+
+.fragile-alert-box {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #fff6e5;
+  border: 1.5px solid #ecc06d;
+  color: #7c480d;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.adventure-collection-strip {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.adventure-collection-pill {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f6fbf7;
+  border: 1.5px solid rgba(108, 178, 128, 0.34);
+  font-size: 13px;
+  font-weight: 800;
+  color: #245c36;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .map-hud {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+
+  .brand-pill {
+    padding: 6px 12px;
+    gap: 6px;
+  }
+
+  .brand-emoji {
+    font-size: 19px;
+  }
+
+  .brand-title {
+    font-size: 14px;
+  }
+
+  .hud-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .hud-pill-btn {
+    padding: 7px 10px;
+    font-size: 15px;
+    gap: 4px;
+  }
+
+  .hud-count {
+    padding: 1px 6px;
+    font-size: 11.5px;
+  }
+
+  .homeland-eco-pill {
+    left: 12px;
+    bottom: 12px;
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+
+  .fourdim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .adventure-collection-strip {
+    grid-template-columns: 1fr;
+  }
+}
